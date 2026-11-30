@@ -82,7 +82,22 @@ mod imp {
     }
 
     #[glib::derived_properties]
-    impl ObjectImpl for CreateDirectChatDialog {}
+    impl ObjectImpl for CreateDirectChatDialog {
+        fn constructed(&self) {
+            self.parent_constructed();
+            let obj = self.obj();
+
+            // `GtkSearchEntry` consumes Escape by emitting `stop-search`;
+            // close the dialog when Escape is pressed inside the entry.
+            self.search_entry.connect_stop_search(clone!(
+                #[weak]
+                obj,
+                move |_| {
+                    obj.close();
+                }
+            ));
+        }
+    }
 
     impl WidgetImpl for CreateDirectChatDialog {}
     impl AdwDialogImpl for CreateDirectChatDialog {}

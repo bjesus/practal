@@ -87,6 +87,16 @@ mod imp {
             self.parent_constructed();
             let obj = self.obj();
 
+            // `GtkSearchEntry` consumes Escape by emitting `stop-search`;
+            // close the dialog when Escape is pressed inside the entry.
+            self.search_entry.connect_stop_search(clone!(
+                #[weak]
+                obj,
+                move |_| {
+                    obj.close();
+                }
+            ));
+
             self.room_topic.connect_activate_link(clone!(
                 #[weak]
                 obj,
