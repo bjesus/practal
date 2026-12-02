@@ -44,4 +44,14 @@ template $InterfacePage: Adw.PreferencesPage {
       subtitle: _("Display your messages on the right and others' messages on the left inside colored bubbles.");
     }
   }
+
+  Adw.PreferencesGroup {
+    title: _("GIFs (Klipy)");
+    description: _("Get a free API key from klipy.com to search and send GIFs from the message toolbar.");
+
+    Adw.EntryRow klipy_api_key_row {
+      title: _("Klipy API Key");
+      show-apply-button: true;
+    }
+  }
 }

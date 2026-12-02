@@ -78,6 +78,10 @@ pub(crate) struct StoredSessionSettings {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     use_chat_bubbles: bool,
 
+    /// Optional Klipy API key for GIF search.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    klipy_api_key: String,
+
     /// Which rooms display media previews for this session.
     ///
     /// Legacy setting from version 0 of the stored settings.
@@ -104,6 +108,7 @@ impl Default for StoredSessionSettings {
             bot_filter_keyword: default_bot_filter_keyword(),
             pin_favorites: false,
             use_chat_bubbles: false,
+            klipy_api_key: String::new(),
             media_previews_enabled: Default::default(),
             invite_avatars_enabled: Default::default(),
         }
@@ -147,6 +152,9 @@ mod imp {
         /// Whether to display messages as chat bubbles.
         #[property(get = Self::use_chat_bubbles, set = Self::set_use_chat_bubbles, explicit_notify)]
         use_chat_bubbles: PhantomData<bool>,
+        /// Optional Klipy API key for GIF search.
+        #[property(get = Self::klipy_api_key, set = Self::set_klipy_api_key, explicit_notify)]
+        klipy_api_key: PhantomData<String>,
     }
 
     #[glib::object_subclass]
@@ -256,6 +264,23 @@ mod imp {
             self.stored_settings.borrow_mut().use_chat_bubbles = enabled;
             session_list_settings().save();
             self.obj().notify_use_chat_bubbles();
+        }
+
+        /// The Klipy API key for GIF search.
+        fn klipy_api_key(&self) -> String {
+            self.stored_settings.borrow().klipy_api_key.clone()
+        }
+
+        /// Set the Klipy API key for GIF search.
+        fn set_klipy_api_key(&self, api_key: String) {
+            let trimmed = api_key.trim().to_owned();
+            if self.klipy_api_key() == trimmed {
+                return;
+            }
+
+            self.stored_settings.borrow_mut().klipy_api_key = trimmed;
+            session_list_settings().save();
+            self.obj().notify_klipy_api_key();
         }
 
         /// The keyword used to identify bot members.

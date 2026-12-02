@@ -67,7 +67,7 @@ const THUMBNAIL_DIMENSIONS_THRESHOLD: u32 = 200;
 const SUPPORTED_ANIMATED_IMAGE_MIME_TYPES: &[&str] = &["image/gif", "image/png", "image/webp"];
 
 /// The source for decoding an image.
-enum ImageDecoderSource {
+pub(crate) enum ImageDecoderSource {
     /// The bytes containing the encoded image.
     Data(Vec<u8>),
     /// The file containing the encoded image.
@@ -82,7 +82,7 @@ impl ImageDecoderSource {
     ///
     /// If the size of the bytes are too big to be kept in memory, they are
     /// written to a temporary file.
-    async fn with_bytes(bytes: Vec<u8>) -> Result<Self, MediaFileError> {
+    pub(crate) async fn with_bytes(bytes: Vec<u8>) -> Result<Self, MediaFileError> {
         if bytes.len() > Self::MAX_DATA_SIZE {
             Ok(Self::File(save_data_to_tmp_file(bytes).await?))
         } else {
@@ -113,7 +113,7 @@ impl ImageDecoderSource {
     ///
     /// Set `request_dimensions` if the image will be shown at specific
     /// dimensions. To show the image at its natural size, set it to `None`.
-    async fn decode_image(
+    pub(crate) async fn decode_image(
         self,
         request_dimensions: Option<FrameDimensions>,
     ) -> Result<Image, ImageError> {

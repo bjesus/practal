@@ -1,6 +1,6 @@
 [package]
 name = "practal"
-version = "14.3.11"
+version = "14.3.12"
 authors = ["Julian Sparber <julian@sparber.net>"]
 license = "GPL-3.0-or-later"
 edition = "2024"
@@ -45,6 +45,7 @@ qrcode = { version = "0.14", default-features = false }
 quick_cache = "0.7"
 rand = "0.10"
 regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 rmp-serde = "1"
 secular = { version = "1", features = ["bmp", "normalization"] }
 serde = "1"

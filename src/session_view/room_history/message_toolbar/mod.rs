@@ -16,9 +16,11 @@ use ruma::{
     events::{
         Mentions,
         room::{
+            ImageInfo as RumaImageInfo,
             message::{LocationMessageEventContent, MessageType, RoomMessageEventContent},
             tombstone::RoomTombstoneEventContent,
         },
+        sticker::StickerEventContent,
     },
 };
 use tracing::{debug, error, warn};
@@ -27,11 +29,12 @@ mod attachment_dialog;
 mod completion;
 mod composer_parser;
 mod composer_state;
+mod gif_picker;
 
 pub(crate) use self::composer_state::{ComposerState, MessageEventSource, RelationInfo};
 use self::{
     attachment_dialog::AttachmentDialog, completion::CompletionPopover,
-    composer_parser::ComposerParser,
+    composer_parser::ComposerParser, gif_picker::GifPicker,
 };
 use super::message_row::MessageContent;
 use crate::{
@@ -108,6 +111,8 @@ mod imp {
         #[template_child]
         attach_button: TemplateChild<gtk::Button>,
         #[template_child]
+        gif_button: TemplateChild<gtk::MenuButton>,
+        #[template_child]
         send_button: TemplateChild<gtk::Button>,
         #[template_child]
         related_event_header: TemplateChild<LabelWithWidgets>,
@@ -127,6 +132,8 @@ mod imp {
         #[property(get, set)]
         markdown_enabled: Cell<bool>,
         completion: CompletionPopover,
+        gif_picker: GifPicker,
+        klipy_bindings: RefCell<Vec<glib::Binding>>,
         /// The current composer state.
         #[property(get = Self::current_composer_state)]
         current_composer_state: PhantomData<ComposerState>,
@@ -184,6 +191,20 @@ mod imp {
 
             // Tab auto-completion.
             self.completion.set_parent(&*self.message_entry);
+
+            // GIF picker popover.
+            self.gif_button.set_popover(Some(&self.gif_picker));
+            self.gif_picker.connect_gif_selected(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                move |_, url, filename, is_sticker| {
+                    let url = url.to_owned();
+                    let filename = filename.to_owned();
+                    spawn!(async move {
+                        imp.send_gif(url, filename, is_sticker).await;
+                    });
+                }
+            ));
 
             // Move the caret to the right-clicked word (unless text is
             // selected) before GtkTextView opens its context menu so
@@ -322,6 +343,20 @@ mod imp {
                 if let Some(session) = room.session() {
                     self.successor_room_list_info
                         .set_room_list(session.room_list());
+                    let settings = session.settings();
+                    let picker_binding = settings
+                        .bind_property("klipy-api-key", &self.gif_picker, "api-key")
+                        .sync_create()
+                        .build();
+                    let visible_binding = settings
+                        .bind_property("klipy-api-key", &*self.gif_button, "visible")
+                        .transform_to(|_, key: String| Some(!key.trim().is_empty()))
+                        .sync_create()
+                        .build();
+                    self.klipy_bindings
+                        .replace(vec![picker_binding, visible_binding]);
+                } else {
+                    self.gif_button.set_visible(false);
                 }
             }
 
@@ -1003,6 +1038,101 @@ mod imp {
                 .await;
         }
 
+        /// Download a GIF or sticker from `url` and send it to the room.
+        async fn send_gif(&self, url: String, filename: String, is_sticker: bool) {
+            let Some(_send_guard) = self.send_guard.try_lock() else {
+                return;
+            };
+            let Some(timeline) = self.timeline.upgrade() else {
+                return;
+            };
+            if !self.can_compose_message() {
+                return;
+            }
+
+            let obj = self.obj();
+            let bytes = match gif_picker::download_gif_bytes(&url).await {
+                Ok(bytes) => bytes,
+                Err(error) => {
+                    warn!("Could not download media: {error}");
+                    toast!(obj, gettext("Could not download GIF"));
+                    return;
+                }
+            };
+
+            let mime: mime::Mime = if filename.ends_with(".webp") {
+                "image/webp".parse().expect("valid mime")
+            } else {
+                mime::IMAGE_GIF
+            };
+
+            let filesize = bytes.len().try_into().ok();
+            let (mut base_info, thumbnail) =
+                match crate::utils::save_data_to_tmp_file(bytes.clone()).await {
+                    Ok(tmp_file) => {
+                        ImageInfoLoader::from(tmp_file.as_gfile())
+                            .load_info_and_thumbnail(filesize, &*obj)
+                            .await
+                    }
+                    Err(error) => {
+                        warn!("Could not write temporary file: {error}");
+                        (Default::default(), None)
+                    }
+                };
+            base_info.size = filesize.map(Into::into);
+
+            if is_sticker {
+                let room = timeline.room();
+                let Some(session) = room.session() else {
+                    return;
+                };
+                let client = session.client();
+                let bytes_for_upload = bytes;
+                let mime_for_upload = mime.clone();
+                let upload_res = spawn_tokio!(async move {
+                    client
+                        .media()
+                        .upload(&mime_for_upload, bytes_for_upload, None)
+                        .await
+                })
+                .await
+                .expect("task was not aborted");
+
+                let upload = match upload_res {
+                    Ok(res) => res,
+                    Err(error) => {
+                        warn!("Could not upload sticker: {error}");
+                        toast!(obj, gettext("Could not send sticker"));
+                        return;
+                    }
+                };
+
+                let mut info = RumaImageInfo::new();
+                info.width = base_info.width;
+                info.height = base_info.height;
+                info.size = base_info.size;
+                info.mimetype = Some(mime.to_string());
+                info.blurhash = base_info.blurhash;
+                info.is_animated = base_info.is_animated;
+
+                let content = StickerEventContent::new(filename, info, upload.content_uri);
+                let matrix_timeline = timeline.matrix_timeline();
+                if let Err(error) =
+                    spawn_tokio!(async move { matrix_timeline.send(content.into()).await })
+                        .await
+                        .expect("task was not aborted")
+                {
+                    warn!("Could not send sticker: {error}");
+                    toast!(obj, gettext("Could not send sticker"));
+                }
+                return;
+            }
+
+            let info = AttachmentInfo::Image(base_info);
+            let source = AttachmentSource::Data { bytes, filename };
+            self.send_attachment(source, mime, info, thumbnail).await;
+        }
+
         /// Select a file to send.
         #[template_callback]
         async fn select_file(&self) {
@@ -1296,6 +1426,11 @@ mod imp {
 
         /// Disconnect the signal handlers of this toolbar.
         fn disconnect_signals(&self) {
+            for binding in self.klipy_bindings.take() {
+                binding.unbind();
+            }
+            self.gif_button.set_visible(false);
+
             if let Some(timeline) = self.timeline.upgrade() {
                 let room = timeline.room();
 

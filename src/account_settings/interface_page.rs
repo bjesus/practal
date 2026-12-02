@@ -22,11 +22,14 @@ mod imp {
         pin_favorites_row: TemplateChild<adw::SwitchRow>,
         #[template_child]
         use_chat_bubbles_row: TemplateChild<adw::SwitchRow>,
+        #[template_child]
+        klipy_api_key_row: TemplateChild<adw::EntryRow>,
         /// The current session.
         #[property(get, set = Self::set_session, nullable)]
         session: glib::WeakRef<Session>,
         bindings: RefCell<Vec<glib::Binding>>,
         keyword_apply_handler: RefCell<Option<glib::SignalHandlerId>>,
+        klipy_key_apply_handler: RefCell<Option<glib::SignalHandlerId>>,
     }
 
     #[glib::object_subclass]
@@ -102,7 +105,21 @@ mod imp {
                     }
                 ));
 
+                // Set the initial Klipy API key text.
+                self.klipy_api_key_row
+                    .set_text(&session_settings.klipy_api_key());
+
+                let klipy_key_handler_id = self.klipy_api_key_row.connect_apply(clone!(
+                    #[weak]
+                    session_settings,
+                    move |row| {
+                        session_settings.set_klipy_api_key(row.text().to_string());
+                    }
+                ));
+
                 self.keyword_apply_handler.replace(Some(keyword_handler_id));
+                self.klipy_key_apply_handler
+                    .replace(Some(klipy_key_handler_id));
                 self.bindings.replace(vec![
                     hide_bots_binding,
                     pin_favorites_binding,
@@ -118,6 +135,9 @@ mod imp {
         fn disconnect_signals(&self) {
             if let Some(handler_id) = self.keyword_apply_handler.take() {
                 self.bot_filter_keyword_row.disconnect(handler_id);
+            }
+            if let Some(handler_id) = self.klipy_key_apply_handler.take() {
+                self.klipy_api_key_row.disconnect(handler_id);
             }
 
             for binding in self.bindings.take() {

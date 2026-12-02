@@ -62,6 +62,16 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="14.3.12" type="stable" date="2026-12-02">
+      <description>
+        <p>Add Klipy GIF &amp; Sticker picker and fix composer crash with mention pills:</p>
+        <ul>
+          <li>Add a Klipy GIF and Sticker picker popover to the message toolbar (with a Klipy API key setting under Account Settings → Interface)</li>
+          <li>Send GIFs as images and Stickers as native Matrix m.sticker events with live animated previews in a 2-column mosaic</li>
+          <li>Fix libspelling CjhTextRegion assertion crash when inserting or deleting mention pills on unpatched system libspelling</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3.11" type="stable" date="2026-11-30">
       <description>
         <p>Close the Join a Room and Start a Direct Chat modals when pressing Escape inside their search fields.</p>

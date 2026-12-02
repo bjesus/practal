@@ -3639,7 +3639,7 @@ dependencies = [
 
 [[package]]
 name = "practal"
-version = "14.3.10"
+version = "14.3.11"
 dependencies = [
  "aperture",
  "as_variant",
@@ -3677,6 +3677,7 @@ dependencies = [
  "quick_cache",
  "rand 0.10.3",
  "regex",
+ "reqwest",
  "rmp-serde",
  "ruma",
  "secular",

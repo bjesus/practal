@@ -102,6 +102,21 @@ template $MessageToolbar: Adw.Bin {
             clicked => $open_emoji() swapped;
           }
 
+          Gtk.MenuButton gif_button {
+            visible: false;
+            valign: end;
+            tooltip-text: _("Send a GIF");
+
+            styles [
+              "flat",
+              "gif-toolbar-button",
+            ]
+
+            child: Gtk.Label {
+              label: "GIF";
+            };
+          }
+
           $CustomEntry {
             Gtk.ScrolledWindow {
               vexpand: true;

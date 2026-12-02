@@ -50,7 +50,7 @@ mod imp {
         #[property(get)]
         buffer: sourceview::Buffer,
         /// The spell check adapter for this state's buffer.
-        spelling_adapter: spelling::TextBufferAdapter,
+        spelling_adapter: RefCell<spelling::TextBufferAdapter>,
         /// The relation of this state.
         related_to: RefCell<Option<RelationInfo>>,
         /// Whether this state has a relation.
@@ -85,7 +85,7 @@ mod imp {
             Self {
                 room: Default::default(),
                 buffer,
-                spelling_adapter,
+                spelling_adapter: RefCell::new(spelling_adapter),
                 related_to: Default::default(),
                 has_relation: Default::default(),
                 widgets: Default::default(),
@@ -138,30 +138,62 @@ mod imp {
 
             if let Some(view) = view {
                 view.set_buffer(Some(&self.buffer));
-
-                // Set up spell checking on the view with multi-language support.
-                let (languages_menu, lang_actions) = build_spellcheck_languages_menu();
-                let adapter_menu = self.spelling_adapter.menu_model();
-                let extra_menu = gio::Menu::new();
-                mirror_menu_with_languages(&adapter_menu, &extra_menu, &languages_menu);
-                adapter_menu.connect_items_changed(clone!(
-                    #[weak]
-                    extra_menu,
-                    #[strong]
-                    languages_menu,
-                    move |menu, _, _, _| {
-                        mirror_menu_with_languages(menu, &extra_menu, &languages_menu);
-                    }
-                ));
-                view.set_extra_menu(Some(&extra_menu));
-                view.insert_action_group("spelling", Some(&self.spelling_adapter));
-                view.insert_action_group("practal-spelling", Some(&lang_actions));
+                self.attach_spelling_to_view(view);
 
                 self.update_widgets();
 
                 for (widget, anchor) in &*self.widgets.borrow() {
                     view.add_child_at_anchor(widget, anchor);
                 }
+            }
+        }
+
+        /// Wire the current `spelling_adapter` menu and actions to `view`.
+        fn attach_spelling_to_view(&self, view: &sourceview::View) {
+            let (languages_menu, lang_actions) = build_spellcheck_languages_menu();
+            let adapter = self.spelling_adapter.borrow();
+            let adapter_menu = adapter.menu_model();
+            let extra_menu = gio::Menu::new();
+            mirror_menu_with_languages(&adapter_menu, &extra_menu, &languages_menu);
+            adapter_menu.connect_items_changed(clone!(
+                #[weak]
+                extra_menu,
+                #[strong]
+                languages_menu,
+                move |menu, _, _, _| {
+                    mirror_menu_with_languages(menu, &extra_menu, &languages_menu);
+                }
+            ));
+            view.set_extra_menu(Some(&extra_menu));
+            view.insert_action_group("spelling", Some(&*adapter));
+            view.insert_action_group("practal-spelling", Some(&lang_actions));
+        }
+
+        /// Recreate `spelling_adapter` after inserting a `GtkTextChildAnchor`.
+        ///
+        /// Unpatched `libspelling` does not track `create_child_anchor` in its
+        /// internal `CjhTextRegion`, causing subsequent edits or deletions to
+        /// hit `g_assert(length <= region->length)` / `offset <= region->length`.
+        fn reset_spelling_adapter(&self) {
+            let new_adapter = {
+                let old_adapter = self.spelling_adapter.borrow();
+                let enabled = old_adapter.is_enabled();
+                // SAFETY: We own `old_adapter` and immediately replace it (and
+                // any view references) below; `run_dispose` disconnects its
+                // stale `insert-text`/`delete-range` handlers from `self.buffer`.
+                unsafe {
+                    old_adapter.run_dispose();
+                }
+                let new_adapter =
+                    spelling::TextBufferAdapter::new(&self.buffer, &spelling::Checker::default());
+                new_adapter.set_enabled(enabled);
+                new_adapter
+            };
+
+            self.spelling_adapter.replace(new_adapter);
+
+            if let Some(view) = self.view.upgrade() {
+                self.attach_spelling_to_view(&view);
             }
         }
 
@@ -289,10 +321,15 @@ mod imp {
 
             // Reuse the child anchor at the iter if it does not have a child widget,
             // otherwise create a new one.
-            let anchor = iter
+            let existing_anchor = iter
                 .child_anchor()
-                .filter(|anchor| self.widget_at_anchor(anchor).is_none())
-                .unwrap_or_else(|| self.buffer.create_child_anchor(iter));
+                .filter(|anchor| self.widget_at_anchor(anchor).is_none());
+            let created_new = existing_anchor.is_none();
+            let anchor = existing_anchor.unwrap_or_else(|| self.buffer.create_child_anchor(iter));
+
+            if created_new {
+                self.reset_spelling_adapter();
+            }
 
             view.add_child_at_anchor(&widget, &anchor);
             self.widgets.borrow_mut().push((widget, anchor));
