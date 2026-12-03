@@ -28,6 +28,16 @@ Compared to upstream Fractal, Practal adds:
 * **Selectable Message Text**: Select and copy portions of message text in both normal and bubble modes while preserving the message right-click menu.
 * **Quick Search & Composer Polish**: `Ctrl+K` room search automatically clears and closes when a chat is selected, plus a dedicated **Interface** tab in Account Settings.
 
+### Installing Practal (Flatpak)
+
+You can install the latest Practal Flatpak bundle directly from GitHub Releases (if Flathub is configured for the GNOME runtime, Flatpak will pull it automatically):
+
+```bash
+flatpak install --user https://github.com/bjesus/practal/releases/latest/download/practal-x86_64.flatpak
+```
+
+Run it with `flatpak run io.github.bjesus.Practal`, and re-run the same `flatpak install` command to update to a newer release.
+
 ---
 
 > Below is the upstream Fractal documentation for build, runtime dependencies, and background.

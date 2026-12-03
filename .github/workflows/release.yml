@@ -77,3 +77,70 @@ jobs:
           path: |
             practal-linux-x86_64.tar.zst
             practal-linux-x86_64.tar.zst.sha256
+
+  build-flatpak:
+    name: Build Flatpak bundle (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Flatpak and flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder python3
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install GNOME 50 SDK and Rust extension
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub \
+            org.gnome.Platform//50 \
+            org.gnome.Sdk//50 \
+            org.freedesktop.Sdk.Extension.rust-stable//25.08
+
+      - name: Prepare CI Flatpak manifest
+        run: |
+          python3 - <<'EOF'
+          import json
+          with open("flathub/io.github.bjesus.Practal.json") as f:
+              manifest = json.load(f)
+          manifest["build-options"]["build-args"] = ["--share=network"]
+          manifest["modules"][-1]["sources"] = [
+              {
+                  "type": "dir",
+                  "path": "..",
+                  "skip": ["target", "_build", "_install", "flathub", ".git"],
+              },
+              {
+                  "type": "shell",
+                  "commands": [
+                      "sed -i 's/, \"-C\", \"link-arg=-fuse-ld=mold\"//' .cargo/config.toml"
+                  ],
+              },
+          ]
+          with open("flathub/ci-practal.json", "w") as f:
+              json.dump(manifest, f, indent=4)
+          EOF
+
+      - name: Build Flatpak bundle
+        run: |
+          flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=repo build-dir flathub/ci-practal.json
+          flatpak build-bundle repo practal-x86_64.flatpak io.github.bjesus.Practal
+          sha256sum practal-x86_64.flatpak > practal-x86_64.flatpak.sha256
+
+      - name: Upload release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            practal-x86_64.flatpak
+            practal-x86_64.flatpak.sha256
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: practal-flatpak-x86_64
+          path: |
+            practal-x86_64.flatpak
+            practal-x86_64.flatpak.sha256
