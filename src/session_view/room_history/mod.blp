@@ -235,6 +235,57 @@ template $ContentRoomHistory: Adw.Bin {
         }
       }
 
+      Gtk.Revealer selection_revealer {
+        reveal-child: false;
+        transition-type: slide_up;
+
+        Adw.Clamp {
+          vexpand: false;
+          maximum-size: 750;
+          tightening-threshold: 550;
+
+          Gtk.Box {
+            spacing: 12;
+            margin-start: 12;
+            margin-end: 12;
+            margin-top: 6;
+            margin-bottom: 6;
+
+            styles [
+              "selection-bar",
+            ]
+
+            Gtk.Label selection_label {
+              hexpand: true;
+              xalign: 0;
+
+              styles [
+                "heading",
+              ]
+            }
+
+            Gtk.Button {
+              label: _("Copy");
+              clicked => $copy_selected_messages() swapped;
+
+              styles [
+                "suggested-action",
+                "pill",
+              ]
+            }
+
+            Gtk.Button {
+              label: _("Cancel");
+              clicked => $clear_selection() swapped;
+
+              styles [
+                "pill",
+              ]
+            }
+          }
+        }
+      }
+
       Adw.Clamp {
         vexpand: false;
         maximum-size: 750;

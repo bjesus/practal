@@ -53,6 +53,13 @@ room-title {
   }
 }
 
+.room-history .selection-bar {
+  background-color: var(--card-bg-color);
+  border-radius: 12px;
+  padding: 6px 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
 .room-history-row {
   padding-top: 2px;
   padding-bottom: 2px;
@@ -87,6 +94,15 @@ room-title {
 
     &.has-open-popup {
       background-color: vendor.$selected_hover_color;
+    }
+  }
+
+  &.multi-selected {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
+    box-shadow: inset 3px 0 0 0 var(--accent-bg-color);
+
+    &.has-open-popup {
+      background-color: color-mix(in srgb, var(--accent-bg-color) 24%, transparent);
     }
   }
 

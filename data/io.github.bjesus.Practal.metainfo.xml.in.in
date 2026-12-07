@@ -62,6 +62,15 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="14.3.14" type="stable" date="2026-12-07">
+      <description>
+        <p>Add multi-message selection and copying in room history:</p>
+        <ul>
+          <li>Select multiple messages via Right-click → Select, Ctrl+Click, or Shift+Click</li>
+          <li>Bottom selection bar with Copy and Cancel actions, plus Ctrl+C and Esc shortcuts</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3.13" type="stable" date="2026-12-03">
       <description>
         <p>Publish single-file Flatpak bundles (.flatpak) on GitHub Releases for direct installation without Flathub.</p>

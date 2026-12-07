@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::{collections::HashSet, sync::LazyLock, time::Duration};
 
 use adw::{prelude::*, subclass::prelude::*};
 use gettextrs::gettext;
@@ -65,7 +65,7 @@ mod imp {
         ops::ControlFlow,
     };
 
-    use glib::subclass::InitializingObject;
+    use glib::subclass::{InitializingObject, Signal};
 
     use super::*;
 
@@ -103,6 +103,10 @@ mod imp {
         scroll_btn: TemplateChild<gtk::Button>,
         #[template_child]
         scroll_btn_revealer: TemplateChild<gtk::Revealer>,
+        #[template_child]
+        selection_revealer: TemplateChild<gtk::Revealer>,
+        #[template_child]
+        selection_label: TemplateChild<gtk::Label>,
         #[template_child]
         pub(super) message_toolbar: TemplateChild<MessageToolbar>,
         #[template_child]
@@ -146,6 +150,8 @@ mod imp {
         search_matches: RefCell<Vec<TimelineEventItemId>>,
         current_search_match: Cell<Option<usize>>,
         search_generation: Cell<u64>,
+        selected_events: RefCell<HashSet<TimelineEventItemId>>,
+        selection_anchor: RefCell<Option<TimelineEventItemId>>,
     }
 
     #[glib::object_subclass]
@@ -293,12 +299,19 @@ mod imp {
 
     #[glib::derived_properties]
     impl ObjectImpl for RoomHistory {
+        fn signals() -> &'static [Signal] {
+            static SIGNALS: LazyLock<Vec<Signal>> =
+                LazyLock::new(|| vec![Signal::builder("selection-changed").build()]);
+            SIGNALS.as_ref()
+        }
+
         fn constructed(&self) {
             self.parent_constructed();
 
             self.init_listview();
             self.init_drop_target();
             self.init_search();
+            self.init_selection_keys();
 
             self.scroll_btn_revealer
                 .connect_child_revealed_notify(|revealer| {
@@ -502,6 +515,7 @@ mod imp {
 
             self.disconnect_all();
             self.search_bar.set_search_mode(false);
+            self.clear_selection();
             self.search_generation
                 .set(self.search_generation.get().wrapping_add(1));
             self.search_spinner.set_visible(false);
@@ -1421,7 +1435,220 @@ mod imp {
                 }
             ));
         }
+
+        /// Initialize keyboard shortcuts for multi-message selection.
+        fn init_selection_keys(&self) {
+            let controller = gtk::EventControllerKey::new();
+            controller.set_propagation_phase(gtk::PropagationPhase::Capture);
+            controller.connect_key_pressed(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                #[upgrade_or]
+                glib::Propagation::Proceed,
+                move |_, key, _, modifier| {
+                    if !imp.is_selection_mode() {
+                        return glib::Propagation::Proceed;
+                    }
+
+                    if key == gdk::Key::Escape && !imp.search_bar.is_search_mode() {
+                        imp.clear_selection();
+                        return glib::Propagation::Stop;
+                    }
+
+                    let is_ctrl_c = modifier.contains(gdk::ModifierType::CONTROL_MASK)
+                        && !modifier.contains(gdk::ModifierType::SHIFT_MASK)
+                        && !modifier.contains(gdk::ModifierType::ALT_MASK)
+                        && matches!(key, gdk::Key::c | gdk::Key::C);
+
+                    if is_ctrl_c {
+                        let editing_text = imp
+                            .obj()
+                            .root()
+                            .and_then(|root| root.focus())
+                            .is_some_and(|widget| {
+                                widget.is::<gtk::Editable>()
+                                    || widget.is::<gtk::TextView>()
+                                    || widget.is::<gtk::Text>()
+                            });
+
+                        if !editing_text {
+                            imp.copy_selected_messages();
+                            return glib::Propagation::Stop;
+                        }
+                    }
+
+                    glib::Propagation::Proceed
+                }
+            ));
+            self.obj().add_controller(controller);
+        }
+
+        /// Whether any messages are currently selected.
+        pub(super) fn is_selection_mode(&self) -> bool {
+            !self.selected_events.borrow().is_empty()
+        }
+
+        /// Whether the given event identifier is currently selected.
+        pub(super) fn is_event_selected(&self, id: &TimelineEventItemId) -> bool {
+            self.selected_events.borrow().contains(id)
+        }
+
+        /// Toggle selection of the given event identifier.
+        pub(super) fn toggle_event_selection(&self, id: &TimelineEventItemId) {
+            let mut selected = self.selected_events.borrow_mut();
+            if !selected.remove(id) {
+                selected.insert(id.clone());
+                self.selection_anchor.replace(Some(id.clone()));
+            } else if selected.is_empty() {
+                self.selection_anchor.replace(None);
+            }
+            drop(selected);
+
+            self.update_selection_ui();
+        }
+
+        /// Select a contiguous range of events from the anchor event to
+        /// `target_id`.
+        pub(super) fn select_event_range(&self, target_id: &TimelineEventItemId) {
+            let Some(anchor_id) = self.selection_anchor.borrow().clone() else {
+                self.toggle_event_selection(target_id);
+                return;
+            };
+            let Some(timeline) = self.timeline.obj() else {
+                self.toggle_event_selection(target_id);
+                return;
+            };
+
+            let items = timeline.items();
+            let mut anchor_idx = None;
+            let mut target_idx = None;
+
+            for i in 0..items.n_items() {
+                let Some(event) = items.item(i).and_downcast::<Event>() else {
+                    continue;
+                };
+                let id = event.identifier();
+                if id == anchor_id {
+                    anchor_idx = Some(i);
+                }
+                if id == *target_id {
+                    target_idx = Some(i);
+                }
+            }
+
+            let (Some(start), Some(end)) = (anchor_idx, target_idx) else {
+                self.toggle_event_selection(target_id);
+                return;
+            };
+
+            let (low, high) = if start <= end {
+                (start, end)
+            } else {
+                (end, start)
+            };
+
+            let mut selected = self.selected_events.borrow_mut();
+            for i in low..=high {
+                if let Some(event) = items.item(i).and_downcast::<Event>()
+                    && event.is_message_like()
+                {
+                    selected.insert(event.identifier());
+                }
+            }
+            drop(selected);
+
+            self.selection_anchor.replace(Some(target_id.clone()));
+            self.update_selection_ui();
+        }
+
+        /// Clear the current multi-message selection.
+        #[template_callback]
+        fn clear_selection(&self) {
+            if self.selected_events.borrow().is_empty() {
+                return;
+            }
+            self.selected_events.borrow_mut().clear();
+            self.selection_anchor.replace(None);
+            self.update_selection_ui();
+        }
+
+        /// Update the selection bar and notify listeners of selection changes.
+        fn update_selection_ui(&self) {
+            let count = self.selected_events.borrow().len();
+            let active = count > 0;
+            self.selection_revealer.set_reveal_child(active);
+
+            if active {
+                self.selection_label.set_label(&ngettext_f(
+                    "{n} selected",
+                    "{n} selected",
+                    count as u32,
+                    &[("n", &count.to_string())],
+                ));
+            }
+
+            self.obj().emit_by_name::<()>("selection-changed", &[]);
+        }
+
+        /// Copy all selected messages in chronological order to the clipboard.
+        #[template_callback]
+        fn copy_selected_messages(&self) {
+            let selected = self.selected_events.borrow().clone();
+            if selected.is_empty() {
+                return;
+            }
+            let Some(timeline) = self.timeline.obj() else {
+                return;
+            };
+
+            let items = timeline.items();
+            let mut lines = Vec::new();
+            for i in 0..items.n_items() {
+                let Some(event) = items.item(i).and_downcast::<Event>() else {
+                    continue;
+                };
+                if !selected.contains(&event.identifier()) {
+                    continue;
+                }
+                if let Some(formatted) = format_event_for_copy(&event) {
+                    lines.push(formatted);
+                }
+            }
+
+            if lines.is_empty() {
+                return;
+            }
+
+            let obj = self.obj();
+            obj.clipboard().set_text(&lines.join("\n"));
+            toast!(obj, gettext("Messages copied to clipboard"));
+            self.clear_selection();
+        }
     }
+}
+
+/// Format an [`Event`] for multi-message clipboard copy.
+fn format_event_for_copy(event: &Event) -> Option<String> {
+    let body = event_searchable_text(event).or_else(|| {
+        let message = event.message()?;
+        match message.msgtype() {
+            MessageType::Image(_) => Some(gettext("[Image]")),
+            MessageType::Video(_) => Some(gettext("[Video]")),
+            MessageType::Audio(_) => Some(gettext("[Audio]")),
+            MessageType::File(_) => Some(gettext("[File]")),
+            MessageType::Location(_) => Some(gettext("[Location]")),
+            _ => None,
+        }
+    })?;
+
+    let time = event
+        .timestamp()
+        .format("%H:%M")
+        .map(|s| s.to_string())
+        .unwrap_or_default();
+    let sender = event.sender().display_name();
+
+    Some(format!("[{time}] {sender}: {body}"))
 }
 
 /// Extract searchable plaintext from a timeline [`Event`].
@@ -1479,6 +1706,27 @@ impl RoomHistory {
     /// The context menu for rows presenting an [`Event`].
     fn event_context_menu(&self) -> &EventActionsContextMenu {
         self.imp().event_context_menu()
+    }
+
+    /// Whether multi-message selection mode is currently active.
+    pub(super) fn is_selection_mode(&self) -> bool {
+        self.imp().is_selection_mode()
+    }
+
+    /// Whether the given event identifier is currently selected.
+    pub(super) fn is_event_selected(&self, id: &TimelineEventItemId) -> bool {
+        self.imp().is_event_selected(id)
+    }
+
+    /// Toggle selection of the given event identifier.
+    pub(super) fn toggle_event_selection(&self, id: &TimelineEventItemId) {
+        self.imp().toggle_event_selection(id);
+    }
+
+    /// Select a contiguous range of events from the anchor event to
+    /// `target_id`.
+    pub(super) fn select_event_range(&self, target_id: &TimelineEventItemId) {
+        self.imp().select_event_range(target_id);
     }
 }
 

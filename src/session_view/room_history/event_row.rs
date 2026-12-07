@@ -32,6 +32,7 @@ mod imp {
         shortcut_controller: RefCell<Option<gtk::ShortcutController>>,
         permissions_handler: RefCell<Option<glib::SignalHandlerId>>,
         target_user_handler: RefCell<Option<glib::SignalHandlerId>>,
+        selection_handler: RefCell<Option<glib::SignalHandlerId>>,
     }
 
     #[glib::object_subclass]
@@ -56,15 +57,51 @@ mod imp {
                 obj.imp().update_highlight();
             });
             obj.add_css_class("room-history-row");
+
+            let click = gtk::GestureClick::builder()
+                .button(gdk::BUTTON_PRIMARY)
+                .propagation_phase(gtk::PropagationPhase::Capture)
+                .build();
+            click.connect_pressed(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                move |gesture, _, _, _| {
+                    let Some(event) = imp.event.obj() else {
+                        return;
+                    };
+                    if !event.is_message_like() {
+                        return;
+                    }
+                    let Some(room_history) = imp.room_history.upgrade() else {
+                        return;
+                    };
+
+                    let state = gesture.current_event_state();
+                    let is_ctrl = state.contains(gdk::ModifierType::CONTROL_MASK);
+                    let is_shift = state.contains(gdk::ModifierType::SHIFT_MASK);
+
+                    if is_shift {
+                        room_history.select_event_range(&event.identifier());
+                        gesture.set_state(gtk::EventSequenceState::Claimed);
+                    } else if is_ctrl || room_history.is_selection_mode() {
+                        room_history.toggle_event_selection(&event.identifier());
+                        gesture.set_state(gtk::EventSequenceState::Claimed);
+                    }
+                }
+            ));
+            obj.add_controller(click);
         }
 
         fn dispose(&self) {
             self.disconnect_event_signals();
 
-            if let Some(handler) = self.message_toolbar_handler.take()
-                && let Some(room_history) = self.room_history.upgrade()
-            {
-                room_history.message_toolbar().disconnect(handler);
+            if let Some(room_history) = self.room_history.upgrade() {
+                if let Some(handler) = self.message_toolbar_handler.take() {
+                    room_history.message_toolbar().disconnect(handler);
+                }
+                if let Some(handler) = self.selection_handler.take() {
+                    room_history.disconnect(handler);
+                }
             }
         }
     }
@@ -158,6 +195,23 @@ mod imp {
                 .replace(Some(message_toolbar_handler));
 
             self.watch_related_event(&message_toolbar.current_composer_state());
+
+            let selection_handler = room_history.connect_local(
+                "selection-changed",
+                false,
+                clone!(
+                    #[weak(rename_to = imp)]
+                    self,
+                    #[upgrade_or]
+                    None,
+                    move |_| {
+                        imp.update_multi_selection();
+                        None
+                    }
+                ),
+            );
+            self.selection_handler.replace(Some(selection_handler));
+            self.update_multi_selection();
         }
 
         /// Watch the related event for given current composer state of the
@@ -280,6 +334,7 @@ mod imp {
 
             self.update_actions();
             self.update_highlight();
+            self.update_multi_selection();
         }
 
         /// Construct the widget for the given event
@@ -333,6 +388,24 @@ mod imp {
             }
         }
 
+        /// Update this row for the multi-message selection state.
+        fn update_multi_selection(&self) {
+            let obj = self.obj();
+            let is_selected = self
+                .event
+                .obj()
+                .zip(self.room_history.upgrade())
+                .is_some_and(|(event, room_history)| {
+                    room_history.is_event_selected(&event.identifier())
+                });
+
+            if is_selected {
+                obj.add_css_class("multi-selected");
+            } else {
+                obj.remove_css_class("multi-selected");
+            }
+        }
+
         /// Update this row for the related event with the given identifier.
         fn update_for_related_event(&self, related_event_id: Option<&TimelineEventItemId>) {
             let obj = self.obj();
@@ -352,6 +425,28 @@ mod imp {
         fn update_actions(&self) {
             let obj = self.obj();
             let action_group = self.event_actions_group();
+            if let Some(ref action_group) = action_group
+                && self
+                    .event
+                    .obj()
+                    .is_some_and(|event| event.is_message_like())
+            {
+                action_group.add_action_entries([gio::ActionEntry::builder("select")
+                    .activate(clone!(
+                        #[weak(rename_to = imp)]
+                        self,
+                        move |_, _, _| {
+                            let Some(event) = imp.event.obj() else {
+                                return;
+                            };
+                            let Some(room_history) = imp.room_history.upgrade() else {
+                                return;
+                            };
+                            room_history.toggle_event_selection(&event.identifier());
+                        }
+                    ))
+                    .build()]);
+            }
             let has_context_menu = action_group.is_some();
 
             if let Some(copy_image_action) = action_group
