@@ -28,7 +28,7 @@ use crate::{
                 ThumbnailDownloader, ThumbnailSettings,
             },
         },
-        save_data_to_tmp_file,
+        save_data_to_named_tmp_file, save_data_to_tmp_file,
     },
 };
 
@@ -203,6 +203,47 @@ impl MediaMessage {
     pub(crate) async fn into_tmp_file(self, client: &Client) -> Result<File, MediaFileError> {
         let data = self.into_content(client).await?;
         Ok(save_data_to_tmp_file(data).await?)
+    }
+
+    /// Open the content of the media in an external application.
+    ///
+    /// Downloads the media to a temporary file and launches the default
+    /// application for it.
+    pub(crate) async fn open_file(
+        self,
+        timestamp: &glib::DateTime,
+        client: &Client,
+        parent: &impl IsA<gtk::Widget>,
+    ) {
+        let filename = self.filename(timestamp);
+
+        let data = match self.into_content(client).await {
+            Ok(data) => data,
+            Err(error) => {
+                error!("Could not retrieve media file: {error}");
+                toast!(parent, error.to_user_facing());
+
+                return;
+            }
+        };
+
+        let file = match save_data_to_named_tmp_file(filename, data).await {
+            Ok(file) => file,
+            Err(error) => {
+                error!("Could not save temporary file: {error}");
+                toast!(parent, gettext("Could not open file"));
+
+                return;
+            }
+        };
+
+        if let Err(error) =
+            gio::AppInfo::launch_default_for_uri_future(&file.uri(), gio::AppLaunchContext::NONE)
+                .await
+        {
+            error!("Could not open file: {error}");
+            toast!(parent, gettext("Could not open file"));
+        }
     }
 
     /// Save the content of the media to a file selected by the user.

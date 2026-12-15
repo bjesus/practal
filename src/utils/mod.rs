@@ -500,6 +500,18 @@ static TMP_DIR: LazyLock<Box<Path>> = LazyLock::new(|| {
     dir.into_boxed_path()
 });
 
+/// Ensure the temporary directory exists and return its path.
+fn ensure_tmp_dir() -> Result<&'static Path, io::Error> {
+    let dir = TMP_DIR.as_ref();
+    if !dir.exists()
+        && let Err(error) = fs::create_dir(dir)
+        && !matches!(error.kind(), io::ErrorKind::AlreadyExists)
+    {
+        return Err(error);
+    }
+    Ok(dir)
+}
+
 /// Save the given data to a temporary file.
 ///
 /// When all strong references to the returned file are destroyed, the file will
@@ -507,18 +519,36 @@ static TMP_DIR: LazyLock<Box<Path>> = LazyLock::new(|| {
 pub(crate) async fn save_data_to_tmp_file(data: Vec<u8>) -> Result<File, std::io::Error> {
     RUNTIME
         .spawn_blocking(move || {
-            let dir = TMP_DIR.as_ref();
-            if !dir.exists()
-                && let Err(error) = fs::create_dir(dir)
-                && !matches!(error.kind(), io::ErrorKind::AlreadyExists)
-            {
-                return Err(error);
-            }
-
+            let dir = ensure_tmp_dir()?;
             let mut file = NamedTempFile::new_in(dir)?;
             file.write_all(&data)?;
 
             Ok(file.into())
+        })
+        .await
+        .expect("task was not aborted")
+}
+
+/// Save the given data to a temporary file with the given filename.
+///
+/// The file is kept in a unique subdirectory of the runtime temporary
+/// directory so external applications can open it with its original name.
+pub(crate) async fn save_data_to_named_tmp_file(
+    filename: String,
+    data: Vec<u8>,
+) -> Result<gio::File, std::io::Error> {
+    RUNTIME
+        .spawn_blocking(move || {
+            let dir = ensure_tmp_dir()?;
+            let temp_dir = tempfile::Builder::new().prefix("open-").tempdir_in(dir)?;
+            let safe_name = Path::new(&filename)
+                .file_name()
+                .filter(|name| !name.is_empty())
+                .unwrap_or_else(|| std::ffi::OsStr::new("file"));
+            let file_path = temp_dir.keep().join(safe_name);
+            fs::write(&file_path, &data)?;
+
+            Ok(gio::File::for_path(file_path))
         })
         .await
         .expect("task was not aborted")

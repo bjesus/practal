@@ -294,18 +294,32 @@ pub(crate) trait EventActionsGroup: ObjectSubclass {
                 }
             }
             MessageType::File(_) => {
-                // Save message's file.
-                action_group.add_action_entries([gio::ActionEntry::builder("file-save")
-                    .activate(clone!(
-                        #[weak(rename_to = imp)]
-                        self,
-                        move |_, _, _| {
-                            spawn!(async move {
-                                imp.save_file().await;
-                            });
-                        }
-                    ))
-                    .build()]);
+                action_group.add_action_entries([
+                    // Open message's file.
+                    gio::ActionEntry::builder("file-open")
+                        .activate(clone!(
+                            #[weak(rename_to = imp)]
+                            self,
+                            move |_, _, _| {
+                                spawn!(async move {
+                                    imp.open_file().await;
+                                });
+                            }
+                        ))
+                        .build(),
+                    // Save message's file.
+                    gio::ActionEntry::builder("file-save")
+                        .activate(clone!(
+                            #[weak(rename_to = imp)]
+                            self,
+                            move |_, _, _| {
+                                spawn!(async move {
+                                    imp.save_file().await;
+                                });
+                            }
+                        ))
+                        .build(),
+                ]);
             }
             MessageType::Notice(_) => {
                 // Copy text.
@@ -534,25 +548,53 @@ pub(crate) trait EventActionsGroup: ObjectSubclass {
         }
     }
 
+    /// Extract the event, client, and media message for this row.
+    fn media_message_context(
+        &self,
+    ) -> Option<(
+        Event,
+        matrix_sdk::Client,
+        crate::utils::matrix::MediaMessage,
+    )>
+    where
+        Self::Type: IsA<gtk::Widget>,
+    {
+        let Some(event) = self.event() else {
+            error!("Could not access file of timeline item that is not an event");
+            return None;
+        };
+        let session = event.room().session()?;
+        let Some(media_message) = event.media_message() else {
+            error!("Could not access file for non-media event");
+            return None;
+        };
+
+        Some((event, session.client(), media_message))
+    }
+
+    /// Open the media file of this row in an external application.
+    async fn open_file(&self)
+    where
+        Self::Type: IsA<gtk::Widget>,
+    {
+        let Some((event, client, media_message)) = self.media_message_context() else {
+            return;
+        };
+
+        media_message
+            .open_file(&event.timestamp(), &client, &*self.obj())
+            .await;
+    }
+
     /// Save the media file of this row.
     async fn save_file(&self)
     where
         Self::Type: IsA<gtk::Widget>,
     {
-        let Some(event) = self.event() else {
-            error!("Could not save file of timeline item that is not an event");
-            return;
-        };
-        let Some(session) = event.room().session() else {
-            // Should only happen if the process is being closed.
-            return;
-        };
-        let Some(media_message) = event.media_message() else {
-            error!("Could not save file for non-media event");
+        let Some((event, client, media_message)) = self.media_message_context() else {
             return;
         };
 
-        let client = session.client();
         media_message
             .save_to_file(&event.timestamp(), &client, &*self.obj())
             .await;
