@@ -96,7 +96,8 @@ mod imp {
         session_handler: RefCell<Option<glib::SignalHandlerId>>,
         settings_handlers: RefCell<Vec<glib::SignalHandlerId>>,
         security_handlers: RefCell<Vec<glib::SignalHandlerId>>,
-        list_model_handlers: RefCell<Vec<glib::SignalHandlerId>>,
+        list_model_filtered_handler: RefCell<Option<glib::SignalHandlerId>>,
+        selection_empty_handler: RefCell<Option<glib::SignalHandlerId>>,
         favorite_section: glib::WeakRef<SidebarSection>,
         favorite_empty_handler: RefCell<Option<glib::SignalHandlerId>>,
         tab_badge_handlers:
@@ -221,6 +222,7 @@ mod imp {
         }
 
         fn dispose(&self) {
+            self.disconnect_list_model_handlers();
             if let Some(user) = self.user.take() {
                 let session = user.session();
                 if let Some(handler) = self.session_handler.take() {
@@ -403,17 +405,15 @@ mod imp {
             self.obj().notify_selected_room();
         }
 
-        /// Set the list model of the sidebar.
-        fn set_list_model(&self, list_model: Option<&SidebarListModel>) {
-            let prev_list_model = self.list_model.upgrade();
-            if prev_list_model.as_ref() == list_model {
-                return;
-            }
-            let obj = self.obj();
-
-            if let Some(prev) = prev_list_model {
-                for handler in self.list_model_handlers.take() {
+        /// Disconnect all signal handlers attached to the current `list_model`
+        /// and its sections.
+        fn disconnect_list_model_handlers(&self) {
+            if let Some(prev) = self.list_model.upgrade() {
+                if let Some(handler) = self.list_model_filtered_handler.take() {
                     prev.disconnect(handler);
+                }
+                if let Some(handler) = self.selection_empty_handler.take() {
+                    prev.selection_model().disconnect(handler);
                 }
             }
             if let Some(prev_section) = self.favorite_section.upgrade()
@@ -429,6 +429,17 @@ mod imp {
                     }
                 }
             }
+        }
+
+        /// Set the list model of the sidebar.
+        fn set_list_model(&self, list_model: Option<&SidebarListModel>) {
+            let prev_list_model = self.list_model.upgrade();
+            if prev_list_model.as_ref() == list_model {
+                return;
+            }
+            let obj = self.obj();
+
+            self.disconnect_list_model_handlers();
 
             self.list_model.set(list_model);
 
@@ -447,12 +458,14 @@ mod imp {
                 let filtered_handler = list_model.connect_is_filtered_notify(clone!(
                     #[weak(rename_to = imp)]
                     self,
-                    move |_| {
+                    move |list_model| {
                         imp.update_pinned_favorites();
+                        imp.update_room_stack(&list_model.selection_model());
                     }
                 ));
-                self.list_model_handlers
-                    .replace(vec![empty_handler, filtered_handler]);
+                self.selection_empty_handler.replace(Some(empty_handler));
+                self.list_model_filtered_handler
+                    .replace(Some(filtered_handler));
 
                 let favorite_section = list_model
                     .item_list()
@@ -684,15 +697,26 @@ mod imp {
                 }
             ));
             update_badge();
-            room.connect_notification_count_notify({
-                let update_badge = update_badge.clone();
-                move |_| update_badge()
-            });
-            room.connect_highlight_notify({
-                let update_badge = update_badge.clone();
-                move |_| update_badge()
-            });
-            room.connect_is_read_notify(move |_| update_badge());
+            let room_badge_handlers = RefCell::new(vec![
+                room.connect_notification_count_notify({
+                    let update_badge = update_badge.clone();
+                    move |_| update_badge()
+                }),
+                room.connect_highlight_notify({
+                    let update_badge = update_badge.clone();
+                    move |_| update_badge()
+                }),
+                room.connect_is_read_notify(move |_| update_badge()),
+            ]);
+            button.connect_destroy(clone!(
+                #[weak]
+                room,
+                move |_| {
+                    for handler in room_badge_handlers.take() {
+                        room.disconnect(handler);
+                    }
+                }
+            ));
 
             let shortcut_badge = gtk::Label::builder()
                 .halign(gtk::Align::Start)

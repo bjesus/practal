@@ -150,6 +150,7 @@ mod imp {
         search_matches: RefCell<Vec<TimelineEventItemId>>,
         current_search_match: Cell<Option<usize>>,
         search_generation: Cell<u64>,
+        search_paginating: Cell<bool>,
         selected_events: RefCell<HashSet<TimelineEventItemId>>,
         selection_anchor: RefCell<Option<TimelineEventItemId>>,
     }
@@ -518,6 +519,7 @@ mod imp {
             self.clear_selection();
             self.search_generation
                 .set(self.search_generation.get().wrapping_add(1));
+            self.search_paginating.set(false);
             self.search_spinner.set_visible(false);
             self.search_matches.borrow_mut().clear();
             self.current_search_match.set(None);
@@ -657,15 +659,16 @@ mod imp {
         /// The `GroupingListModel` used in the list view.
         fn grouping_model(&self) -> &GroupingListModel {
             self.grouping_model.get_or_init(|| {
-                GroupingListModel::new(|lhs, rhs| {
-                    let (Some(lhs), Some(rhs)) =
-                        (lhs.downcast_ref::<Event>(), rhs.downcast_ref::<Event>())
+                // `GroupingListModel` invokes the predicate with `(newer, older)`.
+                GroupingListModel::new(|newer, older| {
+                    let (Some(newer), Some(older)) =
+                        (newer.downcast_ref::<Event>(), older.downcast_ref::<Event>())
                     else {
                         return false;
                     };
 
-                    (lhs.is_state_group_event() && rhs.is_state_group_event())
-                        || lhs.can_group_as_media_with(rhs)
+                    (older.is_state_group_event() && newer.is_state_group_event())
+                        || older.can_group_as_media_with(newer)
                 })
             })
         }
@@ -909,14 +912,36 @@ mod imp {
             self.load_more_events_at_the_start();
         }
 
+        /// Find the position of the event with the given identifier in the
+        /// grouped list model (matching standalone events and events inside
+        /// grouped rows such as media albums or state groups).
+        fn find_grouped_event_position(&self, key: &TimelineEventItemId) -> Option<u32> {
+            let model = self.grouping_model();
+            for (pos, item) in model.iter::<glib::Object>().enumerate() {
+                let Ok(item) = item else {
+                    continue;
+                };
+                if let Some(event) = item.downcast_ref::<Event>() {
+                    if event.matches_identifier(key) {
+                        return Some(pos as u32);
+                    }
+                } else if let Some(group) = item.downcast_ref::<GroupingListGroup>()
+                    && group.iter::<glib::Object>().any(|child| {
+                        child
+                            .ok()
+                            .and_downcast::<Event>()
+                            .is_some_and(|event| event.matches_identifier(key))
+                    })
+                {
+                    return Some(pos as u32);
+                }
+            }
+            None
+        }
+
         /// Scroll to the event with the given identifier.
         fn scroll_to_event(&self, key: &TimelineEventItemId) {
-            let Some(timeline) = self.timeline.obj() else {
-                return;
-            };
-
-            if let Some(pos) = timeline.find_event_position(key) {
-                let pos = pos as u32;
+            if let Some(pos) = self.find_grouped_event_position(key) {
                 self.listview
                     .scroll_to(pos, gtk::ListScrollFlags::FOCUS, None);
             }
@@ -1234,6 +1259,7 @@ mod imp {
                     } else {
                         imp.search_generation
                             .set(imp.search_generation.get().wrapping_add(1));
+                        imp.search_paginating.set(false);
                         imp.search_spinner.set_visible(false);
                         imp.search_entry.set_text("");
                         imp.search_matches.borrow_mut().clear();
@@ -1390,12 +1416,16 @@ mod imp {
         /// Continuously paginate backwards in the background while a search
         /// query is active, updating matches as older history arrives.
         fn start_background_search_pagination(&self) {
-            let generation = self.search_generation.get().wrapping_add(1);
-            self.search_generation.set(generation);
-
             let query_empty = self.search_entry.text().trim().is_empty();
             if query_empty || !self.search_bar.is_search_mode() {
+                self.search_generation
+                    .set(self.search_generation.get().wrapping_add(1));
+                self.search_paginating.set(false);
                 self.search_spinner.set_visible(false);
+                return;
+            }
+
+            if self.search_paginating.get() {
                 return;
             }
 
@@ -1404,6 +1434,9 @@ mod imp {
                 return;
             };
 
+            let generation = self.search_generation.get().wrapping_add(1);
+            self.search_generation.set(generation);
+            self.search_paginating.set(true);
             self.search_spinner.set_visible(true);
 
             spawn!(clone!(
@@ -1430,6 +1463,7 @@ mod imp {
                         .await;
 
                     if imp.search_generation.get() == generation {
+                        imp.search_paginating.set(false);
                         imp.search_spinner.set_visible(false);
                     }
                 }

@@ -58,6 +58,9 @@ mod imp {
         items: RefCell<Vec<(Option<OwnedEventId>, VisualMediaMessage)>>,
         /// The index of the currently displayed item in `items`.
         current_index: Cell<usize>,
+        /// Monotonic generation incremented on every item load or close to
+        /// ignore stale async downloads even when indices match (e.g. `0`).
+        load_generation: Cell<u64>,
         /// The filename of the media.
         #[property(get)]
         filename: RefCell<Option<String>>,
@@ -326,11 +329,14 @@ mod imp {
             self.update_menu_actions();
             self.media.show_loading();
 
+            let generation = self.load_generation.get().wrapping_add(1);
+            self.load_generation.set(generation);
+
             spawn!(clone!(
                 #[weak(rename_to = imp)]
                 self,
                 async move {
-                    imp.build(index).await;
+                    imp.build(generation).await;
                 }
             ));
         }
@@ -481,8 +487,8 @@ mod imp {
             obj.action_set_enabled("media-viewer.permalink", has_event_id);
         }
 
-        /// Build the content of this viewer for the item at `target_index`.
-        async fn build(&self, target_index: usize) {
+        /// Build the content of this viewer for the given load `generation`.
+        async fn build(&self, generation: u64) {
             let Some(session) = self.room.upgrade().and_then(|r| r.session()) else {
                 return;
             };
@@ -495,8 +501,8 @@ mod imp {
             let client = session.client();
             let result = message.into_tmp_file(&client).await;
 
-            // Ignore stale loads if the user already navigated to another item.
-            if self.current_index.get() != target_index {
+            // Ignore stale loads if the user already navigated or closed the viewer.
+            if self.load_generation.get() != generation {
                 return;
             }
 
@@ -513,6 +519,9 @@ mod imp {
 
         /// Close the viewer.
         fn close(&self) {
+            self.load_generation
+                .set(self.load_generation.get().wrapping_add(1));
+
             if self.fullscreened.get() {
                 // Deactivate the fullscreen.
                 let _ = self.obj().activate_action("win.toggle-fullscreen", None);

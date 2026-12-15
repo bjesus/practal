@@ -960,7 +960,8 @@ mod imp {
             toast!(self.obj(), msg);
         }
 
-        /// Send the attachment with the given data.
+        /// Send the attachment with the given data to the currently active
+        /// timeline.
         async fn send_attachment(
             &self,
             source: AttachmentSource,
@@ -972,6 +973,19 @@ mod imp {
                 return;
             };
 
+            self.send_attachment_to_timeline(&timeline, source, mime, info, thumbnail)
+                .await;
+        }
+
+        /// Send the attachment with the given data to a specific `timeline`.
+        async fn send_attachment_to_timeline(
+            &self,
+            timeline: &Timeline,
+            source: AttachmentSource,
+            mime: mime::Mime,
+            info: AttachmentInfo,
+            thumbnail: Option<Thumbnail>,
+        ) {
             let config = AttachmentConfig {
                 info: Some(info),
                 thumbnail,
@@ -1130,7 +1144,8 @@ mod imp {
 
             let info = AttachmentInfo::Image(base_info);
             let source = AttachmentSource::Data { bytes, filename };
-            self.send_attachment(source, mime, info, thumbnail).await;
+            self.send_attachment_to_timeline(&timeline, source, mime, info, thumbnail)
+                .await;
         }
 
         /// Select a file to send.

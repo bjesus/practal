@@ -640,6 +640,10 @@ mod imp {
                         && let Ok(source) = ImageDecoderSource::with_bytes(bytes).await
                         && let Ok(image) = source.decode_image(Some(preview_dims)).await
                     {
+                        if imp.request_id.get() != req_id {
+                            return;
+                        }
+
                         let paintable = gdk::Paintable::from(image);
                         let iw = paintable.intrinsic_width();
                         let ih = paintable.intrinsic_height();

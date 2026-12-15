@@ -109,6 +109,8 @@ mod imp {
                 return;
             }
 
+            self.update_context_menu();
+
             let obj = self.obj();
             if let Some(sidebar) = obj.sidebar() {
                 let popover = sidebar.room_row_popover();

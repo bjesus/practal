@@ -257,25 +257,6 @@ mod imp {
             ));
             obj.add_controller(key_controller);
 
-            // Hide shortcut badges if the window loses focus (e.g. Alt+Tab).
-            obj.connect_root_notify(clone!(
-                #[weak(rename_to = imp)]
-                self,
-                move |obj| {
-                    if let Some(window) = obj.root().and_downcast::<gtk::Window>() {
-                        window.connect_is_active_notify(clone!(
-                            #[weak]
-                            imp,
-                            move |win| {
-                                if !win.is_active() {
-                                    imp.sidebar.set_show_shortcut_badges(false);
-                                }
-                            }
-                        ));
-                    }
-                }
-            ));
-
             self.content.connect_item_notify(clone!(
                 #[weak(rename_to = imp)]
                 self,
@@ -309,6 +290,8 @@ mod imp {
                     imp,
                     move |window| {
                         if !window.is_active() {
+                            // Hide shortcut badges if the window loses focus (e.g. Alt+Tab).
+                            imp.sidebar.set_show_shortcut_badges(false);
                             return;
                         }
 
@@ -381,6 +364,8 @@ mod imp {
             selection_model.set_selected_item(item.clone());
             if selection_model.selected_item() != item {
                 selection_model.set_selected_item(None::<glib::Object>);
+            }
+            if self.content.item() != item {
                 self.content.set_item(item);
             }
         }

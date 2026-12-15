@@ -1,3 +1,5 @@
+use std::{cell::RefCell, rc::Rc};
+
 use gtk::{
     gio, glib,
     glib::{clone, closure_local},
@@ -16,7 +18,7 @@ use ruma::{
 use sourceview::prelude::*;
 use tracing::{error, warn};
 
-use super::ComposerParser;
+use super::{ComposerParser, MessageToolbar};
 use crate::{
     Application,
     components::{AvatarImageSafetySetting, Pill, PillSource},
@@ -33,7 +35,7 @@ pub(super) const MENTION_START_TAG: &str = "<org.gnome.fractal.mention>";
 pub(super) const MENTION_END_TAG: &str = "</org.gnome.fractal.mention>";
 
 mod imp {
-    use std::{cell::RefCell, marker::PhantomData, sync::LazyLock};
+    use std::{marker::PhantomData, sync::LazyLock};
 
     use futures_util::lock::Mutex;
     use glib::subclass::Signal;
@@ -69,6 +71,10 @@ mod imp {
         /// The lock to prevent multiple draft saving operations at the same
         /// time.
         draft_lock: Mutex<()>,
+        /// Signal handler on the current `spelling_adapter`'s root menu model.
+        spelling_menu_handler: RefCell<Option<(gio::MenuModel, glib::SignalHandlerId)>>,
+        /// Signal handlers on mirrored child menu models of `spelling_adapter`.
+        spelling_child_menu_handlers: Rc<RefCell<Vec<(gio::MenuModel, glib::SignalHandlerId)>>>,
     }
 
     impl Default for ComposerState {
@@ -93,6 +99,8 @@ mod imp {
                 saved_draft: Default::default(),
                 draft_timeout: Default::default(),
                 draft_lock: Default::default(),
+                spelling_menu_handler: Default::default(),
+                spelling_child_menu_handlers: Default::default(),
             }
         }
     }
@@ -129,11 +137,25 @@ mod imp {
                 }
             ));
         }
+
+        fn dispose(&self) {
+            self.disconnect_spelling_menu_handlers();
+        }
     }
 
     impl ComposerState {
+        /// Disconnect all signal handlers attached to the spelling adapter's
+        /// menu models.
+        fn disconnect_spelling_menu_handlers(&self) {
+            if let Some((menu, handler)) = self.spelling_menu_handler.take() {
+                menu.disconnect(handler);
+            }
+            disconnect_menu_handlers(&self.spelling_child_menu_handlers);
+        }
+
         /// Attach this state to the given view.
         pub(super) fn attach_to_view(&self, view: Option<&sourceview::View>) {
+            self.disconnect_spelling_menu_handlers();
             self.view.set(view);
 
             if let Some(view) = view {
@@ -148,24 +170,38 @@ mod imp {
             }
         }
 
-        /// Wire the current `spelling_adapter` menu and actions to `view`.
+        /// Wire the current `spelling_adapter` menu and actions to `view` (and
+        /// its ancestor `MessageToolbar` so the "More Options" menu can resolve
+        /// `spelling.enabled`).
         fn attach_spelling_to_view(&self, view: &sourceview::View) {
+            self.disconnect_spelling_menu_handlers();
+
             let (languages_menu, lang_actions) = build_spellcheck_languages_menu();
             let adapter = self.spelling_adapter.borrow();
             let adapter_menu = adapter.menu_model();
             let extra_menu = gio::Menu::new();
-            mirror_menu_with_languages(&adapter_menu, &extra_menu, &languages_menu);
-            adapter_menu.connect_items_changed(clone!(
+            let child_handlers = self.spelling_child_menu_handlers.clone();
+            mirror_menu_with_languages(&adapter_menu, &extra_menu, &languages_menu, &child_handlers);
+            let handler = adapter_menu.connect_items_changed(clone!(
                 #[weak]
                 extra_menu,
                 #[strong]
                 languages_menu,
+                #[strong]
+                child_handlers,
                 move |menu, _, _, _| {
-                    mirror_menu_with_languages(menu, &extra_menu, &languages_menu);
+                    disconnect_menu_handlers(&child_handlers);
+                    mirror_menu_with_languages(menu, &extra_menu, &languages_menu, &child_handlers);
                 }
             ));
+            self.spelling_menu_handler
+                .replace(Some((adapter_menu, handler)));
             view.set_extra_menu(Some(&extra_menu));
-            view.insert_action_group("spelling", Some(&*adapter));
+            if let Some(toolbar) = view.ancestor(MessageToolbar::static_type()) {
+                toolbar.insert_action_group("spelling", Some(&*adapter));
+            } else {
+                view.insert_action_group("spelling", Some(&*adapter));
+            }
             view.insert_action_group("practal-spelling", Some(&lang_actions));
         }
 
@@ -175,6 +211,8 @@ mod imp {
         /// internal `CjhTextRegion`, causing subsequent edits or deletions to
         /// hit `g_assert(length <= region->length)` / `offset <= region->length`.
         fn reset_spelling_adapter(&self) {
+            self.disconnect_spelling_menu_handlers();
+
             let new_adapter = {
                 let old_adapter = self.spelling_adapter.borrow();
                 let enabled = old_adapter.is_enabled();
@@ -917,12 +955,20 @@ fn menu_contains_language_action(menu: &gio::MenuModel) -> bool {
     false
 }
 
+/// Disconnect all tracked menu signal handlers.
+fn disconnect_menu_handlers(handlers: &RefCell<Vec<(gio::MenuModel, glib::SignalHandlerId)>>) {
+    for (menu, handler) in handlers.take() {
+        menu.disconnect(handler);
+    }
+}
+
 /// Mirror `src` into `dst`, replacing libspelling's single-language radio
 /// submenu with `languages_menu`.
 fn mirror_menu_with_languages(
     src: &gio::MenuModel,
     dst: &gio::Menu,
     languages_menu: &gio::Menu,
+    child_handlers: &Rc<RefCell<Vec<(gio::MenuModel, glib::SignalHandlerId)>>>,
 ) {
     dst.remove_all();
 
@@ -940,15 +986,26 @@ fn mirror_menu_with_languages(
                 item.set_submenu(Some(languages_menu));
             } else if menu_contains_language_action(&linked) {
                 let mirrored_child = gio::Menu::new();
-                mirror_menu_with_languages(&linked, &mirrored_child, languages_menu);
+                mirror_menu_with_languages(&linked, &mirrored_child, languages_menu, child_handlers);
                 let languages_menu = languages_menu.clone();
-                linked.connect_items_changed(clone!(
+                let nested_handlers: Rc<RefCell<Vec<(gio::MenuModel, glib::SignalHandlerId)>>> =
+                    Rc::default();
+                let handler = linked.connect_items_changed(clone!(
                     #[weak]
                     mirrored_child,
+                    #[strong]
+                    nested_handlers,
                     move |menu, _, _, _| {
-                        mirror_menu_with_languages(menu, &mirrored_child, &languages_menu);
+                        disconnect_menu_handlers(&nested_handlers);
+                        mirror_menu_with_languages(
+                            menu,
+                            &mirrored_child,
+                            &languages_menu,
+                            &nested_handlers,
+                        );
                     }
                 ));
+                child_handlers.borrow_mut().push((linked, handler));
                 item.set_link(link_name.as_str(), Some(&mirrored_child));
             } else {
                 // Keep libspelling's live menu models (such as the dynamic

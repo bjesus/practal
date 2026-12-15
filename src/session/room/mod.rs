@@ -1328,6 +1328,16 @@ mod imp {
                 }
             };
 
+            // Under lazy-loading, `members_no_sync` may only contain a subset
+            // of active members; do not misidentify a group chat as a 1-on-1 DM
+            // unless all active members are cached.
+            if direct_target_user_id.is_none()
+                && !matrix_room.are_members_synced()
+                && (members.len() as u64) < matrix_room.active_members_count()
+            {
+                return None;
+            }
+
             let own_user_id = matrix_room.own_user_id();
             let non_bot_others: Vec<OwnedUserId> = members
                 .into_iter()
@@ -1789,8 +1799,8 @@ mod imp {
 
             if self.live_timeline.get().is_none() {
                 let matrix_room = self.matrix_room();
-                if let Some(recency_stamp) = matrix_room.recency_stamp() {
-                    self.set_latest_activity(u64::from(recency_stamp));
+                if let Some(ts) = matrix_room.latest_event_timestamp() {
+                    self.set_latest_activity(self.latest_activity.get().max(ts.get().into()));
                 }
                 let is_unread = self.is_marked_unread.get()
                     || matrix_room.num_unread_messages() > 0

@@ -25,7 +25,7 @@ mod tile_imp {
     #[derive(Debug)]
     pub struct MediaAlbumTile {
         pub(super) room_history: glib::WeakRef<RoomHistory>,
-        pub(super) event: RefCell<Option<Event>>,
+        pub(super) event: BoundObject<Event>,
         pub(super) visual_media: MessageVisualMedia,
         pub(super) reactions: MessageReactionList,
         pub(super) action_group: RefCell<Option<gio::SimpleActionGroup>>,
@@ -35,7 +35,7 @@ mod tile_imp {
         fn default() -> Self {
             Self {
                 room_history: glib::WeakRef::new(),
-                event: RefCell::default(),
+                event: BoundObject::default(),
                 visual_media: MessageVisualMedia::default(),
                 reactions: glib::Object::new(),
                 action_group: RefCell::default(),
@@ -83,6 +83,10 @@ mod tile_imp {
                 }
             ));
         }
+
+        fn dispose(&self) {
+            self.event.disconnect_signals();
+        }
     }
 
     impl WidgetImpl for MediaAlbumTile {}
@@ -94,7 +98,7 @@ mod tile_imp {
             };
 
             let obj = self.obj();
-            let Some(event) = self.event.borrow().clone() else {
+            let Some(event) = self.event.obj() else {
                 obj.set_popover(None);
                 return;
             };
@@ -134,7 +138,7 @@ mod tile_imp {
 
     impl EventActionsGroup for MediaAlbumTile {
         fn event(&self) -> Option<Event> {
-            self.event.borrow().clone()
+            self.event.obj()
         }
 
         fn texture(&self) -> Option<gdk::Texture> {
@@ -180,7 +184,24 @@ impl MediaAlbumTile {
         let obj: Self = glib::Object::new();
         let imp = obj.imp();
         imp.room_history.set(room_history);
-        imp.event.replace(Some(event.clone()));
+
+        let state_handler = event.connect_state_notify(clone!(
+            #[weak]
+            imp,
+            move |_| {
+                imp.update_actions();
+            }
+        ));
+        let source_handler = event.connect_source_notify(clone!(
+            #[weak]
+            imp,
+            move |_| {
+                imp.update_actions();
+            }
+        ));
+        imp.event
+            .set(event.clone(), vec![state_handler, source_handler]);
+
         imp.reactions
             .set_reaction_list(&event.room().get_or_create_members(), &event.reactions());
         imp.update_actions();
@@ -217,6 +238,7 @@ mod imp {
         caption_widget: MessageText,
         read_receipts: ReadReceiptsList,
         first_event: BoundObject<Event>,
+        last_event: BoundObject<Event>,
         settings_handler: RefCell<Option<(glib::WeakRef<SessionSettings>, glib::SignalHandlerId)>>,
         sender: RefCell<Option<Member>>,
     }
@@ -237,6 +259,7 @@ mod imp {
                 caption_widget: MessageText::default(),
                 read_receipts: glib::Object::new(),
                 first_event: BoundObject::default(),
+                last_event: BoundObject::default(),
                 settings_handler: RefCell::default(),
                 sender: RefCell::default(),
             }
@@ -332,6 +355,7 @@ mod imp {
         fn disconnect_signals(&self) {
             self.group.disconnect_signals();
             self.first_event.disconnect_signals();
+            self.last_event.disconnect_signals();
             if let Some((settings_ref, handler)) = self.settings_handler.take()
                 && let Some(settings) = settings_ref.upgrade()
             {
@@ -377,6 +401,7 @@ mod imp {
         fn rebuild(&self) {
             self.clear_grid();
             self.first_event.disconnect_signals();
+            self.last_event.disconnect_signals();
             if let Some((settings_ref, handler)) = self.settings_handler.take()
                 && let Some(settings) = settings_ref.upgrade()
             {
@@ -408,6 +433,16 @@ mod imp {
                 .set_members(Some(room.get_or_create_members()));
             self.read_receipts.set_source(last.read_receipts());
             self.read_receipts.set_visible(last.has_read_receipts());
+
+            let read_receipts_handler = last.connect_has_read_receipts_notify(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                move |event| {
+                    imp.read_receipts.set_visible(event.has_read_receipts());
+                }
+            ));
+            self.last_event
+                .set(last.clone(), vec![read_receipts_handler]);
 
             let header_handler = first.connect_header_state_notify(clone!(
                 #[weak(rename_to = imp)]

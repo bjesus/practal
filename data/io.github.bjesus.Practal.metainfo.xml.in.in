@@ -62,6 +62,17 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="14.3.15" type="stable" date="2026-12-15">
+      <description>
+        <p>Add Beeper Archive support and reliability fixes across sync, sidebar, room history, and composer:</p>
+        <ul>
+          <li>Sync archived chats with Beeper (com.beeper.inbox.done) with an Archived tab, context menu action, and fast startup caching</li>
+          <li>Allow empty sync v3 timeline objects from Beeper homeservers without stalling sync</li>
+          <li>Fix captioned media album grouping, in-chat search scrolling and background pagination, and album tile actions/read receipts</li>
+          <li>Fix Sliding Sync restart races, room activity sorting with latest_event_timestamp, Escape closing pinned rooms, Spell Check menu action, GIF room-switch race, and multiple signal handler leaks</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3.14" type="stable" date="2026-12-07">
       <description>
         <p>Add multi-message selection and copying in room history:</p>

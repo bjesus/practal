@@ -134,6 +134,9 @@ mod imp {
         sync_service: RefCell<Option<SyncServiceWrapper>>,
         room_updates_handle: RefCell<Option<AbortHandle>>,
         sync_service_state_handle: RefCell<Option<AbortHandle>>,
+        /// Monotonic generation incremented on every `stop_sync`/`sync` call to
+        /// cancel stale in-flight `SyncService::builder()` tasks.
+        sync_generation: Cell<u64>,
         network_monitor_handler_id: RefCell<Option<glib::SignalHandlerId>>,
         homeserver_reachable_lock: Mutex<()>,
         homeserver_reachable_source: RefCell<Option<glib::SourceId>>,
@@ -522,7 +525,10 @@ mod imp {
         }
 
         /// Stop any active sync tasks and sliding sync service.
-        fn stop_sync(&self) {
+        fn abort_sync_tasks(&self) {
+            self.sync_generation
+                .set(self.sync_generation.get().wrapping_add(1));
+
             if let Some(handle) = self.sync_handle.take() {
                 handle.abort();
             }
@@ -534,6 +540,10 @@ mod imp {
             if let Some(handle) = self.sync_service_state_handle.take() {
                 handle.abort();
             }
+        }
+
+        fn stop_sync(&self) {
+            self.abort_sync_tasks();
 
             if let Some(SyncServiceWrapper(sync_service)) = self.sync_service.borrow().clone() {
                 spawn_tokio!(async move {
@@ -596,12 +606,16 @@ mod imp {
                 return;
             }
 
-            self.stop_sync();
-
             if let Some(SyncServiceWrapper(sync_service)) = self.sync_service.borrow().clone() {
-                self.attach_sync_service(sync_service);
+                // Abort old listener tasks and restart the existing SyncService
+                // sequentially inside one task so stop() cannot race after start().
+                self.abort_sync_tasks();
+                self.attach_sync_service(sync_service, true);
                 return;
             }
+
+            self.stop_sync();
+            let generation = self.sync_generation.get();
 
             let client = self.client().clone();
             if client
@@ -640,7 +654,8 @@ mod imp {
                     .expect("task was not aborted");
 
                     let imp = obj.imp();
-                    if imp.state.get() < SessionState::InitialSync
+                    if imp.sync_generation.get() != generation
+                        || imp.state.get() < SessionState::InitialSync
                         || !imp.is_homeserver_reachable.get()
                     {
                         return;
@@ -655,7 +670,7 @@ mod imp {
                             let sync_service = Arc::new(sync_service);
                             imp.sync_service
                                 .replace(Some(SyncServiceWrapper(sync_service.clone())));
-                            imp.attach_sync_service(sync_service);
+                            imp.attach_sync_service(sync_service, false);
                         }
                         Err(error) => {
                             warn!(
@@ -670,8 +685,8 @@ mod imp {
         }
 
         /// Attach room update and state listeners to the `SyncService` and
-        /// start it.
-        fn attach_sync_service(&self, sync_service: Arc<SyncService>) {
+        /// start it (stopping it first if `restart` is true).
+        fn attach_sync_service(&self, sync_service: Arc<SyncService>, restart: bool) {
             let client = self.client().clone();
             let obj_weak = glib::SendWeakRef::from(self.obj().downgrade());
 
@@ -702,7 +717,9 @@ mod imp {
                 }
             })
             .abort_handle();
-            self.room_updates_handle.replace(Some(room_updates_handle));
+            if let Some(prev) = self.room_updates_handle.replace(Some(room_updates_handle)) {
+                prev.abort();
+            }
 
             // Observe SyncService state transitions and start the service.
             let state_sync_service = sync_service.clone();
@@ -710,6 +727,9 @@ mod imp {
             let state_handle = spawn_tokio!(async move {
                 let mut state_stream = state_sync_service.state();
 
+                if restart {
+                    state_sync_service.stop().await;
+                }
                 state_sync_service.start().await;
 
                 while let Some(state) = state_stream.next().await {
@@ -767,7 +787,9 @@ mod imp {
                 }
             })
             .abort_handle();
-            self.sync_service_state_handle.replace(Some(state_handle));
+            if let Some(prev) = self.sync_service_state_handle.replace(Some(state_handle)) {
+                prev.abort();
+            }
         }
 
         /// One-time backfill of Beeper's `com.beeper.inbox.done` room account
@@ -867,7 +889,9 @@ mod imp {
             })
             .abort_handle();
 
-            self.sync_handle.replace(Some(handle));
+            if let Some(prev) = self.sync_handle.replace(Some(handle)) {
+                prev.abort();
+            }
         }
 
         /// Handle the response received via sync.
