@@ -18,13 +18,19 @@ use matrix_sdk::{
 use ruma::{
     EventId, MatrixToUri, OwnedEventId, OwnedRoomId, OwnedUserId, RoomId, UserId,
     api::{
-        client::receipt::create_receipt::v3::ReceiptType as ApiReceiptType,
+        client::{
+            config::set_room_account_data,
+            receipt::create_receipt::v3::ReceiptType as ApiReceiptType,
+        },
         error::{ErrorKind, LimitExceededErrorData, RetryAfter},
     },
-    events::room::{
-        guest_access::GuestAccess,
-        history_visibility::HistoryVisibility,
-        member::{MembershipState, RoomMemberEventContent, SyncRoomMemberEvent},
+    events::{
+        RoomAccountDataEventType,
+        room::{
+            guest_access::GuestAccess,
+            history_visibility::HistoryVisibility,
+            member::{MembershipState, RoomMemberEventContent, SyncRoomMemberEvent},
+        },
     },
     room_version_rules::RoomVersionRules,
 };
@@ -233,6 +239,9 @@ mod imp {
         /// Whether this is a call room as defined by [MSC3417](https://github.com/matrix-org/matrix-spec-proposals/pull/3417)
         #[property(get = Self::is_call)]
         is_call: PhantomData<bool>,
+        /// Timestamp (`at_ts` in ms) from Beeper's `com.beeper.inbox.done`
+        /// room account data, if archived.
+        pub(super) beeper_inbox_done_ts: Cell<Option<u64>>,
     }
 
     #[glib::object_subclass]
@@ -245,8 +254,12 @@ mod imp {
     #[glib::derived_properties]
     impl ObjectImpl for Room {
         fn signals() -> &'static [Signal] {
-            static SIGNALS: LazyLock<Vec<Signal>> =
-                LazyLock::new(|| vec![Signal::builder("room-forgotten").build()]);
+            static SIGNALS: LazyLock<Vec<Signal>> = LazyLock::new(|| {
+                vec![
+                    Signal::builder("room-forgotten").build(),
+                    Signal::builder("beeper-inbox-done-ts-changed").build(),
+                ]
+            });
             SIGNALS.as_ref()
         }
     }
@@ -307,13 +320,26 @@ mod imp {
             if let Some(RoomMetainfo {
                 latest_activity,
                 is_read,
+                beeper_inbox_done_ts,
             }) = metainfo
             {
+                self.beeper_inbox_done_ts.set(beeper_inbox_done_ts);
                 self.set_latest_activity(latest_activity);
                 self.set_is_read(is_read);
 
                 self.update_highlight();
             }
+
+            // Initialize category synchronously from cached SDK state and
+            // metainfo so rooms enter the sidebar in their final section
+            // without triggering per-room category flips on startup.
+            let initial_category = match self.matrix_room().state() {
+                RoomState::Joined => self.compute_joined_category(),
+                RoomState::Invited => RoomCategory::Invited,
+                RoomState::Knocked => RoomCategory::Knocked,
+                RoomState::Left | RoomState::Banned => RoomCategory::Left,
+            };
+            self.category.set(initial_category);
         }
 
         /// The room API of the SDK.
@@ -667,6 +693,7 @@ mod imp {
             self.update_is_invite().await;
             self.update_inviter().await;
 
+            // Re-read state after await.
             let matrix_room = self.matrix_room();
             let state = matrix_room.state();
 
@@ -676,17 +703,7 @@ mod imp {
             }
 
             let category = match state {
-                RoomState::Joined => {
-                    if matrix_room.is_space() {
-                        RoomCategory::Space
-                    } else if matrix_room.is_favourite() {
-                        RoomCategory::Favorite
-                    } else if matrix_room.is_low_priority() {
-                        RoomCategory::LowPriority
-                    } else {
-                        RoomCategory::Normal
-                    }
-                }
+                RoomState::Joined => self.compute_joined_category(),
                 RoomState::Invited => {
                     // Automatically accept invite that was after a knock.
                     if !self.attempted_auto_join.get()
@@ -721,6 +738,43 @@ mod imp {
             };
 
             self.set_category(category);
+        }
+
+        /// Compute the [`RoomCategory`] for a joined room without performing
+        /// async SDK calls.
+        fn compute_joined_category(&self) -> RoomCategory {
+            let matrix_room = self.matrix_room();
+            let is_beeper_archived = self
+                .session
+                .upgrade()
+                .is_some_and(|session| session.settings().beeper_archive_enabled())
+                && self
+                    .beeper_inbox_done_ts
+                    .get()
+                    .is_some_and(|at_ts| self.latest_activity.get() <= at_ts);
+
+            if matrix_room.is_space() {
+                RoomCategory::Space
+            } else if is_beeper_archived {
+                RoomCategory::Archived
+            } else if matrix_room.is_favourite() {
+                RoomCategory::Favorite
+            } else if matrix_room.is_low_priority() {
+                RoomCategory::LowPriority
+            } else {
+                RoomCategory::Normal
+            }
+        }
+
+        /// Synchronously refresh the category of a joined room (e.g. when the
+        /// Beeper archive toggle or `com.beeper.inbox.done` timestamp changes).
+        pub(super) fn refresh_joined_category(&self) {
+            if self.category.get() == RoomCategory::Outdated
+                || self.matrix_room().state() != RoomState::Joined
+            {
+                return;
+            }
+            self.set_category(self.compute_joined_category());
         }
 
         /// Set whether this room is a direct chat.
@@ -1378,6 +1432,15 @@ mod imp {
 
             self.latest_activity.set(latest_activity);
             self.obj().notify_latest_activity();
+
+            if self.category.get() == RoomCategory::Archived
+                && self
+                    .beeper_inbox_done_ts
+                    .get()
+                    .is_some_and(|at_ts| latest_activity > at_ts)
+            {
+                self.refresh_joined_category();
+            }
         }
 
         /// Update whether this room is marked as unread.
@@ -1862,11 +1925,46 @@ mod imp {
                 return Ok(());
             }
 
+            let previous_beeper_inbox_done_ts = self.beeper_inbox_done_ts.get();
+            let clear_beeper_archive = previous_beeper_inbox_done_ts.is_some()
+                && matches!(
+                    category,
+                    TargetRoomCategory::Favorite
+                        | TargetRoomCategory::Normal
+                        | TargetRoomCategory::LowPriority
+                );
+
+            let archive_ts = if category == TargetRoomCategory::Archived {
+                let now_ms = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
+                    .unwrap_or(0)
+                    .max(self.latest_activity.get());
+                self.beeper_inbox_done_ts.set(Some(now_ms));
+                self.obj()
+                    .emit_by_name::<()>("beeper-inbox-done-ts-changed", &[]);
+                Some(now_ms)
+            } else {
+                if clear_beeper_archive {
+                    self.beeper_inbox_done_ts.set(None);
+                    self.obj()
+                        .emit_by_name::<()>("beeper-inbox-done-ts-changed", &[]);
+                }
+                None
+            };
+
             self.set_category(category.into());
 
             let matrix_room = self.matrix_room().clone();
+            let own_user_id = self.own_member().user_id().clone();
             let handle = spawn_tokio!(async move {
                 let room_state = matrix_room.state();
+                let client = matrix_room.client();
+                let room_id = matrix_room.room_id().to_owned();
+
+                if clear_beeper_archive {
+                    set_beeper_inbox_done(&client, &own_user_id, &room_id, None).await?;
+                }
 
                 match category {
                     TargetRoomCategory::Favorite => {
@@ -1905,6 +2003,12 @@ mod imp {
                             matrix_room.join().await?;
                         }
                     }
+                    TargetRoomCategory::Archived => {
+                        if matches!(room_state, RoomState::Invited | RoomState::Left) {
+                            matrix_room.join().await?;
+                        }
+                        set_beeper_inbox_done(&client, &own_user_id, &room_id, archive_ts).await?;
+                    }
                     TargetRoomCategory::Left => {
                         if matches!(
                             room_state,
@@ -1923,6 +2027,12 @@ mod imp {
                 Err(error) => {
                     error!("Could not set the room category: {error}");
 
+                    if self.beeper_inbox_done_ts.get() != previous_beeper_inbox_done_ts {
+                        self.beeper_inbox_done_ts.set(previous_beeper_inbox_done_ts);
+                        self.obj()
+                            .emit_by_name::<()>("beeper-inbox-done-ts-changed", &[]);
+                    }
+
                     // Reset the category
                     Box::pin(self.update_category()).await;
 
@@ -1930,7 +2040,77 @@ mod imp {
                 }
             }
         }
+
+        /// Set Beeper's `com.beeper.inbox.done` timestamp, notify listeners,
+        /// and refresh the room category if joined.
+        pub(super) fn set_beeper_inbox_done_ts(&self, at_ts: Option<u64>) {
+            if self.beeper_inbox_done_ts.get() == at_ts {
+                return;
+            }
+            self.beeper_inbox_done_ts.set(at_ts);
+            self.obj()
+                .emit_by_name::<()>("beeper-inbox-done-ts-changed", &[]);
+            self.refresh_joined_category();
+        }
     }
+}
+
+pub(crate) const BEEPER_INBOX_DONE_EVENT_TYPE: &str = "com.beeper.inbox.done";
+
+#[derive(serde::Deserialize)]
+struct BeeperInboxDoneEvent {
+    #[serde(rename = "type")]
+    event_type: Option<String>,
+    content: Option<BeeperInboxDoneContent>,
+}
+
+#[derive(serde::Deserialize)]
+struct BeeperInboxDoneContent {
+    at_ts: Option<u64>,
+}
+
+/// Extract `at_ts` from a `com.beeper.inbox.done` room account data JSON
+/// payload. Returns `None` when unarchived (`content: {}` or no `at_ts`).
+pub(crate) fn parse_beeper_inbox_done_ts(json: &str) -> Option<u64> {
+    let event: BeeperInboxDoneEvent = serde_json::from_str(json).ok()?;
+    event.content?.at_ts
+}
+
+/// If `json` is a `com.beeper.inbox.done` sync account data event, returns
+/// `Some(at_ts)` (where `at_ts` is `None` when unarchived). Returns `None`
+/// for any other event type.
+fn parse_beeper_inbox_done_sync_event(json: &str) -> Option<Option<u64>> {
+    if !json.contains(BEEPER_INBOX_DONE_EVENT_TYPE) {
+        return None;
+    }
+    let event: BeeperInboxDoneEvent = serde_json::from_str(json).ok()?;
+    if event.event_type.as_deref() != Some(BEEPER_INBOX_DONE_EVENT_TYPE) {
+        return None;
+    }
+    Some(event.content.and_then(|c| c.at_ts))
+}
+
+/// Write or clear `com.beeper.inbox.done` room account data on the homeserver.
+async fn set_beeper_inbox_done(
+    client: &matrix_sdk::Client,
+    user_id: &UserId,
+    room_id: &RoomId,
+    at_ts: Option<u64>,
+) -> MatrixResult<()> {
+    let content = match at_ts {
+        Some(ts) => serde_json::json!({ "at_ts": ts, "updated_ts": ts }),
+        None => serde_json::json!({}),
+    };
+    let raw =
+        ruma::serde::Raw::from_json_string(content.to_string()).map_err(matrix_sdk::Error::from)?;
+    let request = set_room_account_data::v3::Request::new_raw(
+        user_id.to_owned(),
+        room_id.to_owned(),
+        RoomAccountDataEventType::from(BEEPER_INBOX_DONE_EVENT_TYPE),
+        raw,
+    );
+    client.send(request).await?;
+    Ok(())
 }
 
 glib::wrapper! {
@@ -2490,6 +2670,50 @@ impl Room {
     /// Update the successor of this room.
     pub(crate) fn update_successor(&self) {
         self.imp().update_successor();
+    }
+
+    /// Update Beeper's `com.beeper.inbox.done` state from raw sync room
+    /// account data events.
+    pub(crate) fn update_beeper_inbox_done_from_sync(
+        &self,
+        account_data: &[ruma::serde::Raw<ruma::events::AnyRoomAccountDataEvent>],
+    ) {
+        for raw in account_data {
+            if let Some(new_ts) = parse_beeper_inbox_done_sync_event(raw.json().get()) {
+                self.imp().set_beeper_inbox_done_ts(new_ts);
+            }
+        }
+    }
+
+    /// Beeper's `com.beeper.inbox.done` timestamp (`at_ts` in ms), if cached.
+    pub(crate) fn beeper_inbox_done_ts(&self) -> Option<u64> {
+        self.imp().beeper_inbox_done_ts.get()
+    }
+
+    /// Set Beeper's `com.beeper.inbox.done` timestamp and refresh the category
+    /// if joined.
+    pub(crate) fn set_beeper_inbox_done_ts(&self, at_ts: Option<u64>) {
+        self.imp().set_beeper_inbox_done_ts(at_ts);
+    }
+
+    /// Synchronously refresh this room's category if it is joined.
+    pub(crate) fn refresh_joined_category(&self) {
+        self.imp().refresh_joined_category();
+    }
+
+    /// Connect to the signal emitted when Beeper's `com.beeper.inbox.done`
+    /// timestamp changes.
+    pub(crate) fn connect_beeper_inbox_done_ts_changed<F: Fn(&Self) + 'static>(
+        &self,
+        f: F,
+    ) -> glib::SignalHandlerId {
+        self.connect_closure(
+            "beeper-inbox-done-ts-changed",
+            true,
+            closure_local!(move |obj: Self| {
+                f(&obj);
+            }),
+        )
     }
 
     /// Connect to the signal emitted when the room was forgotten.

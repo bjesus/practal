@@ -68,6 +68,8 @@ mod imp {
         #[template_child]
         low_priority_tab_page: TemplateChild<adw::ViewStackPage>,
         #[template_child]
+        archived_tab_page: TemplateChild<adw::ViewStackPage>,
+        #[template_child]
         room_tabs_switcher: TemplateChild<adw::InlineViewSwitcher>,
         #[template_child]
         pub(super) room_search: TemplateChild<gtk::SearchBar>,
@@ -92,7 +94,7 @@ mod imp {
         #[property(get, set = Self::set_show_shortcut_badges, explicit_notify)]
         show_shortcut_badges: Cell<bool>,
         session_handler: RefCell<Option<glib::SignalHandlerId>>,
-        settings_handler: RefCell<Option<glib::SignalHandlerId>>,
+        settings_handlers: RefCell<Vec<glib::SignalHandlerId>>,
         security_handlers: RefCell<Vec<glib::SignalHandlerId>>,
         list_model_handlers: RefCell<Vec<glib::SignalHandlerId>>,
         favorite_section: glib::WeakRef<SidebarSection>,
@@ -102,6 +104,7 @@ mod imp {
         active_tab: Cell<SidebarSectionName>,
         normal_tab_scroll: Cell<f64>,
         low_priority_tab_scroll: Cell<f64>,
+        archived_tab_scroll: Cell<f64>,
     }
 
     #[glib::object_subclass]
@@ -207,10 +210,10 @@ mod imp {
                     #[weak(rename_to = imp)]
                     self,
                     move |stack| {
-                        let tab = if stack.visible_child_name().as_deref() == Some("low-priority") {
-                            SidebarSectionName::LowPriority
-                        } else {
-                            SidebarSectionName::Normal
+                        let tab = match stack.visible_child_name().as_deref() {
+                            Some("low-priority") => SidebarSectionName::LowPriority,
+                            Some("archived") => SidebarSectionName::Archived,
+                            _ => SidebarSectionName::Normal,
                         };
                         imp.switch_room_tab(tab);
                     }
@@ -222,6 +225,9 @@ mod imp {
                 let session = user.session();
                 if let Some(handler) = self.session_handler.take() {
                     session.disconnect(handler);
+                }
+                for handler in self.settings_handlers.take() {
+                    session.settings().disconnect(handler);
                 }
 
                 let security = session.security();
@@ -258,7 +264,7 @@ mod imp {
                 if let Some(handler) = self.session_handler.take() {
                     session.disconnect(handler);
                 }
-                if let Some(handler) = self.settings_handler.take() {
+                for handler in self.settings_handlers.take() {
                     session.settings().disconnect(handler);
                 }
 
@@ -288,7 +294,17 @@ mod imp {
                             imp.update_pinned_favorites();
                         }
                     ));
-                self.settings_handler.replace(Some(pin_favorites_handler));
+                let beeper_archive_handler = session
+                    .settings()
+                    .connect_beeper_archive_enabled_notify(clone!(
+                        #[weak(rename_to = imp)]
+                        self,
+                        move |_| {
+                            imp.update_pinned_favorites();
+                        }
+                    ));
+                self.settings_handlers
+                    .replace(vec![pin_favorites_handler, beeper_archive_handler]);
 
                 let security = session.security();
                 let crypto_identity_handler =
@@ -484,6 +500,15 @@ mod imp {
                         &self.low_priority_tab_page,
                     ));
                 }
+                if let Some(archived_section) = list_model
+                    .item_list()
+                    .section_from_room_category(RoomCategory::Archived)
+                {
+                    tab_handlers.push(bind_tab_page_badge(
+                        &archived_section,
+                        &self.archived_tab_page,
+                    ));
+                }
                 self.tab_badge_handlers.replace(tab_handlers);
             } else {
                 self.pinned_favorites_box
@@ -492,6 +517,8 @@ mod imp {
                 self.normal_tab_page.set_needs_attention(false);
                 self.low_priority_tab_page.set_badge_number(0);
                 self.low_priority_tab_page.set_needs_attention(false);
+                self.archived_tab_page.set_badge_number(0);
+                self.archived_tab_page.set_needs_attention(false);
             }
 
             self.update_pinned_favorites();
@@ -501,9 +528,20 @@ mod imp {
         /// Update the visibility of the pinned favorites bar, bottom room tabs,
         /// and the sidebar list sections.
         fn update_pinned_favorites(&self) {
-            let pin_favorites = self
-                .session()
+            let session = self.session();
+            let pin_favorites = session
+                .as_ref()
                 .is_some_and(|session| session.settings().pin_favorites());
+            let beeper_archive_enabled = session
+                .as_ref()
+                .is_some_and(|session| session.settings().beeper_archive_enabled());
+            self.archived_tab_page.set_visible(beeper_archive_enabled);
+            if !beeper_archive_enabled
+                && self.room_tabs_stack.visible_child_name().as_deref() == Some("archived")
+            {
+                self.room_tabs_stack.set_visible_child_name("normal");
+            }
+
             let list_model = self.list_model.upgrade();
             let is_filtered = list_model
                 .as_ref()
@@ -514,12 +552,11 @@ mod imp {
                 .is_some_and(|section| !section.is_empty());
 
             let use_compact_mode = pin_favorites && !is_filtered;
-            let active_tab =
-                if self.room_tabs_stack.visible_child_name().as_deref() == Some("low-priority") {
-                    SidebarSectionName::LowPriority
-                } else {
-                    SidebarSectionName::Normal
-                };
+            let active_tab = match self.room_tabs_stack.visible_child_name().as_deref() {
+                Some("low-priority") => SidebarSectionName::LowPriority,
+                Some("archived") if beeper_archive_enabled => SidebarSectionName::Archived,
+                _ => SidebarSectionName::Normal,
+            };
 
             if let Some(list_model) = list_model {
                 list_model
@@ -543,6 +580,7 @@ mod imp {
                     SidebarSectionName::LowPriority => {
                         self.low_priority_tab_scroll.set(current_scroll)
                     }
+                    SidebarSectionName::Archived => self.archived_tab_scroll.set(current_scroll),
                     _ => {}
                 }
                 self.active_tab.set(new_tab);
@@ -554,6 +592,7 @@ mod imp {
             let target = match new_tab {
                 SidebarSectionName::Normal => self.normal_tab_scroll.get(),
                 SidebarSectionName::LowPriority => self.low_priority_tab_scroll.get(),
+                SidebarSectionName::Archived => self.archived_tab_scroll.get(),
                 _ => 0.0,
             };
             if target > 0.0 {
@@ -777,7 +816,7 @@ mod imp {
         }
 
         /// The current session, if any.
-        fn session(&self) -> Option<Session> {
+        pub(super) fn session(&self) -> Option<Session> {
             self.user.borrow().as_ref().map(User::session)
         }
 
@@ -1014,6 +1053,14 @@ impl Sidebar {
         match category {
             RoomCategory::Normal => imp.room_tabs_stack.set_visible_child_name("normal"),
             RoomCategory::LowPriority => imp.room_tabs_stack.set_visible_child_name("low-priority"),
+            RoomCategory::Archived => {
+                if imp
+                    .session()
+                    .is_some_and(|s| s.settings().beeper_archive_enabled())
+                {
+                    imp.room_tabs_stack.set_visible_child_name("archived");
+                }
+            }
             _ => {}
         }
     }

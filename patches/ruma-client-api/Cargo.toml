@@ -1,0 +1,94 @@
+[package]
+categories = ["api-bindings", "web-programming"]
+description = "Types for the endpoints in the Matrix client-server API."
+homepage = "https://ruma.dev/"
+keywords = ["matrix", "chat", "messaging", "ruma"]
+license = "MIT"
+name = "ruma-client-api"
+readme = "README.md"
+repository = "https://github.com/ruma/ruma"
+version = "0.25.2"
+edition = "2024"
+rust-version = "1.89"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# OutgoingRequest and IncomingResponse implementations
+client = []
+# IncomingRequest and OutgoingResponse implementations
+server = []
+
+# Allow some mandatory fields in requests / responses to be missing, defaulting
+# them to an empty string in deserialization.
+compat-empty-string-null = []
+
+# Unset avatars by sending an empty string, same as what Element Web does, c.f.
+# https://github.com/matrix-org/matrix-spec/issues/378#issuecomment-1055831264
+compat-unset-avatar = []
+
+# Always serialize the threepids response field in `get_3pids::v3::Response`,
+# even if its value is an empty list.
+compat-get-3pids = []
+
+# Accept `message` as an alias for `error` in `upload_signatures::v3::Failure`,
+# since that's what Synapse sends.
+compat-upload-signatures = []
+
+# unstable: by using any of the below features, you opt out of all semver guarantees
+#           that Ruma otherwise provides!
+
+# Allow name and avatar fields for rooms and hero users (in a sync v5 response)
+# to be ignored if they have an invalid format and their deserialization fails.
+unstable-compat-lax-syncv5-deser = ["unstable-msc4186"]
+
+unstable-msc1763 = ["ruma-events/unstable-msc1763"]
+unstable-msc2448 = []
+unstable-msc2654 = []
+unstable-msc3488 = []
+unstable-msc3814 = []
+unstable-msc3983 = []
+unstable-msc4108 = ["ruma-common/unstable-msc4108"]
+unstable-msc4121 = []
+unstable-msc4140 = ["ruma-common/unstable-msc4140"]
+unstable-msc4143 = []
+unstable-msc4186 = ["ruma-common/unstable-msc4186"]
+unstable-msc4195 = ["unstable-msc4143"]
+# Profile Updates Sliding Sync Extension
+unstable-msc4262 = ["ruma-common/unstable-msc4262"]
+unstable-msc4293 = ["ruma-events/unstable-msc4293"]
+# Thread subscription support.
+unstable-msc4306 = []
+unstable-msc4308 = []
+unstable-msc4354 = ["ruma-events/unstable-msc4354"]
+unstable-msc4383 = []
+unstable-msc4388 = ["ruma-common/unstable-msc4388"]
+unstable-msc4439 = []
+unstable-msc4466 = []
+unstable-msc4480 = ["unstable-msc4354"]
+unstable-msc4484 = ["ruma-common/unstable-msc4484"]
+unstable-msc4536 = ["ruma-common/unstable-msc4536"]
+unstable-msc4540 = []
+unstable-msc4560 = ["ruma-common/unstable-msc4560", "ruma-events/unstable-msc4560"]
+
+[dependencies]
+as_variant = "1.2.0"
+assign = "1.1.1"
+bytes = "1.11.1"
+http = "1.1.0"
+js_int = { version = "0.2.2", features = ["serde"] }
+js_option = "0.2.0"
+maplit = "1.0.2"
+ruma-common = { version = "0.20.2", git = "https://github.com/ruma/ruma.git", rev = "f99fc5c53a7ee3057a9203f76a0ad12839d67be6", features = ["api"] }
+ruma-events = { version = "0.35.2", git = "https://github.com/ruma/ruma.git", rev = "f99fc5c53a7ee3057a9203f76a0ad12839d67be6" }
+serde = { version = "1.0.164", features = ["derive"] }
+serde_html_form = "0.4.0"
+serde_json = "1.0.87"
+thiserror = "2.0.0"
+url = { version = "2.5.0", features = ["serde"] }
+web-time = "1.1.0"
+
+[dev-dependencies]
+assert_matches = "1.5.0"
+strass = "0.2.0"

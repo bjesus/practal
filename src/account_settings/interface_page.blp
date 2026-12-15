@@ -33,6 +33,12 @@ template $InterfacePage: Adw.PreferencesPage {
       title: _("Pin Favorites as Icons");
       subtitle: _("Show favorite rooms as a compact row of icons at the top of the sidebar.");
     }
+
+    Adw.SwitchRow beeper_archive_row {
+      selectable: false;
+      title: _("Beeper Archive");
+      subtitle: _("Sync archived chats with Beeper (com.beeper.inbox.done) and show an Archived section.");
+    }
   }
 
   Adw.PreferencesGroup {

@@ -8,7 +8,7 @@ use super::{
 use crate::session::{RoomCategory, RoomList, VerificationList};
 
 /// The number of top-level items in the sidebar.
-const TOP_LEVEL_ITEMS_COUNT: usize = 8;
+const TOP_LEVEL_ITEMS_COUNT: usize = 9;
 
 mod imp {
     use std::cell::OnceCell;
@@ -72,6 +72,10 @@ mod imp {
                     SidebarItem::new(SidebarSection::new(SidebarSectionName::Normal, &room_list)),
                     SidebarItem::new(SidebarSection::new(
                         SidebarSectionName::LowPriority,
+                        &room_list,
+                    )),
+                    SidebarItem::new(SidebarSection::new(
+                        SidebarSectionName::Archived,
                         &room_list,
                     )),
                     SidebarItem::new(SidebarSection::new(SidebarSectionName::Left, &room_list)),
@@ -141,12 +145,23 @@ mod imp {
                         item.set_visible(false);
                         return;
                     }
-                    SidebarSectionName::Normal | SidebarSectionName::LowPriority => {
+                    SidebarSectionName::Normal
+                    | SidebarSectionName::LowPriority
+                    | SidebarSectionName::Archived => {
                         if section.name() == active_tab {
                             item.set_hide_header(true);
                             item.update_visibility_for_room_category(None);
                         } else {
                             item.set_hide_header(false);
+                            item.set_visible(false);
+                        }
+                        return;
+                    }
+                    SidebarSectionName::Left => {
+                        item.set_hide_header(false);
+                        if active_tab == SidebarSectionName::LowPriority {
+                            item.update_visibility_for_room_category(None);
+                        } else {
                             item.set_visible(false);
                         }
                         return;
@@ -177,6 +192,8 @@ mod imp {
                             SidebarSectionName::Favorite
                                 | SidebarSectionName::Normal
                                 | SidebarSectionName::LowPriority
+                                | SidebarSectionName::Archived
+                                | SidebarSectionName::Left
                         )
                     })
                 {
@@ -249,7 +266,8 @@ impl SidebarItemList {
             RoomCategory::Favorite => FIRST_ROOM_SECTION_INDEX + 2,
             RoomCategory::Normal => FIRST_ROOM_SECTION_INDEX + 3,
             RoomCategory::LowPriority => FIRST_ROOM_SECTION_INDEX + 4,
-            RoomCategory::Left => FIRST_ROOM_SECTION_INDEX + 5,
+            RoomCategory::Archived => FIRST_ROOM_SECTION_INDEX + 5,
+            RoomCategory::Left => FIRST_ROOM_SECTION_INDEX + 6,
             _ => return None,
         };
 

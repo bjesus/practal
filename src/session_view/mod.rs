@@ -560,7 +560,7 @@ mod imp {
                 RoomCategory::Favorite => 4,
                 RoomCategory::Normal => 3,
                 RoomCategory::LowPriority => 2,
-                RoomCategory::Left => 1,
+                RoomCategory::Archived | RoomCategory::Left => 1,
                 RoomCategory::Knocked
                 | RoomCategory::Ignored
                 | RoomCategory::Outdated

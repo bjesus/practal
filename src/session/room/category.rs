@@ -20,6 +20,8 @@ pub enum RoomCategory {
     Normal,
     /// The room is joined and has the `m.lowpriority` tag.
     LowPriority,
+    /// The room is joined and archived (e.g. via Beeper `com.beeper.inbox.done`).
+    Archived,
     /// The room was left by the user, or they were kicked or banned.
     Left,
     /// The room was upgraded and their successor was joined.
@@ -52,6 +54,7 @@ impl RoomCategory {
                     category,
                     TargetRoomCategory::Normal
                         | TargetRoomCategory::LowPriority
+                        | TargetRoomCategory::Archived
                         | TargetRoomCategory::Left
                 )
             }
@@ -60,6 +63,7 @@ impl RoomCategory {
                     category,
                     TargetRoomCategory::Favorite
                         | TargetRoomCategory::LowPriority
+                        | TargetRoomCategory::Archived
                         | TargetRoomCategory::Left
                 )
             }
@@ -68,6 +72,16 @@ impl RoomCategory {
                     category,
                     TargetRoomCategory::Favorite
                         | TargetRoomCategory::Normal
+                        | TargetRoomCategory::Archived
+                        | TargetRoomCategory::Left
+                )
+            }
+            Self::Archived => {
+                matches!(
+                    category,
+                    TargetRoomCategory::Favorite
+                        | TargetRoomCategory::Normal
+                        | TargetRoomCategory::LowPriority
                         | TargetRoomCategory::Left
                 )
             }
@@ -91,6 +105,7 @@ impl RoomCategory {
             RoomCategory::Favorite
             | RoomCategory::Normal
             | RoomCategory::LowPriority
+            | RoomCategory::Archived
             | RoomCategory::Outdated
             | RoomCategory::Space => state == RoomState::Joined,
             RoomCategory::Left => state == RoomState::Left,
@@ -103,6 +118,7 @@ impl RoomCategory {
             RoomCategory::Favorite => TargetRoomCategory::Favorite,
             RoomCategory::Normal => TargetRoomCategory::Normal,
             RoomCategory::LowPriority => TargetRoomCategory::LowPriority,
+            RoomCategory::Archived => TargetRoomCategory::Archived,
             RoomCategory::Left => TargetRoomCategory::Left,
             RoomCategory::Knocked
             | RoomCategory::Invited
@@ -137,6 +153,8 @@ pub enum TargetRoomCategory {
     Normal,
     /// Join or move the room into the low priority category.
     LowPriority,
+    /// Archive the room.
+    Archived,
     /// Leave the room.
     Left,
 }
@@ -147,6 +165,7 @@ impl From<TargetRoomCategory> for RoomCategory {
             TargetRoomCategory::Favorite => Self::Favorite,
             TargetRoomCategory::Normal => Self::Normal,
             TargetRoomCategory::LowPriority => Self::LowPriority,
+            TargetRoomCategory::Archived => Self::Archived,
             TargetRoomCategory::Left => Self::Left,
         }
     }
@@ -158,6 +177,7 @@ impl PartialEq<RoomCategory> for TargetRoomCategory {
             Self::Favorite => *other == RoomCategory::Favorite,
             Self::Normal => *other == RoomCategory::Normal,
             Self::LowPriority => *other == RoomCategory::LowPriority,
+            Self::Archived => *other == RoomCategory::Archived,
             Self::Left => *other == RoomCategory::Left,
         }
     }

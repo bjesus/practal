@@ -92,6 +92,12 @@ menu room_row_menu {
     }
 
     item {
+      label: _("_Archive");
+      action: "room-row.set-archived";
+      hidden-when: "action-missing";
+    }
+
+    item {
       label: _("Mark as _Direct Chat");
       action: "room-row.set-direct-chat";
       hidden-when: "action-missing";
@@ -244,12 +250,22 @@ template $Sidebar: Adw.NavigationPage {
         Adw.ViewStackPage normal_tab_page {
           name: "normal";
           title: _("Rooms");
+          icon-name: "tab-rooms-symbolic";
+          child: Gtk.Box {};
+        }
+
+        Adw.ViewStackPage archived_tab_page {
+          name: "archived";
+          title: _("Archived");
+          icon-name: "tab-archived-symbolic";
+          visible: false;
           child: Gtk.Box {};
         }
 
         Adw.ViewStackPage low_priority_tab_page {
           name: "low-priority";
           title: _("Low Priority");
+          icon-name: "tab-low-priority-symbolic";
           child: Gtk.Box {};
         }
       }
@@ -257,7 +273,7 @@ template $Sidebar: Adw.NavigationPage {
       Adw.InlineViewSwitcher room_tabs_switcher {
         visible: false;
         stack: room_tabs_stack;
-        display-mode: labels;
+        display-mode: icons;
         homogeneous: true;
         margin-top: 6;
         margin-bottom: 6;

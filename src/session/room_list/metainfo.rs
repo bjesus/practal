@@ -1,8 +1,9 @@
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::{BTreeMap, HashSet},
     ops::Deref,
     rc::Rc,
+    time::Duration,
 };
 
 use futures_util::lock::Mutex;
@@ -16,6 +17,7 @@ use super::RoomList;
 use crate::{session::Room, spawn, spawn_tokio};
 
 const ROOMS_METAINFO_KEY: &str = "rooms_metainfo";
+const PERSIST_DEBOUNCE: Duration = Duration::from_millis(300);
 
 /// The rooms metainfo that allow to restore the [`RoomList`] in its previous
 /// state.
@@ -87,27 +89,23 @@ impl RoomListMetainfo {
 
     /// Watch the given room for metainfo changes.
     ///
-    /// Only watches `latest-activity` and `is-read` properties instead of
-    /// using a catch-all handler, to avoid being invoked on every property
-    /// change of every room.
+    /// Only watches `latest-activity`, `is-read`, and
+    /// `beeper-inbox-done-ts-changed` instead of using a catch-all handler, to
+    /// avoid being invoked on every property change of every room.
     pub fn watch_room(&self, room: &Room) {
         let inner_weak = std::rc::Rc::<RoomListMetainfoInner>::downgrade(&self.0);
         let handler = move |room: &Room| {
-            let inner_weak = inner_weak.clone();
-            let room_id = room.room_id().to_owned();
-
-            spawn!(async move {
-                let Some(inner) = inner_weak.upgrade() else {
-                    return;
-                };
-
-                inner.update_rooms_metainfo_for_room(room_id).await;
-            });
+            let Some(inner) = inner_weak.upgrade() else {
+                return;
+            };
+            inner.schedule_update_for_room(room.room_id().to_owned());
         };
 
         let handler_clone = handler.clone();
+        let handler_clone2 = handler.clone();
         room.connect_notify_local(Some("latest-activity"), move |room, _| handler(room));
         room.connect_notify_local(Some("is-read"), move |room, _| handler_clone(room));
+        room.connect_beeper_inbox_done_ts_changed(move |room| handler_clone2(room));
     }
 }
 
@@ -133,6 +131,9 @@ pub struct RoomListMetainfoInner {
     /// This list is kept to avoid queuing the same room several times in a row
     /// while we wait for the async operation to finish.
     pending_rooms_metainfo_updates: RefCell<HashSet<OwnedRoomId>>,
+    /// Whether a debounced flush of `pending_rooms_metainfo_updates` is
+    /// already scheduled.
+    persist_scheduled: Cell<bool>,
     /// The parent `RoomList`.
     room_list: glib::WeakRef<RoomList>,
 }
@@ -169,12 +170,30 @@ impl RoomListMetainfoInner {
         }
     }
 
-    /// Update the room metainfo for the room with the given ID.
-    async fn update_rooms_metainfo_for_room(&self, room_id: OwnedRoomId) {
+    /// Queue a room for metainfo persistence and schedule a debounced flush.
+    fn schedule_update_for_room(self: &Rc<Self>, room_id: OwnedRoomId) {
         self.pending_rooms_metainfo_updates
             .borrow_mut()
             .insert(room_id);
 
+        if self.persist_scheduled.replace(true) {
+            return;
+        }
+
+        let inner_weak = Rc::downgrade(self);
+        glib::timeout_add_local_once(PERSIST_DEBOUNCE, move || {
+            let Some(inner) = inner_weak.upgrade() else {
+                return;
+            };
+            inner.persist_scheduled.set(false);
+            spawn!(async move {
+                inner.flush_pending_updates().await;
+            });
+        });
+    }
+
+    /// Flush all pending room metainfo updates to the state store.
+    async fn flush_pending_updates(&self) {
         while !self.pending_rooms_metainfo_updates.borrow().is_empty() {
             if !self.try_update_rooms_metainfo().await {
                 return;
@@ -220,6 +239,8 @@ impl RoomListMetainfoInner {
 pub struct RoomMetainfo {
     pub latest_activity: u64,
     pub is_read: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub beeper_inbox_done_ts: Option<u64>,
 }
 
 impl RoomMetainfo {
@@ -238,6 +259,12 @@ impl RoomMetainfo {
         let is_read = room.is_read();
         if self.is_read != is_read {
             self.is_read = is_read;
+            has_changed = true;
+        }
+
+        let beeper_inbox_done_ts = room.beeper_inbox_done_ts();
+        if self.beeper_inbox_done_ts != beeper_inbox_done_ts {
+            self.beeper_inbox_done_ts = beeper_inbox_done_ts;
             has_changed = true;
         }
 

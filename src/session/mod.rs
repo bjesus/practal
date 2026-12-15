@@ -141,6 +141,9 @@ mod imp {
         ///
         /// Capped at `MISSED_SYNC_DELAYS.len() - 1`.
         missed_sync_count: Cell<usize>,
+        /// Whether Beeper's `com.beeper.inbox.done` room account data has
+        /// been loaded from the SDK store.
+        beeper_archive_loaded: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -420,6 +423,31 @@ mod imp {
 
             self.global_account_data();
             self.watch_session_changes();
+
+            self.obj()
+                .settings()
+                .connect_beeper_archive_enabled_notify(clone!(
+                    #[weak(rename_to = imp)]
+                    self,
+                    move |settings| {
+                        let needs_backfill = settings.beeper_archive_enabled()
+                            && !settings.beeper_archive_backfilled()
+                            && !imp.beeper_archive_loaded.get();
+                        if needs_backfill {
+                            imp.load_beeper_archive_states();
+                        }
+                        spawn!(glib::Priority::LOW, async move {
+                            let rooms = imp.room_list().snapshot();
+                            for chunk in rooms.chunks(50) {
+                                for room in chunk {
+                                    room.refresh_joined_category();
+                                }
+                                glib::timeout_future(Duration::from_millis(1)).await;
+                            }
+                        });
+                    }
+                ));
+
             self.update_homeserver_reachable().await;
 
             self.room_list().load().await;
@@ -441,6 +469,11 @@ mod imp {
                 self.set_state(SessionState::InitialSync);
             }
             self.sync();
+
+            let settings = self.obj().settings();
+            if settings.beeper_archive_enabled() && !settings.beeper_archive_backfilled() {
+                self.load_beeper_archive_states();
+            }
 
             debug!(
                 session = self.obj().session_id(),
@@ -735,6 +768,55 @@ mod imp {
             })
             .abort_handle();
             self.sync_service_state_handle.replace(Some(state_handle));
+        }
+
+        /// One-time backfill of Beeper's `com.beeper.inbox.done` room account
+        /// data from the SDK state store into `RoomMetainfo`.
+        fn load_beeper_archive_states(&self) {
+            if self.beeper_archive_loaded.replace(true) {
+                return;
+            }
+
+            let client = self.client().clone();
+            let imp = self.downgrade();
+            spawn!(glib::Priority::LOW, async move {
+                let handle = spawn_tokio!(async move {
+                    let event_type =
+                        ruma::events::RoomAccountDataEventType::from(BEEPER_INBOX_DONE_EVENT_TYPE);
+                    let joined_rooms = client.joined_rooms();
+                    futures_util::stream::iter(joined_rooms)
+                        .map(|matrix_room| {
+                            let event_type = event_type.clone();
+                            async move {
+                                let ts = matrix_room
+                                    .account_data(event_type)
+                                    .await
+                                    .ok()
+                                    .flatten()
+                                    .and_then(|raw| parse_beeper_inbox_done_ts(raw.json().get()));
+                                (matrix_room.room_id().to_owned(), ts)
+                            }
+                        })
+                        .buffer_unordered(8)
+                        .collect::<Vec<_>>()
+                        .await
+                });
+
+                let states = handle.await.expect("task was not aborted");
+                let Some(imp) = imp.upgrade() else {
+                    return;
+                };
+                let room_list = imp.room_list();
+                for chunk in states.chunks(50) {
+                    for (room_id, ts) in chunk {
+                        if let Some(room) = room_list.get(room_id) {
+                            room.set_beeper_inbox_done_ts(*ts);
+                        }
+                    }
+                    glib::timeout_future(Duration::from_millis(1)).await;
+                }
+                imp.obj().settings().set_beeper_archive_backfilled(true);
+            });
         }
 
         /// Start syncing the Matrix client using classic `/sync`.

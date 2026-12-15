@@ -21,6 +21,8 @@ mod imp {
         #[template_child]
         pin_favorites_row: TemplateChild<adw::SwitchRow>,
         #[template_child]
+        beeper_archive_row: TemplateChild<adw::SwitchRow>,
+        #[template_child]
         use_chat_bubbles_row: TemplateChild<adw::SwitchRow>,
         #[template_child]
         klipy_api_key_row: TemplateChild<adw::EntryRow>,
@@ -85,6 +87,12 @@ mod imp {
                     .sync_create()
                     .build();
 
+                let beeper_archive_binding = session_settings
+                    .bind_property("beeper-archive-enabled", &*self.beeper_archive_row, "active")
+                    .bidirectional()
+                    .sync_create()
+                    .build();
+
                 let use_chat_bubbles_binding = session_settings
                     .bind_property("use-chat-bubbles", &*self.use_chat_bubbles_row, "active")
                     .bidirectional()
@@ -123,6 +131,7 @@ mod imp {
                 self.bindings.replace(vec![
                     hide_bots_binding,
                     pin_favorites_binding,
+                    beeper_archive_binding,
                     use_chat_bubbles_binding,
                 ]);
             }

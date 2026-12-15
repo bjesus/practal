@@ -241,7 +241,11 @@ mod imp {
                 } else if let Some(matrix_room) = client.get_room(&room_id) {
                     new_rooms
                         .entry(room_id.clone())
-                        .or_insert_with(|| Room::new(&session, matrix_room, None))
+                        .or_insert_with(|| {
+                            let room = Room::new(&session, matrix_room, None);
+                            self.metainfo.watch_room(&room);
+                            room
+                        })
                         .clone()
                 } else {
                     warn!("Could not find joined room {room_id}");
@@ -249,18 +253,22 @@ mod imp {
                 };
 
                 self.remove_joining_room((*room_id).into());
-                self.metainfo.watch_room(&room);
                 room.handle_ambiguity_changes(joined_room.ambiguity_changes.values());
+                room.update_beeper_inbox_done_from_sync(&joined_room.account_data);
                 room.update_latest_activity_from_sync(&joined_room.timeline.events);
             }
 
             for (room_id, _invited_room) in rooms.invited {
-                let room = if let Some(room) = self.get(&room_id) {
+                let _room = if let Some(room) = self.get(&room_id) {
                     room
                 } else if let Some(matrix_room) = client.get_room(&room_id) {
                     new_rooms
                         .entry(room_id.clone())
-                        .or_insert_with(|| Room::new(&session, matrix_room, None))
+                        .or_insert_with(|| {
+                            let room = Room::new(&session, matrix_room, None);
+                            self.metainfo.watch_room(&room);
+                            room
+                        })
                         .clone()
                 } else {
                     warn!("Could not find invited room {room_id}");
@@ -268,16 +276,19 @@ mod imp {
                 };
 
                 self.remove_joining_room((*room_id).into());
-                self.metainfo.watch_room(&room);
             }
 
             for (room_id, _knocked_room) in rooms.knocked {
-                let room = if let Some(room) = self.get(&room_id) {
+                let _room = if let Some(room) = self.get(&room_id) {
                     room
                 } else if let Some(matrix_room) = client.get_room(&room_id) {
                     new_rooms
                         .entry(room_id.clone())
-                        .or_insert_with(|| Room::new(&session, matrix_room, None))
+                        .or_insert_with(|| {
+                            let room = Room::new(&session, matrix_room, None);
+                            self.metainfo.watch_room(&room);
+                            room
+                        })
                         .clone()
                 } else {
                     warn!("Could not find knocked room {room_id}");
@@ -285,7 +296,6 @@ mod imp {
                 };
 
                 self.remove_joining_room((*room_id).into());
-                self.metainfo.watch_room(&room);
             }
 
             if !new_rooms.is_empty() {

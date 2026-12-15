@@ -74,6 +74,16 @@ pub(crate) struct StoredSessionSettings {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pin_favorites: bool,
 
+    /// Whether to sync Beeper's archived chats (`com.beeper.inbox.done`) and
+    /// show an Archived section.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    beeper_archive_enabled: bool,
+
+    /// Whether the one-time backfill of `com.beeper.inbox.done` room account
+    /// data from the SDK state store into `RoomMetainfo` has completed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    beeper_archive_backfilled: bool,
+
     /// Whether to display messages as chat bubbles.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     use_chat_bubbles: bool,
@@ -107,6 +117,8 @@ impl Default for StoredSessionSettings {
             hide_bots_from_room_names: false,
             bot_filter_keyword: default_bot_filter_keyword(),
             pin_favorites: false,
+            beeper_archive_enabled: false,
+            beeper_archive_backfilled: false,
             use_chat_bubbles: false,
             klipy_api_key: String::new(),
             media_previews_enabled: Default::default(),
@@ -149,6 +161,10 @@ mod imp {
         /// Whether to display favorite rooms as pinned icons in the sidebar.
         #[property(get = Self::pin_favorites, set = Self::set_pin_favorites, explicit_notify)]
         pin_favorites: PhantomData<bool>,
+        /// Whether to sync Beeper's archived chats (`com.beeper.inbox.done`)
+        /// and show an Archived section.
+        #[property(get = Self::beeper_archive_enabled, set = Self::set_beeper_archive_enabled, explicit_notify)]
+        beeper_archive_enabled: PhantomData<bool>,
         /// Whether to display messages as chat bubbles.
         #[property(get = Self::use_chat_bubbles, set = Self::set_use_chat_bubbles, explicit_notify)]
         use_chat_bubbles: PhantomData<bool>,
@@ -264,6 +280,22 @@ mod imp {
             self.stored_settings.borrow_mut().use_chat_bubbles = enabled;
             session_list_settings().save();
             self.obj().notify_use_chat_bubbles();
+        }
+
+        /// Whether Beeper Archive sync is enabled.
+        fn beeper_archive_enabled(&self) -> bool {
+            self.stored_settings.borrow().beeper_archive_enabled
+        }
+
+        /// Set whether Beeper Archive sync is enabled.
+        fn set_beeper_archive_enabled(&self, enabled: bool) {
+            if self.beeper_archive_enabled() == enabled {
+                return;
+            }
+
+            self.stored_settings.borrow_mut().beeper_archive_enabled = enabled;
+            session_list_settings().save();
+            self.obj().notify_beeper_archive_enabled();
         }
 
         /// The Klipy API key for GIF search.
@@ -428,6 +460,28 @@ impl SessionSettings {
             .borrow_mut()
             .sections_expanded
             .set_section_expanded(section_name, expanded);
+        session_list_settings().save();
+    }
+
+    /// Whether the one-time backfill of `com.beeper.inbox.done` from the SDK
+    /// state store into `RoomMetainfo` has completed.
+    pub(crate) fn beeper_archive_backfilled(&self) -> bool {
+        self.imp()
+            .stored_settings
+            .borrow()
+            .beeper_archive_backfilled
+    }
+
+    /// Mark whether the one-time backfill of `com.beeper.inbox.done` has
+    /// completed.
+    pub(crate) fn set_beeper_archive_backfilled(&self, backfilled: bool) {
+        if self.beeper_archive_backfilled() == backfilled {
+            return;
+        }
+        self.imp()
+            .stored_settings
+            .borrow_mut()
+            .beeper_archive_backfilled = backfilled;
         session_list_settings().save();
     }
 }

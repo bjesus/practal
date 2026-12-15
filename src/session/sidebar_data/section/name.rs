@@ -26,6 +26,8 @@ pub enum SidebarSectionName {
     Normal,
     /// The section for low-priority rooms.
     LowPriority,
+    /// The section for archived rooms.
+    Archived,
     /// The section for room that were left.
     Left,
 }
@@ -39,6 +41,7 @@ impl SidebarSectionName {
             RoomCategory::Favorite => Self::Favorite,
             RoomCategory::Normal => Self::Normal,
             RoomCategory::LowPriority => Self::LowPriority,
+            RoomCategory::Archived => Self::Archived,
             RoomCategory::Left => Self::Left,
             RoomCategory::Outdated | RoomCategory::Space | RoomCategory::Ignored => return None,
         };
@@ -55,6 +58,7 @@ impl SidebarSectionName {
             Self::Favorite => RoomCategory::Favorite,
             Self::Normal => RoomCategory::Normal,
             Self::LowPriority => RoomCategory::LowPriority,
+            Self::Archived => RoomCategory::Archived,
             Self::Left => RoomCategory::Left,
         };
 
@@ -69,6 +73,7 @@ impl SidebarSectionName {
             Self::Favorite => TargetRoomCategory::Favorite,
             Self::Normal => TargetRoomCategory::Normal,
             Self::LowPriority => TargetRoomCategory::LowPriority,
+            Self::Archived => TargetRoomCategory::Archived,
             Self::Left => TargetRoomCategory::Left,
         };
 
@@ -85,6 +90,7 @@ impl fmt::Display for SidebarSectionName {
             SidebarSectionName::Favorite => gettext("Favorites"),
             SidebarSectionName::Normal => gettext("Rooms"),
             SidebarSectionName::LowPriority => gettext("Low Priority"),
+            SidebarSectionName::Archived => gettext("Archived"),
             SidebarSectionName::Left => gettext("Historical"),
         };
         f.write_str(&label)

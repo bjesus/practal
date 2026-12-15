@@ -55,6 +55,9 @@ mod imp {
         /// The highlight state of the section.
         #[property(get)]
         highlight: Cell<HighlightFlags>,
+        /// Whether a coalesced notification/highlight recalculation is already
+        /// scheduled on the main loop.
+        notification_update_pending: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -149,7 +152,7 @@ mod imp {
                     #[weak(rename_to = imp)]
                     self,
                     move |model, _, _, _| {
-                        imp.update_notification_count_and_highlight(model);
+                        imp.schedule_notification_count_and_highlight_update(model);
                     }
                 ));
                 notification_and_highlight_expr_model.set_model(Some(filter_model));
@@ -172,6 +175,27 @@ mod imp {
             self.inner_model
                 .set(inner_model)
                 .expect("inner model should be uninitialized");
+        }
+
+        /// Schedule a coalesced update of the aggregated notification count and
+        /// highlight properties so bursts of item changes only scan the section
+        /// once.
+        fn schedule_notification_count_and_highlight_update(&self, model: &ExpressionListModel) {
+            if self.notification_update_pending.replace(true) {
+                return;
+            }
+
+            let imp = self.downgrade();
+            let model = model.downgrade();
+            glib::idle_add_local_once(move || {
+                let Some(imp) = imp.upgrade() else {
+                    return;
+                };
+                imp.notification_update_pending.set(false);
+                if let Some(model) = model.upgrade() {
+                    imp.update_notification_count_and_highlight(&model);
+                }
+            });
         }
 
         /// Update each of the properties if needed and emit corresponding

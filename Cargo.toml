@@ -169,9 +169,11 @@ gtk4-sys = { version = "0.11" }
 sourceview5 = { version = "0.11" }
 sourceview5-sys = { version = "0.11" }
 
-# Patch ruma-events to allow optional `hashes` on EncryptedFile (MSC4571 / FLOE).
+# Patch ruma-events to allow optional `hashes` on EncryptedFile (MSC4571 / FLOE),
+# and ruma-client-api to allow missing `events` in sync v3 `Timeline` (sent by Beeper).
 [patch."https://github.com/ruma/ruma.git"]
 ruma-events = { path = "patches/ruma-events" }
+ruma-client-api = { path = "patches/ruma-client-api" }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

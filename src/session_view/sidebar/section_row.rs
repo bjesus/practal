@@ -132,18 +132,28 @@ mod imp {
                 Some(RoomCategory::Favorite) => match target_section_name {
                     SidebarSectionName::Normal => gettext("Move to Rooms"),
                     SidebarSectionName::LowPriority => gettext("Move to Low Priority"),
+                    SidebarSectionName::Archived => gettext("Archive"),
                     SidebarSectionName::Left => gettext("Leave Room"),
                     _ => target_section_name.to_string(),
                 },
                 Some(RoomCategory::Normal) => match target_section_name {
                     SidebarSectionName::Favorite => gettext("Move to Favorites"),
                     SidebarSectionName::LowPriority => gettext("Move to Low Priority"),
+                    SidebarSectionName::Archived => gettext("Archive"),
                     SidebarSectionName::Left => gettext("Leave Room"),
                     _ => target_section_name.to_string(),
                 },
                 Some(RoomCategory::LowPriority) => match target_section_name {
                     SidebarSectionName::Favorite => gettext("Move to Favorites"),
                     SidebarSectionName::Normal => gettext("Move to Rooms"),
+                    SidebarSectionName::Archived => gettext("Archive"),
+                    SidebarSectionName::Left => gettext("Leave Room"),
+                    _ => target_section_name.to_string(),
+                },
+                Some(RoomCategory::Archived) => match target_section_name {
+                    SidebarSectionName::Favorite => gettext("Move to Favorites"),
+                    SidebarSectionName::Normal => gettext("Move to Rooms"),
+                    SidebarSectionName::LowPriority => gettext("Move to Low Priority"),
                     SidebarSectionName::Left => gettext("Leave Room"),
                     _ => target_section_name.to_string(),
                 },

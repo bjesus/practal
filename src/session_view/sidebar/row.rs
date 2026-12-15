@@ -299,6 +299,7 @@ mod imp {
                         | RoomCategory::Favorite
                         | RoomCategory::Normal
                         | RoomCategory::LowPriority
+                        | RoomCategory::Archived
                         | RoomCategory::Left
                 )
             })
@@ -505,25 +506,50 @@ pub(super) fn build_room_action_group(widget: &gtk::Widget, room: &Room) -> gio:
                 add_category_action("decline-invite", TargetRoomCategory::Left),
             ]);
         }
-        RoomCategory::Favorite | RoomCategory::Normal | RoomCategory::LowPriority => {
-            if matches!(category, RoomCategory::Favorite | RoomCategory::LowPriority) {
+        RoomCategory::Favorite
+        | RoomCategory::Normal
+        | RoomCategory::LowPriority
+        | RoomCategory::Archived => {
+            if matches!(
+                category,
+                RoomCategory::Favorite | RoomCategory::LowPriority | RoomCategory::Archived
+            ) {
                 action_group.add_action_entries([add_category_action(
                     "set-normal",
                     TargetRoomCategory::Normal,
                 )]);
             }
 
-            if matches!(category, RoomCategory::Normal | RoomCategory::LowPriority) {
+            if matches!(
+                category,
+                RoomCategory::Normal | RoomCategory::LowPriority | RoomCategory::Archived
+            ) {
                 action_group.add_action_entries([add_category_action(
                     "set-favorite",
                     TargetRoomCategory::Favorite,
                 )]);
             }
 
-            if matches!(category, RoomCategory::Favorite | RoomCategory::Normal) {
+            if matches!(
+                category,
+                RoomCategory::Favorite | RoomCategory::Normal | RoomCategory::Archived
+            ) {
                 action_group.add_action_entries([add_category_action(
                     "set-lowpriority",
                     TargetRoomCategory::LowPriority,
+                )]);
+            }
+
+            if matches!(
+                category,
+                RoomCategory::Favorite | RoomCategory::Normal | RoomCategory::LowPriority
+            ) && room
+                .session()
+                .is_some_and(|session| session.settings().beeper_archive_enabled())
+            {
+                action_group.add_action_entries([add_category_action(
+                    "set-archived",
+                    TargetRoomCategory::Archived,
                 )]);
             }
 
@@ -585,6 +611,7 @@ pub(super) fn build_room_action_group(widget: &gtk::Widget, room: &Room) -> gio:
         RoomCategory::Favorite
             | RoomCategory::Normal
             | RoomCategory::LowPriority
+            | RoomCategory::Archived
             | RoomCategory::Left
     ) {
         let (action_name, is_direct) = if room.is_direct() {
