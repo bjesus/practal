@@ -25,7 +25,10 @@ Compared to upstream Fractal, Practal adds:
 * **Pinned Favorites & Tabbed Sidebar**: Pin favorite rooms as a compact icon bar at the top of the sidebar (with unread indicator rings), and switch between **Rooms** and **Low Priority** via bottom tabs with preserved scroll position.
 * **In-Chat Search**: Search messages within a room (`Ctrl+F`) with live background history pagination and next/previous match navigation.
 * **Chat Bubbles**: Optional chat bubble layout (your messages on the right, others on the left inside tinted bubbles).
-* **Selectable Message Text**: Select and copy portions of message text in both normal and bubble modes while preserving the message right-click menu.
+* **Jump to reply**: Clicking on a message reply jumps back to the original message.
+* **Forwarded message indicator**: A little indicator showing a message was forwarded.
+* **Open attachment**: A button to open an attachment without saving it.
+* **Selectable Message Text**: Select and copy portions of message text in both normal and bubble modes while preserving the message right-click menu. Also supports selecting and copying multiple messages, for easy export.
 * **Quick Search & Composer Polish**: `Ctrl+K` room search automatically clears and closes when a chat is selected, plus a dedicated **Interface** tab in Account Settings.
 * **Stability & Reliability**: Many small bugs, slowness issues and crashes were fixed. See the commit changelog for more information.
 
