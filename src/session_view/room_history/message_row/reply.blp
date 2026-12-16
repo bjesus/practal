@@ -4,8 +4,9 @@ using Adw 1;
 template $ContentMessageReply: Gtk.Grid {
   row-spacing: 3;
 
-  Gtk.Grid {
-    accessible-role: group;
+  Gtk.Grid quote {
+    accessible-role: button;
+    focusable: true;
     row-spacing: 3;
 
     styles [

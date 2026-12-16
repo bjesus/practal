@@ -6,6 +6,7 @@ mod audio;
 mod caption;
 mod content;
 mod file;
+mod forwarded;
 mod info;
 mod location;
 mod media_group;

@@ -33,6 +33,7 @@ mod imp {
         permissions_handler: RefCell<Option<glib::SignalHandlerId>>,
         target_user_handler: RefCell<Option<glib::SignalHandlerId>>,
         selection_handler: RefCell<Option<glib::SignalHandlerId>>,
+        highlight_handler: RefCell<Option<glib::SignalHandlerId>>,
     }
 
     #[glib::object_subclass]
@@ -100,6 +101,9 @@ mod imp {
                     room_history.message_toolbar().disconnect(handler);
                 }
                 if let Some(handler) = self.selection_handler.take() {
+                    room_history.disconnect(handler);
+                }
+                if let Some(handler) = self.highlight_handler.take() {
                     room_history.disconnect(handler);
                 }
             }
@@ -211,7 +215,25 @@ mod imp {
                 ),
             );
             self.selection_handler.replace(Some(selection_handler));
+
+            let highlight_handler = room_history.connect_local(
+                "highlighted-event-changed",
+                false,
+                clone!(
+                    #[weak(rename_to = imp)]
+                    self,
+                    #[upgrade_or]
+                    None,
+                    move |_| {
+                        imp.update_target_highlight();
+                        None
+                    }
+                ),
+            );
+            self.highlight_handler.replace(Some(highlight_handler));
+
             self.update_multi_selection();
+            self.update_target_highlight();
         }
 
         /// Watch the related event for given current composer state of the
@@ -335,6 +357,7 @@ mod imp {
             self.update_actions();
             self.update_highlight();
             self.update_multi_selection();
+            self.update_target_highlight();
         }
 
         /// Construct the widget for the given event
@@ -385,6 +408,22 @@ mod imp {
                 obj.add_css_class("highlight");
             } else {
                 obj.remove_css_class("highlight");
+            }
+        }
+
+        /// Update the target highlight state of this row.
+        fn update_target_highlight(&self) {
+            let obj = self.obj();
+            let highlighted = self
+                .event
+                .obj()
+                .zip(self.room_history.upgrade())
+                .is_some_and(|(event, room_history)| room_history.is_event_highlighted(&event));
+
+            if highlighted {
+                obj.add_css_class("target-highlight");
+            } else {
+                obj.remove_css_class("target-highlight");
             }
         }
 

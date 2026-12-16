@@ -612,6 +612,24 @@ impl Event {
         self.imp().raw()
     }
 
+    /// Whether this event is marked as forwarded.
+    ///
+    /// Matrix has no standard forwarding field yet, so check the metadata
+    /// fields used by known clients and bridges.
+    pub(crate) fn is_forwarded(&self) -> bool {
+        let Some(raw) = self.raw() else {
+            return false;
+        };
+        let Ok(Some(content)) = raw.get_field::<serde_json::Value>("content") else {
+            return false;
+        };
+        let Some(content) = content.as_object() else {
+            return false;
+        };
+
+        content_has_forwarded_metadata(content)
+    }
+
     /// The content of this event.
     pub(crate) fn content(&self) -> TimelineItemContent {
         self.item().content().clone()
@@ -683,7 +701,7 @@ impl Event {
 
     /// Whether this is an image or video message eligible for album grouping.
     pub(crate) fn is_media_group_event(&self) -> bool {
-        if self.reply_to_id().is_some() {
+        if self.reply_to_id().is_some() || self.is_forwarded() {
             return false;
         }
 
@@ -930,6 +948,56 @@ const NON_REDACTABLE_EVENTS: &[TimelineEventType] = &[
     TimelineEventType::RoomEncryption,
     TimelineEventType::RoomServerAcl,
 ];
+
+/// Content fields used by clients and bridges to mark a message as forwarded.
+const FORWARDED_CONTENT_KEYS: &[&str] = &[
+    "m.forwarded",
+    "org.matrix.msc2723.forwarded",
+    "com.famedly.app.forwarded",
+    "com.beeper.forwarded",
+    "app.twake.chat.forwarded",
+    "moe.sable.message.forward",
+    "io.lotus.forwarded",
+];
+
+/// Whether the given event content has forwarded metadata.
+fn content_has_forwarded_metadata(content: &serde_json::Map<String, serde_json::Value>) -> bool {
+    FORWARDED_CONTENT_KEYS.iter().any(|key| {
+        content.get(*key).is_some_and(|value| match value {
+            serde_json::Value::Null => false,
+            serde_json::Value::Bool(is_forwarded) => *is_forwarded,
+            _ => true,
+        })
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn detects_forwarded_metadata() {
+        for key in FORWARDED_CONTENT_KEYS {
+            let mut content = serde_json::Map::new();
+            content.insert((*key).to_owned(), json!({}));
+            assert!(
+                content_has_forwarded_metadata(&content),
+                "failed to detect `{key}`"
+            );
+        }
+
+        let content = json!({
+            "body": "hello",
+            "m.forwarded": null,
+            "com.beeper.forwarded": false,
+        });
+        assert!(!content_has_forwarded_metadata(
+            content.as_object().expect("content should be an object")
+        ));
+    }
+}
 
 /// A helper type to know whether an event was redacted.
 #[derive(Deserialize)]

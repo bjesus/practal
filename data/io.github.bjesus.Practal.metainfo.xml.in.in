@@ -62,6 +62,15 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="14.3.17" type="stable" date="2026-12-16">
+      <description>
+        <p>Improve reply navigation and forwarded message display:</p>
+        <ul>
+          <li>Click anywhere in an inline reply quote to smoothly scroll to and highlight the original message</li>
+          <li>Show a Forwarded indicator for forwarded messages and strip duplicate Beeper fallback text</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3.16" type="stable" date="2026-12-15">
       <description>
         <p>Allow opening file attachments directly without saving:</p>

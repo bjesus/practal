@@ -2,13 +2,17 @@ use adw::{prelude::*, subclass::prelude::*};
 use gettextrs::gettext;
 use gtk::{gdk, glib, glib::clone};
 use matrix_sdk_ui::timeline::{MsgLikeKind, TimelineDetails, TimelineItemContent};
-use ruma::{OwnedEventId, OwnedTransactionId, events::room::message::MessageType};
+use ruma::{
+    OwnedEventId, OwnedTransactionId,
+    events::room::message::{FormattedBody, MessageType},
+};
 use tracing::{error, warn};
 
 use super::{
     audio::MessageAudio,
     caption::MessageCaption,
     file::MessageFile,
+    forwarded::MessageForwarded,
     info::{MessageInfo, MessageInfoIcon},
     location::MessageLocation,
     reply::MessageReply,
@@ -131,6 +135,11 @@ mod imp {
         fn visual_media_widget(&self) -> Option<MessageVisualMedia> {
             let mut child = self.obj().child()?;
 
+            // If it is forwarded, the media is in the forwarded content.
+            if let Some(forwarded) = child.downcast_ref::<MessageForwarded>() {
+                child = forwarded.content().child()?;
+            }
+
             // If it is a reply, the media is in the main content.
             if let Some(reply) = child.downcast_ref::<MessageReply>() {
                 child = reply.content().child()?;
@@ -161,8 +170,27 @@ impl MessageContent {
     /// Update this widget to present the given `Event`.
     pub(crate) fn update_for_event(&self, event: &Event) {
         let detect_at_room = event.can_contain_at_room() && event.sender().can_notify_room();
-
         let format = self.format();
+
+        if event.is_forwarded() {
+            let forwarded = MessageForwarded::new();
+            self.build_event_content(event, forwarded.content(), format, detect_at_room);
+            self.set_child(Some(&forwarded));
+        } else {
+            self.build_event_content(event, self, format, detect_at_room);
+        }
+
+        self.imp().update_visual_media_widget();
+    }
+
+    /// Build the content of the given event into the given container.
+    fn build_event_content<W: MessageContentContainer>(
+        &self,
+        event: &Event,
+        container: &W,
+        format: ContentFormat,
+        detect_at_room: bool,
+    ) {
         if format == ContentFormat::Natural
             && let Some(related_content) = event.reply_to_event_content()
         {
@@ -204,11 +232,13 @@ impl MessageContent {
                         replied_to_event.content.can_show_header(),
                     );
                     reply.set_related_content_sender(replied_to_sender.upcast_ref());
+                    reply.set_replied_to_event_id(event.reply_to_id());
                     reply.related_content().build_content(
                         replied_to_event.content,
                         ContentFormat::Compact,
                         &replied_to_sender,
                         replied_to_detect_at_room,
+                        false,
                         None,
                         event.reply_to_id(),
                     );
@@ -217,12 +247,11 @@ impl MessageContent {
                         ContentFormat::Natural,
                         &event.sender(),
                         detect_at_room,
+                        event.is_forwarded(),
                         event.transaction_id(),
                         event.event_id(),
                     );
-                    self.set_child(Some(&reply));
-
-                    self.imp().update_visual_media_widget();
+                    container.set_child_property(Some(&reply));
 
                     return;
                 }
@@ -230,16 +259,15 @@ impl MessageContent {
             }
         }
 
-        self.build_content(
+        container.build_content(
             event.content(),
             format,
             &event.sender(),
             detect_at_room,
+            event.is_forwarded(),
             event.transaction_id(),
             event.event_id(),
         );
-
-        self.imp().update_visual_media_widget();
     }
 
     /// Update this widget to present the given related event.
@@ -256,6 +284,7 @@ impl MessageContent {
             self.format(),
             sender,
             detect_at_room,
+            false,
             MessageCacheKey {
                 transaction_id: None,
                 event_id: Some(message_event.event_id()),
@@ -276,6 +305,7 @@ trait MessageContentContainer: ChildPropertyExt {
         format: ContentFormat,
         sender: &Member,
         detect_at_room: bool,
+        strip_forwarded_fallback: bool,
         transaction_id: Option<OwnedTransactionId>,
         event_id: Option<OwnedEventId>,
     ) {
@@ -290,6 +320,7 @@ trait MessageContentContainer: ChildPropertyExt {
                         format,
                         sender,
                         detect_at_room,
+                        strip_forwarded_fallback,
                         MessageCacheKey {
                             transaction_id,
                             event_id,
@@ -350,9 +381,19 @@ trait MessageContentContainer: ChildPropertyExt {
         format: ContentFormat,
         sender: &Member,
         detect_at_room: bool,
+        strip_forwarded_fallback: bool,
         cache_key: MessageCacheKey,
     ) {
         let room = sender.room();
+
+        let mut stripped_msgtype;
+        let msgtype = if strip_forwarded_fallback {
+            stripped_msgtype = msgtype.clone();
+            strip_beeper_forwarded_fallback(&mut stripped_msgtype);
+            &stripped_msgtype
+        } else {
+            msgtype
+        };
 
         if let Some(media_message) = MediaMessage::from_message(msgtype) {
             self.build_media_message_content(
@@ -482,3 +523,148 @@ trait MessageContentContainer: ChildPropertyExt {
 impl<W> MessageContentContainer for W where W: IsABin {}
 
 impl MessageContentContainer for MessageCaption {}
+
+/// The text of the fallback Beeper bridges add to forwarded messages.
+const BEEPER_FORWARDED_FALLBACK_TEXT: &str = "↷ Forwarded";
+/// The plain-text prefix of the fallback Beeper bridges add to forwarded
+/// messages.
+const BEEPER_FORWARDED_FALLBACK_PREFIX: &str = "↷ Forwarded\n\n";
+
+/// Remove the textual fallback Beeper bridges add to forwarded messages.
+///
+/// The forwarded indicator is displayed separately, so keeping the fallback
+/// would show the mark twice.
+fn strip_beeper_forwarded_fallback(msgtype: &mut MessageType) {
+    match msgtype {
+        MessageType::Text(message) => {
+            strip_forwarded_fallback_from_parts(&mut message.body, &mut message.formatted, None);
+        }
+        MessageType::Emote(message) => {
+            strip_forwarded_fallback_from_parts(&mut message.body, &mut message.formatted, None);
+        }
+        MessageType::Notice(message) => {
+            strip_forwarded_fallback_from_parts(&mut message.body, &mut message.formatted, None);
+        }
+        MessageType::Audio(message) => {
+            strip_forwarded_fallback_from_parts(
+                &mut message.body,
+                &mut message.formatted,
+                message.filename.as_deref(),
+            );
+        }
+        MessageType::File(message) => {
+            strip_forwarded_fallback_from_parts(
+                &mut message.body,
+                &mut message.formatted,
+                message.filename.as_deref(),
+            );
+        }
+        MessageType::Image(message) => {
+            strip_forwarded_fallback_from_parts(
+                &mut message.body,
+                &mut message.formatted,
+                message.filename.as_deref(),
+            );
+        }
+        MessageType::Video(message) => {
+            strip_forwarded_fallback_from_parts(
+                &mut message.body,
+                &mut message.formatted,
+                message.filename.as_deref(),
+            );
+        }
+        _ => {}
+    }
+}
+
+/// Remove the forwarded fallback from the body and formatted body.
+fn strip_forwarded_fallback_from_parts(
+    body: &mut String,
+    formatted: &mut Option<FormattedBody>,
+    filename: Option<&str>,
+) {
+    if let Some(rest) = body.strip_prefix(BEEPER_FORWARDED_FALLBACK_PREFIX) {
+        *body = rest.to_owned();
+    } else if body == BEEPER_FORWARDED_FALLBACK_TEXT {
+        if let Some(filename) = filename {
+            *body = filename.to_owned();
+        } else {
+            body.clear();
+        }
+    }
+
+    if let Some(formatted_body) = formatted.as_mut()
+        && let Some(stripped) = strip_forwarded_notice_html(&formatted_body.body)
+    {
+        formatted_body.body = stripped;
+    }
+
+    if formatted.as_ref().is_some_and(|f| f.body.trim().is_empty()) {
+        *formatted = None;
+    }
+}
+
+/// Remove a leading forwarded notice paragraph from HTML.
+fn strip_forwarded_notice_html(html: &str) -> Option<String> {
+    let trimmed = html.trim_start();
+    if !trimmed.starts_with("<p") {
+        return None;
+    }
+
+    let paragraph_end = trimmed.find("</p>")?;
+    let paragraph = &trimmed[..paragraph_end];
+    let mut text = String::new();
+    let mut in_tag = false;
+    for c in paragraph.chars() {
+        match c {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => text.push(c),
+            _ => {}
+        }
+    }
+
+    if text.trim() != BEEPER_FORWARDED_FALLBACK_TEXT {
+        return None;
+    }
+
+    Some(
+        trimmed[paragraph_end + "</p>".len()..]
+            .trim_start()
+            .to_owned(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strips_beeper_forwarded_fallback_from_text() {
+        let mut body = "↷ Forwarded\n\nHello".to_owned();
+        let mut formatted = Some(FormattedBody::html(
+            "<p data-mx-forwarded-notice><em>↷ Forwarded</em></p><p>Hello</p>",
+        ));
+
+        strip_forwarded_fallback_from_parts(&mut body, &mut formatted, None);
+
+        assert_eq!(body, "Hello");
+        assert_eq!(
+            formatted.expect("formatted body should remain").body,
+            "<p>Hello</p>"
+        );
+    }
+
+    #[test]
+    fn strips_beeper_forwarded_fallback_from_media_without_caption() {
+        let mut body = "↷ Forwarded".to_owned();
+        let mut formatted = Some(FormattedBody::html(
+            "<p data-mx-forwarded-notice><em>↷ Forwarded</em></p>",
+        ));
+
+        strip_forwarded_fallback_from_parts(&mut body, &mut formatted, Some("photo.jpg"));
+
+        assert_eq!(body, "photo.jpg");
+        assert!(formatted.is_none());
+    }
+}

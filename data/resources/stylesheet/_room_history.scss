@@ -122,6 +122,11 @@ room-title {
     }
   }
 
+  &.target-highlight {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 28%, transparent);
+    box-shadow: inset 3px 0 0 0 var(--accent-bg-color);
+  }
+
   button.sender-avatar {
     padding: 5px;
 
@@ -214,6 +219,35 @@ message-sender {
 
   .quote {
     @extend %nested-effect;
+    border-radius: 6px;
+    transition: background-color 150ms;
+
+    &.activatable {
+      &:hover {
+        background-color: vendor.$hover_color;
+      }
+
+      &:active {
+        background-color: vendor.$active_color;
+      }
+
+      &:focus-visible {
+        outline: 2px solid vendor.$focus_border_color;
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  message-forwarded {
+    .forwarded-indicator {
+      color: color-mix(in srgb, currentColor 68%, transparent);
+      font-size: 0.82em;
+      font-weight: 600;
+
+      image {
+        -gtk-icon-size: 14px;
+      }
+    }
   }
 
   expander-widget > box > {

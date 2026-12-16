@@ -241,6 +241,7 @@ mod imp {
         last_event: BoundObject<Event>,
         settings_handler: RefCell<Option<(glib::WeakRef<SessionSettings>, glib::SignalHandlerId)>>,
         sender: RefCell<Option<Member>>,
+        highlight_handler: RefCell<Option<glib::SignalHandlerId>>,
     }
 
     impl Default for MediaGroupRow {
@@ -262,6 +263,7 @@ mod imp {
                 last_event: BoundObject::default(),
                 settings_handler: RefCell::default(),
                 sender: RefCell::default(),
+                highlight_handler: RefCell::default(),
             }
         }
     }
@@ -340,9 +342,32 @@ mod imp {
             self.grid.attach(&self.read_receipts, 1, 2, 1, 1);
 
             obj.set_child(Some(&self.grid));
+
+            if let Some(room_history) = self.room_history.upgrade() {
+                let highlight_handler = room_history.connect_local(
+                    "highlighted-event-changed",
+                    false,
+                    clone!(
+                        #[weak(rename_to = imp)]
+                        self,
+                        #[upgrade_or]
+                        None,
+                        move |_| {
+                            imp.update_target_highlight();
+                            None
+                        }
+                    ),
+                );
+                self.highlight_handler.replace(Some(highlight_handler));
+            }
         }
 
         fn dispose(&self) {
+            if let Some(room_history) = self.room_history.upgrade()
+                && let Some(handler) = self.highlight_handler.take()
+            {
+                room_history.disconnect(handler);
+            }
             self.disconnect_signals();
         }
     }
@@ -387,7 +412,30 @@ mod imp {
                 self.sender.replace(None);
             }
 
+            self.update_target_highlight();
             self.obj().notify_group();
+        }
+
+        /// Update the target highlight state of this row.
+        fn update_target_highlight(&self) {
+            let obj = self.obj();
+            let highlighted = self
+                .group
+                .obj()
+                .zip(self.room_history.upgrade())
+                .is_some_and(|(group, room_history)| {
+                    group.iter::<glib::Object>().any(|item| {
+                        item.ok()
+                            .and_downcast::<Event>()
+                            .is_some_and(|event| room_history.is_event_highlighted(&event))
+                    })
+                });
+
+            if highlighted {
+                obj.add_css_class("target-highlight");
+            } else {
+                obj.remove_css_class("target-highlight");
+            }
         }
 
         /// Remove all tiles from the album grid.
@@ -511,8 +559,7 @@ mod imp {
             if let Some(media_message) = last.media_message()
                 && let Some((caption, formatted)) = media_message.caption()
             {
-                let detect_at_room =
-                    last.can_contain_at_room() && last.sender().can_notify_room();
+                let detect_at_room = last.can_contain_at_room() && last.sender().can_notify_room();
                 self.caption_widget.with_markup(
                     formatted,
                     caption,

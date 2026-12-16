@@ -58,6 +58,10 @@ use crate::{
 const SCROLL_TIMEOUT: Duration = Duration::from_millis(500);
 /// The time to wait before considering that messages on a screen where read.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
+/// The time to keep an event highlighted after scrolling to it.
+const HIGHLIGHT_TIMEOUT: Duration = Duration::from_secs(2);
+/// The duration of the smooth scroll animation, in milliseconds.
+const SCROLL_ANIMATION_DURATION: u32 = 350;
 
 mod imp {
     use std::{
@@ -140,6 +144,11 @@ mod imp {
         grouping_model: OnceCell<GroupingListModel>,
         scroll_timeout: RefCell<Option<glib::SourceId>>,
         read_timeout: RefCell<Option<glib::SourceId>>,
+        highlight_timeout: RefCell<Option<glib::SourceId>>,
+        /// The event that is currently highlighted after scrolling to it.
+        highlighted_event: RefCell<Option<TimelineEventItemId>>,
+        scroll_animation: RefCell<Option<adw::TimedAnimation>>,
+        scroll_animation_idle: RefCell<Option<glib::SourceId>>,
         room_handler: RefCell<Option<glib::SignalHandlerId>>,
         permissions_handlers: RefCell<Vec<glib::SignalHandlerId>>,
         membership_handler: RefCell<Option<glib::SignalHandlerId>>,
@@ -301,8 +310,12 @@ mod imp {
     #[glib::derived_properties]
     impl ObjectImpl for RoomHistory {
         fn signals() -> &'static [Signal] {
-            static SIGNALS: LazyLock<Vec<Signal>> =
-                LazyLock::new(|| vec![Signal::builder("selection-changed").build()]);
+            static SIGNALS: LazyLock<Vec<Signal>> = LazyLock::new(|| {
+                vec![
+                    Signal::builder("selection-changed").build(),
+                    Signal::builder("highlighted-event-changed").build(),
+                ]
+            });
             SIGNALS.as_ref()
         }
 
@@ -347,6 +360,7 @@ mod imp {
         }
 
         fn dispose(&self) {
+            self.cancel_scroll_animation();
             self.disconnect_all();
 
             if let Some(handler) = self.window_active_handler.take()
@@ -514,9 +528,11 @@ mod imp {
                 return;
             }
 
+            self.cancel_scroll_animation();
             self.disconnect_all();
             self.search_bar.set_search_mode(false);
             self.clear_selection();
+            self.clear_highlighted_event();
             self.search_generation
                 .set(self.search_generation.get().wrapping_add(1));
             self.search_paginating.set(false);
@@ -942,9 +958,138 @@ mod imp {
         /// Scroll to the event with the given identifier.
         fn scroll_to_event(&self, key: &TimelineEventItemId) {
             if let Some(pos) = self.find_grouped_event_position(key) {
+                self.highlight_event(key);
+                self.smooth_scroll_to_position(pos);
+            }
+        }
+
+        /// Cancel any ongoing smooth scroll animation or pending scroll
+        /// measurement.
+        fn cancel_scroll_animation(&self) {
+            if let Some(source_id) = self.scroll_animation_idle.take() {
+                source_id.remove();
+            }
+            if let Some(animation) = self.scroll_animation.borrow_mut().take() {
+                animation.pause();
+            }
+        }
+
+        /// Smoothly scroll to the item at the given position.
+        fn smooth_scroll_to_position(&self, pos: u32) {
+            self.cancel_scroll_animation();
+            self.set_is_auto_scrolling(false);
+
+            let Some(adj) = self.listview.vadjustment() else {
+                return;
+            };
+            let start = adj.value();
+
+            // Let the list view compute the target position. `scroll_to` applies
+            // the adjustment during layout, so wait for an idle callback before
+            // reading it, then restore the starting position and animate.
+            self.listview
+                .scroll_to(pos, gtk::ListScrollFlags::NONE, None);
+
+            let source_id = glib::idle_add_local_once(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                move || {
+                    imp.scroll_animation_idle.take();
+                    imp.animate_scroll_to_position(pos, start);
+                }
+            ));
+            self.scroll_animation_idle.replace(Some(source_id));
+        }
+
+        /// Animate the scroll to the item at the given position.
+        fn animate_scroll_to_position(&self, pos: u32, start: f64) {
+            let Some(adj) = self.listview.vadjustment() else {
+                return;
+            };
+            let target = adj.value();
+
+            if (target - start).abs() < 0.5 {
                 self.listview
                     .scroll_to(pos, gtk::ListScrollFlags::FOCUS, None);
+                return;
             }
+
+            adj.set_value(start);
+
+            let animation_target = adw::CallbackAnimationTarget::new({
+                let adj = adj.clone();
+                move |value| {
+                    adj.set_value(value);
+                }
+            });
+            let animation = adw::TimedAnimation::new(
+                &*self.obj(),
+                start,
+                target,
+                SCROLL_ANIMATION_DURATION,
+                animation_target,
+            );
+            animation.set_easing(adw::Easing::EaseInOutCubic);
+            animation.set_follow_enable_animations_setting(true);
+            animation.connect_done(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                move |_| {
+                    imp.scroll_animation.take();
+                    if let Some(adj) = imp.listview.vadjustment() {
+                        adj.set_value(target);
+                    }
+                    imp.listview
+                        .scroll_to(pos, gtk::ListScrollFlags::FOCUS, None);
+                }
+            ));
+
+            self.scroll_animation.replace(Some(animation.clone()));
+            animation.play();
+        }
+
+        /// Highlight the event with the given identifier for a short time.
+        fn highlight_event(&self, key: &TimelineEventItemId) {
+            if let Some(source_id) = self.highlight_timeout.take() {
+                source_id.remove();
+            }
+
+            self.highlighted_event.replace(Some(key.clone()));
+            self.obj()
+                .emit_by_name::<()>("highlighted-event-changed", &[]);
+
+            self.highlight_timeout
+                .replace(Some(glib::timeout_add_local_once(
+                    HIGHLIGHT_TIMEOUT,
+                    clone!(
+                        #[weak(rename_to = imp)]
+                        self,
+                        move || {
+                            imp.highlight_timeout.take();
+                            imp.clear_highlighted_event();
+                        }
+                    ),
+                )));
+        }
+
+        /// Clear the highlighted event, if any.
+        fn clear_highlighted_event(&self) {
+            if let Some(source_id) = self.highlight_timeout.take() {
+                source_id.remove();
+            }
+
+            if self.highlighted_event.borrow_mut().take().is_some() {
+                self.obj()
+                    .emit_by_name::<()>("highlighted-event-changed", &[]);
+            }
+        }
+
+        /// Whether the given event is currently highlighted.
+        pub(super) fn is_event_highlighted(&self, event: &Event) -> bool {
+            self.highlighted_event
+                .borrow()
+                .as_ref()
+                .is_some_and(|id| event.matches_identifier(id))
         }
 
         /// The ancestor window of the room history.
@@ -1755,6 +1900,11 @@ impl RoomHistory {
     /// Toggle selection of the given event identifier.
     pub(super) fn toggle_event_selection(&self, id: &TimelineEventItemId) {
         self.imp().toggle_event_selection(id);
+    }
+
+    /// Whether the given event is currently highlighted.
+    pub(super) fn is_event_highlighted(&self, event: &Event) -> bool {
+        self.imp().is_event_highlighted(event)
     }
 
     /// Select a contiguous range of events from the anchor event to
