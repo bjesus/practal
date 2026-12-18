@@ -5,7 +5,7 @@ use futures_util::{StreamExt, future, lock::Mutex, pin_mut};
 use gettextrs::{gettext, pgettext};
 use gtk::{gdk, gio, glib, glib::clone};
 use matrix_sdk::{
-    attachment::{AttachmentInfo, BaseFileInfo, Thumbnail},
+    attachment::{AttachmentInfo, BaseAudioInfo, BaseFileInfo, Thumbnail},
     room::edit::EditedContent,
 };
 use matrix_sdk_ui::timeline::{
@@ -39,19 +39,43 @@ use self::{
 use super::message_row::MessageContent;
 use crate::{
     Application, Window,
-    components::{AvatarImageSafetySetting, CustomEntry, LabelWithWidgets, LoadingButton},
+    components::{
+        AvatarImageSafetySetting, CustomEntry, LabelWithWidgets, LoadingButton, Waveform,
+    },
     gettext_f,
     prelude::*,
     session::{Event, Member, Room, RoomListRoomInfo, Timeline},
     spawn, spawn_tokio, toast,
     utils::{
-        Location, LocationError, TemplateCallbacks, TokioDrop,
+        File, Location, LocationError, TemplateCallbacks, TokioDrop,
         media::{
-            FileInfo, audio::load_audio_info, filename_for_mime, image::ImageInfoLoader,
+            self, FileInfo,
+            audio::{load_audio_info, normalize_waveform},
+            audio_recording::{AudioRecorder, RecorderEvent},
+            filename_for_mime,
+            image::ImageInfoLoader,
             video::load_video_info,
         },
     },
 };
+
+/// The maximum duration of a voice message recording.
+const MAX_VOICE_RECORDING_DURATION: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+/// The minimum duration of a voice message recording.
+const MIN_VOICE_RECORDING_DURATION: std::time::Duration = std::time::Duration::from_millis(500);
+/// The maximum number of live waveform samples kept while recording.
+const MAX_LIVE_WAVEFORM_SAMPLES: usize = 300;
+
+/// Generate a filename for a voice message recording.
+fn voice_message_filename() -> String {
+    let timestamp = glib::DateTime::now_local()
+        .ok()
+        .and_then(|timestamp| timestamp.format("%Y%m%d-%H%M%S").ok())
+        .map(|timestamp| timestamp.to_string())
+        .unwrap_or_else(|| "recording".to_owned());
+
+    format!("voice-message-{timestamp}.ogg")
+}
 
 /// A map of composer state per-session and per-room.
 type ComposerStatesMap = HashMap<Option<String>, HashMap<Option<OwnedRoomId>, ComposerState>>;
@@ -94,6 +118,7 @@ mod imp {
     use std::{
         cell::{Cell, RefCell},
         marker::PhantomData,
+        time::Instant,
     };
 
     use glib::subclass::InitializingObject;
@@ -109,11 +134,29 @@ mod imp {
         #[template_child]
         pub(super) message_entry: TemplateChild<sourceview::View>,
         #[template_child]
+        composer_stack: TemplateChild<gtk::Stack>,
+        #[template_child]
         attach_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        voice_button: TemplateChild<gtk::Button>,
         #[template_child]
         gif_button: TemplateChild<gtk::MenuButton>,
         #[template_child]
         send_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        recording_cancel_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        recording_timer: TemplateChild<gtk::Label>,
+        #[template_child]
+        voice_waveform: TemplateChild<Waveform>,
+        #[template_child]
+        recording_spinner: TemplateChild<adw::Spinner>,
+        #[template_child]
+        recording_play_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        recording_stop_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        recording_send_button: TemplateChild<gtk::Button>,
         #[template_child]
         related_event_header: TemplateChild<LabelWithWidgets>,
         #[template_child]
@@ -145,6 +188,51 @@ mod imp {
         composer_states: RefCell<ComposerStatesMap>,
         /// A guard to avoid sending several messages at once.
         send_guard: Mutex<()>,
+        /// The current voice message recording state.
+        voice_state: RefCell<VoiceRecordingState>,
+        /// A generation used to ignore stale voice recording callbacks.
+        voice_generation: Cell<u64>,
+        /// The live waveform samples collected while recording.
+        voice_waveform_samples: RefCell<Vec<f32>>,
+        /// Whether the user requested playback of the recording preview.
+        voice_play_requested: Cell<bool>,
+    }
+
+    /// The current state of a voice message recording.
+    enum VoiceRecordingState {
+        Idle,
+        Recording {
+            recorder: AudioRecorder,
+            timeline: Timeline,
+            started_at: Instant,
+        },
+        Stopping,
+        Preview {
+            file: File,
+            info: BaseAudioInfo,
+            timeline: Timeline,
+            media_file: gtk::MediaFile,
+        },
+        Sending,
+    }
+
+    impl Default for VoiceRecordingState {
+        fn default() -> Self {
+            Self::Idle
+        }
+    }
+
+    impl std::fmt::Debug for VoiceRecordingState {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let name = match self {
+                Self::Idle => "Idle",
+                Self::Recording { .. } => "Recording",
+                Self::Stopping => "Stopping",
+                Self::Preview { .. } => "Preview",
+                Self::Sending => "Sending",
+            };
+            f.write_str(name)
+        }
     }
 
     #[glib::object_subclass]
@@ -155,6 +243,7 @@ mod imp {
 
         fn class_init(klass: &mut Self::Class) {
             CustomEntry::ensure_type();
+            Waveform::ensure_type();
 
             Self::bind_template(klass);
             Self::bind_template_callbacks(klass);
@@ -181,6 +270,7 @@ mod imp {
     impl ObjectImpl for MessageToolbar {
         fn constructed(&self) {
             self.parent_constructed();
+            self.voice_waveform.set_compact(true);
             let obj = self.obj();
 
             // Markdown highlighting.
@@ -253,12 +343,18 @@ mod imp {
         }
 
         fn dispose(&self) {
+            self.cancel_voice_recording();
             self.completion.unparent();
             self.disconnect_signals();
         }
     }
 
     impl WidgetImpl for MessageToolbar {
+        fn unmap(&self) {
+            self.cancel_voice_recording();
+            self.parent_unmap();
+        }
+
         fn grab_focus(&self) -> bool {
             let Some(visible_page) = self
                 .main_stack
@@ -269,7 +365,25 @@ mod imp {
             };
 
             match visible_page {
-                MessageToolbarPage::Composer => self.message_entry.grab_focus(),
+                MessageToolbarPage::Composer => {
+                    if self.composer_stack.visible_child_name().as_deref()
+                        == Some("voice-recording")
+                    {
+                        if self.recording_stop_button.is_visible()
+                            && self.recording_stop_button.is_sensitive()
+                        {
+                            self.recording_stop_button.grab_focus()
+                        } else if self.recording_play_button.is_visible()
+                            && self.recording_play_button.is_sensitive()
+                        {
+                            self.recording_play_button.grab_focus()
+                        } else {
+                            self.recording_cancel_button.grab_focus()
+                        }
+                    } else {
+                        self.message_entry.grab_focus()
+                    }
+                }
                 MessageToolbarPage::NoPermission => false,
                 MessageToolbarPage::Tombstoned => {
                     if self.tombstoned_button.is_visible() {
@@ -294,6 +408,7 @@ mod imp {
             }
             let obj = self.obj();
 
+            self.cancel_voice_recording();
             self.disconnect_signals();
 
             if let Some(timeline) = timeline {
@@ -396,8 +511,11 @@ mod imp {
 
         /// Update the visible stack page.
         fn update_visible_page(&self) {
-            self.main_stack
-                .set_visible_child_name(self.visible_page().name());
+            let page = self.visible_page();
+            if page != MessageToolbarPage::Composer && !self.voice_is_idle() {
+                self.cancel_voice_recording();
+            }
+            self.main_stack.set_visible_child_name(page.name());
         }
 
         /// Update the identifier to watch for the successor of the current
@@ -622,6 +740,10 @@ mod imp {
         /// Toggle UI for sending non-text messages.
         fn enable_sending_non_text_messages(&self, enable: bool) {
             self.attach_button.set_sensitive(enable);
+            self.voice_button.set_sensitive(enable);
+            if !enable && !self.voice_is_idle() {
+                self.cancel_voice_recording();
+            }
             self.obj().action_set_enabled(
                 "message-toolbar.send-location",
                 enable && Location::new().is_available(),
@@ -756,6 +878,9 @@ mod imp {
         /// Send the text message that is currently in the message entry.
         #[template_callback]
         async fn send_text_message(&self) {
+            if !self.voice_is_idle() {
+                return;
+            }
             let Some(_send_guard) = self.send_guard.try_lock() else {
                 return;
             };
@@ -826,6 +951,489 @@ mod imp {
             composer_state.clear();
         }
 
+        /// Whether no voice message recording is in progress.
+        fn voice_is_idle(&self) -> bool {
+            matches!(*self.voice_state.borrow(), VoiceRecordingState::Idle)
+        }
+
+        /// Increment and return the voice recording generation.
+        fn next_voice_generation(&self) -> u64 {
+            let generation = self.voice_generation.get().wrapping_add(1);
+            self.voice_generation.set(generation);
+            generation
+        }
+
+        /// Reset the voice recording UI to the normal composer.
+        fn reset_voice_ui(&self) {
+            self.composer_stack.set_visible_child_name("normal");
+            self.recording_timer.set_label("00:00");
+            self.recording_spinner.set_visible(false);
+            self.recording_play_button.set_visible(false);
+            self.recording_play_button.set_sensitive(true);
+            self.recording_play_button.set_icon_name("play-symbolic");
+            self.recording_play_button
+                .set_tooltip_text(Some(&gettext("Play Recording")));
+            self.recording_stop_button.set_visible(true);
+            self.recording_stop_button.set_sensitive(true);
+            self.recording_send_button.set_visible(true);
+            self.recording_send_button.set_sensitive(true);
+            self.recording_cancel_button.set_sensitive(true);
+            self.voice_play_requested.set(false);
+            self.voice_waveform.set_live(false);
+            self.voice_waveform.set_position(0.0);
+            self.voice_waveform.set_waveform(vec![]);
+            self.voice_waveform_samples.borrow_mut().clear();
+        }
+
+        /// Update the play button to reflect the playback state.
+        fn update_voice_play_button(&self, playing: bool) {
+            self.recording_play_button.set_icon_name(if playing {
+                "pause-symbolic"
+            } else {
+                "play-symbolic"
+            });
+            let tooltip = if playing {
+                gettext("Pause Recording")
+            } else {
+                gettext("Play Recording")
+            };
+            self.recording_play_button.set_tooltip_text(Some(&tooltip));
+        }
+
+        /// Show the recorded file in the inline preview.
+        fn show_voice_preview(&self, info: &BaseAudioInfo, duration: std::time::Duration) {
+            let waveform = info
+                .waveform
+                .clone()
+                .filter(|waveform| !waveform.is_empty())
+                .unwrap_or_else(|| {
+                    let samples = self.voice_waveform_samples.borrow();
+                    normalize_waveform(samples.iter().map(|&value| f64::from(value)).collect())
+                });
+
+            self.voice_play_requested.set(false);
+            self.voice_waveform.set_live(false);
+            self.voice_waveform.set_waveform(waveform);
+            self.voice_waveform.set_position(0.0);
+            self.recording_timer
+                .set_label(&media::time_to_label(&duration));
+            self.recording_spinner.set_visible(false);
+            self.recording_stop_button.set_visible(false);
+            self.recording_play_button.set_visible(true);
+            self.recording_play_button.set_sensitive(true);
+            self.update_voice_play_button(false);
+            self.recording_send_button.set_visible(true);
+            self.recording_send_button.set_sensitive(true);
+            self.recording_cancel_button.set_sensitive(true);
+        }
+
+        /// Finish the voice recording flow and return to the normal composer.
+        fn finish_voice_recording(&self) {
+            self.voice_state.replace(VoiceRecordingState::Idle);
+            self.reset_voice_ui();
+        }
+
+        /// Cancel any voice recording, preview, or send in progress.
+        #[template_callback]
+        pub(super) fn cancel_voice_recording(&self) {
+            let state = self.voice_state.replace(VoiceRecordingState::Idle);
+            self.next_voice_generation();
+
+            match state {
+                VoiceRecordingState::Idle
+                | VoiceRecordingState::Stopping
+                | VoiceRecordingState::Sending => {}
+                VoiceRecordingState::Recording { recorder, .. } => recorder.cancel(),
+                VoiceRecordingState::Preview { media_file, .. } => {
+                    if media_file.is_playing() {
+                        media_file.set_playing(false);
+                    }
+                    media_file.clear();
+                }
+            }
+
+            self.reset_voice_ui();
+        }
+
+        /// Start recording a voice message.
+        #[template_callback]
+        fn start_voice_recording(&self) {
+            if !self.can_compose_message() || !self.voice_is_idle() {
+                return;
+            }
+            if self.send_guard.try_lock().is_none() {
+                return;
+            }
+            let Some(timeline) = self.timeline.upgrade() else {
+                return;
+            };
+
+            let generation = self.next_voice_generation();
+            let weak_imp = self.downgrade();
+            let on_event = move |event| {
+                let Some(imp) = weak_imp.upgrade() else {
+                    return;
+                };
+                if imp.voice_generation.get() != generation {
+                    return;
+                }
+
+                match event {
+                    RecorderEvent::Level(level) => {
+                        let is_recording = matches!(
+                            *imp.voice_state.borrow(),
+                            VoiceRecordingState::Recording { .. }
+                        );
+                        if is_recording {
+                            let waveform = {
+                                let mut samples = imp.voice_waveform_samples.borrow_mut();
+                                samples.push(level);
+                                if samples.len() > MAX_LIVE_WAVEFORM_SAMPLES {
+                                    let excess = samples.len() - MAX_LIVE_WAVEFORM_SAMPLES;
+                                    samples.drain(..excess);
+                                }
+                                samples.clone()
+                            };
+                            imp.voice_waveform.set_live_waveform(waveform);
+                        }
+                    }
+                    RecorderEvent::Error(message) => {
+                        warn!("Voice recording error: {message}");
+                        let weak_imp = imp.downgrade();
+                        glib::idle_add_local_once(move || {
+                            let Some(imp) = weak_imp.upgrade() else {
+                                return;
+                            };
+                            if imp.voice_generation.get() != generation {
+                                return;
+                            }
+                            let is_recording = matches!(
+                                *imp.voice_state.borrow(),
+                                VoiceRecordingState::Recording { .. }
+                            );
+                            if is_recording {
+                                imp.cancel_voice_recording();
+                                toast!(imp.obj(), gettext("Could not record voice message"));
+                            }
+                        });
+                    }
+                }
+            };
+
+            let recorder = match AudioRecorder::start(on_event) {
+                Ok(recorder) => recorder,
+                Err(error) => {
+                    warn!("Could not start voice recording: {error}");
+                    toast!(self.obj(), gettext("Could not start recording"));
+                    return;
+                }
+            };
+
+            self.voice_state.replace(VoiceRecordingState::Recording {
+                recorder,
+                timeline,
+                started_at: Instant::now(),
+            });
+            self.voice_play_requested.set(false);
+            self.voice_waveform_samples.borrow_mut().clear();
+            self.voice_waveform.set_live(true);
+            self.voice_waveform.set_live_waveform(vec![]);
+            self.voice_waveform.set_position(0.0);
+            self.composer_stack
+                .set_visible_child_name("voice-recording");
+            self.recording_timer.set_label("00:00");
+            self.recording_spinner.set_visible(false);
+            self.recording_play_button.set_visible(false);
+            self.recording_stop_button.set_visible(true);
+            self.recording_stop_button.set_sensitive(true);
+            self.recording_send_button.set_visible(true);
+            self.recording_send_button.set_sensitive(false);
+            self.recording_cancel_button.set_sensitive(true);
+
+            let weak_imp = self.downgrade();
+            glib::timeout_add_local(
+                std::time::Duration::from_millis(200),
+                move || -> glib::ControlFlow {
+                    let Some(imp) = weak_imp.upgrade() else {
+                        return glib::ControlFlow::Break;
+                    };
+                    if imp.voice_generation.get() != generation {
+                        return glib::ControlFlow::Break;
+                    }
+                    let elapsed = {
+                        let state = imp.voice_state.borrow();
+                        let VoiceRecordingState::Recording { started_at, .. } = &*state else {
+                            return glib::ControlFlow::Break;
+                        };
+                        started_at.elapsed()
+                    };
+
+                    imp.recording_timer
+                        .set_label(&media::time_to_label(&elapsed));
+
+                    if elapsed >= MAX_VOICE_RECORDING_DURATION {
+                        imp.stop_voice_recording();
+                        return glib::ControlFlow::Break;
+                    }
+
+                    glib::ControlFlow::Continue
+                },
+            );
+        }
+
+        /// Stop recording and show an inline preview before sending.
+        #[template_callback]
+        fn stop_voice_recording(&self) {
+            let state = self.voice_state.replace(VoiceRecordingState::Idle);
+            let (recorder, timeline) = match state {
+                VoiceRecordingState::Recording {
+                    recorder, timeline, ..
+                } => (recorder, timeline),
+                other => {
+                    self.voice_state.replace(other);
+                    return;
+                }
+            };
+
+            let generation = self.next_voice_generation();
+            self.voice_state.replace(VoiceRecordingState::Stopping);
+            self.recording_stop_button.set_sensitive(false);
+            self.recording_spinner.set_visible(true);
+
+            spawn!(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                async move {
+                    let result = recorder.stop().await;
+                    if imp.voice_generation.get() != generation {
+                        return;
+                    }
+                    let file = match result {
+                        Ok(file) => file,
+                        Err(error) => {
+                            warn!("Could not finish voice recording: {error}");
+                            imp.finish_voice_recording();
+                            toast!(imp.obj(), gettext("Could not record voice message"));
+                            return;
+                        }
+                    };
+
+                    let gfile = file.as_gfile();
+                    let mut info = load_audio_info(&gfile).await;
+                    if imp.voice_generation.get() != generation {
+                        return;
+                    }
+
+                    let duration = info.duration.unwrap_or_default();
+                    if duration < MIN_VOICE_RECORDING_DURATION {
+                        imp.finish_voice_recording();
+                        toast!(imp.obj(), gettext("Recording is too short"));
+                        return;
+                    }
+                    info.size = file
+                        .path()
+                        .and_then(|path| std::fs::metadata(path).ok())
+                        .and_then(|metadata| metadata.len().try_into().ok());
+
+                    let media_file = gtk::MediaFile::new();
+                    media_file.connect_timestamp_notify(clone!(
+                        #[weak]
+                        imp,
+                        move |media_file| {
+                            if imp.voice_generation.get() != generation {
+                                return;
+                            }
+
+                            let mut duration = media_file.duration();
+                            let timestamp = media_file.timestamp();
+
+                            if duration != 0 && timestamp > duration {
+                                duration = timestamp;
+                            }
+
+                            let position = if duration == 0 {
+                                0.0
+                            } else {
+                                (timestamp as f64 / duration as f64) as f32
+                            };
+
+                            imp.voice_waveform.set_position(position);
+                        }
+                    ));
+                    media_file.connect_playing_notify(clone!(
+                        #[weak]
+                        imp,
+                        move |media_file| {
+                            if imp.voice_generation.get() != generation {
+                                return;
+                            }
+
+                            imp.update_voice_play_button(media_file.is_playing());
+                        }
+                    ));
+                    media_file.connect_prepared_notify(clone!(
+                        #[weak]
+                        imp,
+                        move |media_file| {
+                            if imp.voice_generation.get() != generation {
+                                return;
+                            }
+
+                            if media_file.is_prepared() && imp.voice_play_requested.get() {
+                                let position = imp.voice_waveform.position();
+                                let duration = media_file.duration();
+                                if duration > 0 {
+                                    media_file.seek((duration as f64 * f64::from(position)) as i64);
+                                }
+                                media_file.set_playing(true);
+                            }
+                        }
+                    ));
+                    media_file.connect_error_notify(clone!(
+                        #[weak]
+                        imp,
+                        move |media_file| {
+                            if imp.voice_generation.get() != generation {
+                                return;
+                            }
+
+                            if let Some(error) = media_file.error() {
+                                warn!("Could not play voice recording: {error}");
+                                toast!(imp.obj(), gettext("Could not play recording"));
+                            }
+                        }
+                    ));
+                    media_file.set_file(Some(&gfile));
+
+                    imp.voice_state.replace(VoiceRecordingState::Preview {
+                        file,
+                        info: info.clone(),
+                        timeline,
+                        media_file,
+                    });
+                    imp.show_voice_preview(&info, duration);
+                }
+            ));
+        }
+
+        /// Play or pause the recording preview.
+        #[template_callback]
+        fn toggle_voice_recording_playback(&self) {
+            let media_file = match &*self.voice_state.borrow() {
+                VoiceRecordingState::Preview { media_file, .. } => media_file.clone(),
+                _ => return,
+            };
+
+            if media_file.is_playing() {
+                self.voice_play_requested.set(false);
+                media_file.set_playing(false);
+                return;
+            }
+
+            self.voice_play_requested.set(true);
+            let mut position = self.voice_waveform.position();
+            if position >= 0.999 {
+                position = 0.0;
+                self.voice_waveform.set_position(0.0);
+            }
+
+            if media_file.is_prepared() {
+                let duration = media_file.duration();
+                if duration > 0 {
+                    media_file.seek((duration as f64 * f64::from(position)) as i64);
+                }
+            }
+            media_file.set_playing(true);
+        }
+
+        /// Seek in the recording preview.
+        #[template_callback]
+        fn seek_voice_recording(&self, position: f32) {
+            let media_file = match &*self.voice_state.borrow() {
+                VoiceRecordingState::Preview { media_file, .. } => media_file.clone(),
+                _ => return,
+            };
+
+            let position = position.clamp(0.0, 1.0);
+            self.voice_waveform.set_position(position);
+
+            if media_file.is_prepared() {
+                let duration = media_file.duration();
+                if duration > 0 {
+                    media_file.seek((duration as f64 * f64::from(position)) as i64);
+                }
+            }
+        }
+
+        /// Send the recording preview as a voice message.
+        #[template_callback]
+        fn send_voice_recording(&self) {
+            let state = self.voice_state.replace(VoiceRecordingState::Sending);
+            let (file, info, timeline, media_file) = match state {
+                VoiceRecordingState::Preview {
+                    file,
+                    info,
+                    timeline,
+                    media_file,
+                } => (file, info, timeline, media_file),
+                other => {
+                    self.voice_state.replace(other);
+                    return;
+                }
+            };
+
+            let generation = self.voice_generation.get();
+            if media_file.is_playing() {
+                media_file.set_playing(false);
+            }
+            media_file.clear();
+
+            self.recording_spinner.set_visible(true);
+            self.recording_cancel_button.set_sensitive(false);
+            self.recording_play_button.set_sensitive(false);
+            self.recording_send_button.set_sensitive(false);
+
+            spawn!(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                async move {
+                    let bytes = match file.path().and_then(|path| std::fs::read(path).ok()) {
+                        Some(bytes) => bytes,
+                        None => {
+                            error!("Could not read voice recording");
+                            imp.finish_voice_recording();
+                            toast!(imp.obj(), gettext("Could not send voice message"));
+                            return;
+                        }
+                    };
+                    let filename = voice_message_filename();
+                    let source = AttachmentSource::Data { bytes, filename };
+                    let mime: mime::Mime = "audio/ogg".parse().expect("valid mime");
+                    let config = AttachmentConfig {
+                        info: Some(AttachmentInfo::Voice(info)),
+                        ..Default::default()
+                    };
+
+                    let matrix_timeline = timeline.matrix_timeline();
+                    let handle = spawn_tokio!(async move {
+                        matrix_timeline
+                            .send_attachment(source, mime, config)
+                            .use_send_queue()
+                            .await
+                    });
+                    let result = handle.await.expect("task was not aborted");
+
+                    if imp.voice_generation.get() == generation {
+                        if let Err(error) = result {
+                            error!("Could not send voice message: {error}");
+                            toast!(imp.obj(), gettext("Could not send voice message"));
+                        }
+                        imp.finish_voice_recording();
+                    }
+                }
+            ));
+        }
+
         /// Open the emoji chooser in the message entry.
         #[template_callback]
         fn open_emoji(&self) {
@@ -840,6 +1448,9 @@ mod imp {
         /// Shows a preview of the location first and asks the user to confirm
         /// the action.
         async fn send_location(&self) {
+            if !self.voice_is_idle() {
+                return;
+            }
             let Some(_send_guard) = self.send_guard.try_lock() else {
                 return;
             };
@@ -1054,6 +1665,9 @@ mod imp {
 
         /// Download a GIF or sticker from `url` and send it to the room.
         async fn send_gif(&self, url: String, filename: String, is_sticker: bool) {
+            if !self.voice_is_idle() {
+                return;
+            }
             let Some(_send_guard) = self.send_guard.try_lock() else {
                 return;
             };
@@ -1188,6 +1802,9 @@ mod imp {
         /// Shows a preview of the file first, if possible, and asks the user to
         /// confirm the action.
         pub(super) async fn send_file(&self, file: gio::File) {
+            if !self.voice_is_idle() {
+                return;
+            }
             let Some(_send_guard) = self.send_guard.try_lock() else {
                 return;
             };
@@ -1252,6 +1869,9 @@ mod imp {
 
         /// Read the file data from the clipboard and send it.
         pub(super) async fn read_clipboard_file(&self) {
+            if !self.voice_is_idle() {
+                return;
+            }
             let obj = self.obj();
             let clipboard = obj.clipboard();
             let formats = clipboard.formats();
@@ -1494,6 +2114,11 @@ impl MessageToolbar {
     /// confirm the action.
     pub(crate) async fn send_file(&self, file: gio::File) {
         self.imp().send_file(file).await;
+    }
+
+    /// Cancel any active voice recording and return to the normal composer.
+    pub(crate) fn cancel_voice_recording(&self) {
+        self.imp().cancel_voice_recording();
     }
 
     /// Handle a paste action.

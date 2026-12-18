@@ -20,6 +20,7 @@ Compared to upstream Fractal, Practal adds:
 * **Beeper Bridge Support**: Automatic Beeper bridge detection, bridge-aware room handling, and optional hiding of bridge bots from computed room names.
 * **FLOE Encrypted Media (MSC4571)**: Decrypts FLOE-encrypted (`com.beeper.floe.v1` / `v3`) attachments used by Beeper bridges and displays placeholders instead of silently dropping unparseable messages.
 * **Media Albums**: Consecutive photos and videos from the same sender are grouped into a responsive gallery grid with Previous/Next and Left/Right arrow navigation in the media viewer.
+* **Voice Messages**: Record voice messages with a live scrolling waveform, preview and seek inline, and send them as Matrix voice messages with duration and waveform metadata.
 * **Quick Chat Switching**: Press `Alt+1`–`Alt+9` to jump to the first 9 chats in the sidebar (including pinned favorites), with subtle number badges shown while holding `Alt`.
 * **GIF & Sticker Picker (Klipy)**: Search and send trending or queried GIFs and stickers directly from the message toolbar using a free Klipy API key configured in **Interface** settings.
 * **Pinned Favorites & Tabbed Sidebar**: Pin favorite rooms as a compact icon bar at the top of the sidebar (with unread indicator rings), and switch between **Rooms** and **Low Priority** via bottom tabs with preserved scroll position.

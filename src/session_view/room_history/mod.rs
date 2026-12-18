@@ -528,6 +528,7 @@ mod imp {
                 return;
             }
 
+            self.message_toolbar.cancel_voice_recording();
             self.cancel_scroll_animation();
             self.disconnect_all();
             self.search_bar.set_search_mode(false);

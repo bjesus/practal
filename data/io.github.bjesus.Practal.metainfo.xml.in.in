@@ -62,6 +62,16 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="14.3.18" type="stable" date="2026-12-18">
+      <description>
+        <p>Add voice message recording:</p>
+        <ul>
+          <li>Record voice messages with a live scrolling waveform</li>
+          <li>Preview recordings inline with play/pause, waveform seeking, cancel, and send controls</li>
+          <li>Send recordings as Matrix voice messages with duration and waveform metadata</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3.17" type="stable" date="2026-12-16">
       <description>
         <p>Improve reply navigation and forwarded message display:</p>

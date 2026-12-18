@@ -13,6 +13,8 @@ use super::waveform_paintable::WaveformPaintable;
 pub(super) const WAVEFORM_HEIGHT: f32 = 60.0;
 /// The height of the waveform, as an integer.
 pub(super) const WAVEFORM_HEIGHT_I32: i32 = 60;
+/// The height of a compact waveform.
+const COMPACT_WAVEFORM_HEIGHT: f32 = 32.0;
 /// The duration of the animation, in milliseconds.
 const ANIMATION_DURATION: u32 = 250;
 /// The error margin when comparing two `f32`s.
@@ -48,6 +50,8 @@ mod imp {
         /// We only need to redraw it when the waveform changes of the widget is
         /// resized.
         paintable_cache: RefCell<Option<gdk::Paintable>>,
+        /// Whether the waveform uses a compact height.
+        compact: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -106,7 +110,8 @@ mod imp {
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
             if orientation == gtk::Orientation::Vertical {
                 // The height is fixed.
-                (WAVEFORM_HEIGHT_I32, WAVEFORM_HEIGHT_I32, -1, -1)
+                let height = self.waveform_height() as i32;
+                (height, height, -1, -1)
             } else {
                 // We accept any width, the optimal width is the default width of the paintable.
                 (0, self.paintable.intrinsic_width(), -1, -1)
@@ -139,6 +144,7 @@ mod imp {
             };
 
             let width = width as f32;
+            let height = self.waveform_height();
             let is_rtl = obj.direction() == gtk::TextDirection::Rtl;
 
             // Use the waveform as a mask that we will apply to the colored rectangles
@@ -152,7 +158,7 @@ mod imp {
                 snapshot.scale(-1.0, 1.0);
             }
 
-            paintable.snapshot(snapshot, width.into(), WAVEFORM_HEIGHT.into());
+            paintable.snapshot(snapshot, width.into(), height.into());
 
             snapshot.restore();
             snapshot.pop();
@@ -190,22 +196,21 @@ mod imp {
             let is_high_contrast = adw::StyleManager::default().is_high_contrast();
 
             if (played_end - start).abs() > F32_ERROR_MARGIN {
-                let rect = graphene::Rect::new(start, 0.0, played_end - start, WAVEFORM_HEIGHT);
+                let rect = graphene::Rect::new(start, 0.0, played_end - start, height);
                 snapshot.append_color(&color, &rect);
             }
 
             if (hover_end - played_end).abs() > F32_ERROR_MARGIN {
                 let color = color.with_alpha(if is_high_contrast { 0.7 } else { 0.45 });
 
-                let rect =
-                    graphene::Rect::new(played_end, 0.0, hover_end - played_end, WAVEFORM_HEIGHT);
+                let rect = graphene::Rect::new(played_end, 0.0, hover_end - played_end, height);
                 snapshot.append_color(&color, &rect);
             }
 
             if (end - hover_end).abs() > F32_ERROR_MARGIN {
                 let color = color.with_alpha(if is_high_contrast { 0.4 } else { 0.2 });
 
-                let rect = graphene::Rect::new(hover_end, 0.0, end - hover_end, WAVEFORM_HEIGHT);
+                let rect = graphene::Rect::new(hover_end, 0.0, end - hover_end, height);
                 snapshot.append_color(&color, &rect);
             }
 
@@ -224,6 +229,47 @@ mod imp {
             if animate_transition {
                 self.animation().play();
             }
+        }
+
+        /// Set whether the waveform uses a compact height.
+        pub(super) fn set_compact(&self, compact: bool) {
+            if self.compact.get() == compact {
+                return;
+            }
+
+            self.compact.set(compact);
+            self.paintable_cache.take();
+            self.obj().queue_resize();
+            self.obj().queue_draw();
+        }
+
+        /// Get the height of the waveform.
+        fn waveform_height(&self) -> f32 {
+            if self.compact.get() {
+                COMPACT_WAVEFORM_HEIGHT
+            } else {
+                WAVEFORM_HEIGHT
+            }
+        }
+
+        /// Set whether the waveform is in live mode.
+        ///
+        /// In live mode, the latest samples are aligned to the right and the
+        /// waveform scrolls as new samples are added.
+        pub(super) fn set_live(&self, live: bool) {
+            self.paintable.set_live(live);
+            self.paintable_cache.take();
+            self.obj().queue_draw();
+        }
+
+        /// Set the waveform to display in live mode.
+        ///
+        /// The values must be normalized between 0 and 1.
+        pub(super) fn set_live_waveform(&self, waveform: Vec<f32>) {
+            self.paintable.set_live(true);
+            let _ = self.paintable.set_live_waveform(waveform);
+            self.paintable_cache.take();
+            self.obj().queue_draw();
         }
 
         /// Set the current position in the audio stream.
@@ -272,12 +318,13 @@ mod imp {
             }
 
             let width = self.obj().width() as f32;
+            let height = self.waveform_height();
             let cache_snapshot = gtk::Snapshot::new();
 
             self.paintable
-                .snapshot(&cache_snapshot, width.into(), WAVEFORM_HEIGHT.into());
+                .snapshot(&cache_snapshot, width.into(), height.into());
             let Some(paintable) =
-                cache_snapshot.to_paintable(Some(&graphene::Size::new(width, WAVEFORM_HEIGHT)))
+                cache_snapshot.to_paintable(Some(&graphene::Size::new(width, height)))
             else {
                 error!("Could not convert snapshot to paintable");
                 return None;
@@ -435,6 +482,23 @@ impl Waveform {
     /// The values must be normalized between 0 and 1.
     pub(crate) fn set_waveform(&self, waveform: Vec<f32>) {
         self.imp().set_waveform(waveform);
+    }
+
+    /// Set whether the waveform uses a compact height.
+    pub(crate) fn set_compact(&self, compact: bool) {
+        self.imp().set_compact(compact);
+    }
+
+    /// Set whether the waveform is in live mode.
+    pub(crate) fn set_live(&self, live: bool) {
+        self.imp().set_live(live);
+    }
+
+    /// Set the waveform to display in live mode.
+    ///
+    /// The values must be normalized between 0 and 1.
+    pub(crate) fn set_live_waveform(&self, waveform: Vec<f32>) {
+        self.imp().set_live_waveform(waveform);
     }
 
     /// Connect to the signal emitted when the user seeks another position.

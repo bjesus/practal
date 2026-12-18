@@ -512,6 +512,16 @@ fn ensure_tmp_dir() -> Result<&'static Path, io::Error> {
     Ok(dir)
 }
 
+/// Create a temporary file with the given suffix in the runtime temporary
+/// directory.
+pub(crate) fn create_tmp_file_with_suffix(suffix: &str) -> Result<NamedTempFile, std::io::Error> {
+    let dir = ensure_tmp_dir()?;
+    tempfile::Builder::new()
+        .prefix("practal-")
+        .suffix(suffix)
+        .tempfile_in(dir)
+}
+
 /// Save the given data to a temporary file.
 ///
 /// When all strong references to the returned file are destroyed, the file will

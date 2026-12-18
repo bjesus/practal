@@ -536,6 +536,17 @@ button.send-text-message-button image {
   transform: translateX(2px);
 }
 
+.voice-recording-indicator {
+  color: #e01b24;
+  -gtk-icon-size: 14px;
+}
+
+.voice-recording-toolbar {
+  waveform {
+    min-width: 120px;
+  }
+}
+
 .composer-replacement {
   margin: 12px;
 }

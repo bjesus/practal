@@ -6,10 +6,10 @@ use gtk::{gio, glib, glib::clone};
 use matrix_sdk::attachment::BaseAudioInfo;
 use tracing::warn;
 
-mod waveform;
+pub(crate) mod waveform;
 mod waveform_paintable;
 
-use self::waveform::Waveform;
+pub(crate) use self::waveform::Waveform;
 use crate::{
     MEDIA_FILE_NOTIFIER,
     session::Session,
