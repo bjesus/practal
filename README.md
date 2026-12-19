@@ -17,20 +17,21 @@ One of the main differences is that Practal takes a more practical and pragmatic
 
 Compared to upstream Fractal, Practal adds:
 
-* **Beeper Bridge Support**: Automatic Beeper bridge detection, bridge-aware room handling, and optional hiding of bridge bots from computed room names.
-* **FLOE Encrypted Media (MSC4571)**: Decrypts FLOE-encrypted (`com.beeper.floe.v1` / `v3`) attachments used by Beeper bridges and displays placeholders instead of silently dropping unparseable messages.
+* **Spell checking**: Enable spell checking on your outgoing messages with correction suggestions and multi-language support.
 * **Media Albums**: Consecutive photos and videos from the same sender are grouped into a responsive gallery grid with Previous/Next and Left/Right arrow navigation in the media viewer.
 * **Voice Messages**: Record voice messages with a live scrolling waveform, preview and seek inline, and send them as Matrix voice messages with duration and waveform metadata.
-* **Quick Chat Switching**: Press `Alt+1`–`Alt+9` to jump to the first 9 chats in the sidebar (including pinned favorites), with subtle number badges shown while holding `Alt`.
 * **GIF & Sticker Picker (Klipy)**: Search and send trending or queried GIFs and stickers directly from the message toolbar using a free Klipy API key configured in **Interface** settings.
 * **Pinned Favorites & Tabbed Sidebar**: Pin favorite rooms as a compact icon bar at the top of the sidebar (with unread indicator rings), and switch between **Rooms** and **Low Priority** via bottom tabs with preserved scroll position.
 * **In-Chat Search**: Search messages within a room (`Ctrl+F`) with live background history pagination and next/previous match navigation.
 * **Chat Bubbles**: Optional chat bubble layout (your messages on the right, others on the left inside tinted bubbles).
 * **Jump to reply**: Clicking on a message reply jumps back to the original message.
+* **Quick Chat Switching**: Press `Alt+1`–`Alt+9` to jump to the first 9 chats in the sidebar (including pinned favorites), with subtle number badges shown while holding `Alt`.
 * **Forwarded message indicator**: A little indicator showing a message was forwarded.
 * **Open attachment**: A button to open an attachment without saving it.
 * **Selectable Message Text**: Select and copy portions of message text in both normal and bubble modes while preserving the message right-click menu. Also supports selecting and copying multiple messages, for easy export.
 * **Quick Search & Composer Polish**: `Ctrl+K` room search automatically clears and closes when a chat is selected, plus a dedicated **Interface** tab in Account Settings.
+* **Beeper Bridge Support**: Automatic Beeper bridge detection, bridge-aware room handling, and optional hiding of bridge bots from computed room names.
+* **FLOE Encrypted Media (MSC4571)**: Decrypts FLOE-encrypted (`com.beeper.floe.v1` / `v3`) attachments used by Beeper bridges and displays placeholders instead of silently dropping unparseable messages.
 * **Stability & Reliability**: Many small bugs, slowness issues and crashes were fixed. See the commit changelog for more information.
 
 ### Installing Practal (Flatpak)
