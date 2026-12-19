@@ -43,6 +43,10 @@ curl -fLO https://github.com/bjesus/practal/releases/latest/download/practal-x86
 
 Run it with `flatpak run io.github.bjesus.Practal`, and re-run the same command to update to a newer release.
 
+### Installing Practal (Arch Linux / AUR)
+
+On Arch Linux, the [`practal-bin`](https://aur.archlinux.org/packages/practal-bin) package is available on the AUR. Install it with your favorite AUR helper.
+
 ---
 
 <div align="center">
