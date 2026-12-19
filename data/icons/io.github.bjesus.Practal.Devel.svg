@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Adapted from the Fractal icon by Tobias Bernard (CC-BY-SA-4.0) for Practal. -->
 <svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg-left-lip" x1="12" y1="88" x2="88" y2="88" gradientUnits="userSpaceOnUse">

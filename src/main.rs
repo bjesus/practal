@@ -1,6 +1,6 @@
 #![doc(
-    html_logo_url = "https://gitlab.gnome.org/World/fractal/-/raw/main/data/icons/org.gnome.Fractal.svg?inline=false",
-    html_favicon_url = "https://gitlab.gnome.org/World/fractal/-/raw/main/data/icons/org.gnome.Fractal-symbolic.svg?inline=false"
+    html_logo_url = "https://raw.githubusercontent.com/bjesus/practal/main/data/icons/io.github.bjesus.Practal.svg",
+    html_favicon_url = "https://raw.githubusercontent.com/bjesus/practal/main/data/icons/io.github.bjesus.Practal-symbolic.svg"
 )]
 #![recursion_limit = "256"]
 

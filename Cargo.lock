@@ -3639,7 +3639,7 @@ dependencies = [
 
 [[package]]
 name = "practal"
-version = "14.3.18"
+version = "14.3.19"
 dependencies = [
  "aperture",
  "as_variant",

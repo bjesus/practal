@@ -1,7 +1,11 @@
 [package]
 name = "practal"
-version = "14.3.18"
-authors = ["Julian Sparber <julian@sparber.net>"]
+version = "14.3.19"
+authors = [
+    "Julian Sparber <julian@sparber.net>",
+    "Fractal contributors",
+    "Yo'av Moshe <github@yoavmoshe.com>",
+]
 license = "GPL-3.0-or-later"
 edition = "2024"
 rust-version = "1.96"

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: CC0-1.0
 
 version = 1
-SPDX-PackageName = "Fractal"
-SPDX-PackageSupplier = "The Fractal Team"
-SPDX-PackageDownloadLocation = "https://gitlab.gnome.org/World/Fractal"
+SPDX-PackageName = "Practal"
+SPDX-PackageSupplier = "Yo'av Moshe"
+SPDX-PackageDownloadLocation = "https://github.com/bjesus/practal"
 
 [[annotations]]
 path = [
@@ -52,6 +52,14 @@ path = [
 SPDX-FileCopyrightText = "Tobias Bernard"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
+[[annotations]]
+path = [
+    "data/icons/io.github.bjesus.Practal*.svg",
+    "data/resources/icons/scalable/apps/io.github.bjesus.Practal.svg",
+]
+SPDX-FileCopyrightText = "Tobias Bernard, Yo'av Moshe"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
 # Build related files and metadata
 [[annotations]]
 path = [
@@ -60,23 +68,48 @@ path = [
     ".gitattributes",
     ".gitignore",
     ".gitlab**",
+    ".github/**",
     ".rumdl.toml",
     ".rustfmt.toml",
     ".typos.toml",
-    "build-aux/**",
+    "build-aux/compile-blueprints.sh",
+    "build-aux/org.gnome.Fractal.Devel.json",
     "**Cargo.toml",
     "**Cargo.lock",
-    "data/org.gnome.Fractal.*.in",
+    "data/io.github.bjesus.Practal.*.in",
     "deny.toml",
-    "fractal.doap",
+    "flathub/*.json",
+    "practal.doap",
     "hooks/**",
     "**meson.build",
     "meson.options",
     "nextest.toml.in",
     "data/resources/resources.gresource.xml",
+    "build-aux/libspelling-fix-child-anchor-crash.NOTICE.md",
+    "flathub/libspelling-fix-child-anchor-crash.NOTICE.md",
 ]
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "CC0-1.0"
+
+# Patched third-party crates
+[[annotations]]
+path = [
+    "patches/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Ruma Contributors"
+SPDX-License-Identifier = "MIT"
+
+# Patched libspelling
+[[annotations]]
+path = [
+    "build-aux/libspelling-fix-child-anchor-crash.patch",
+    "build-aux/libspelling-COPYING.LGPL-2.1",
+    "flathub/libspelling-fix-child-anchor-crash.patch",
+    "flathub/libspelling-COPYING.LGPL-2.1",
+]
+SPDX-FileCopyrightText = "The libspelling Contributors"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
 
 # Files originating from third parties
 [[annotations]]

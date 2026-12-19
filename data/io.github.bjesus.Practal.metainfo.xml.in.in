@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2019 Daniel Garcia Moreno <danigm@gnome.org> -->
 <!-- Copyright 2022 Julian Sparber <julian@sparber.net> -->
+<!-- Copyright 2026 Yo'av Moshe <github@yoavmoshe.com> -->
 <component type="desktop-application">
   <id>@app-id@</id>
   <launchable type="desktop-id">@app-id@.desktop</launchable>
@@ -30,7 +31,7 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="io.github.bjesus">
-    <name>Yoav Moshe</name>
+    <name>Yo'av Moshe</name>
   </developer>
   <update_contact>github@yoavmoshe.com</update_contact>
   <translation type="gettext">practal</translation>
@@ -62,8 +63,20 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="14.3.19" type="stable" date="2026-12-19">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Update fork attribution and metadata:</p>
+        <ul>
+          <li>Update the About dialog to identify Practal and credit upstream Fractal properly</li>
+          <li>Use Practal naming for stored credentials and exported encryption key filenames</li>
+          <li>Add icon, license, and third-party patch notices and update Flathub metadata</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3.18" type="stable" date="2026-12-18">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Add voice message recording:</p>
         <ul>
           <li>Record voice messages with a live scrolling waveform</li>
@@ -74,6 +87,7 @@
     </release>
     <release version="14.3.17" type="stable" date="2026-12-16">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Improve reply navigation and forwarded message display:</p>
         <ul>
           <li>Click anywhere in an inline reply quote to smoothly scroll to and highlight the original message</li>
@@ -83,6 +97,7 @@
     </release>
     <release version="14.3.16" type="stable" date="2026-12-15">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Allow opening file attachments directly without saving:</p>
         <ul>
           <li>Add an Open File button next to Save File on file attachments and in the message context menu</li>
@@ -92,6 +107,7 @@
     </release>
     <release version="14.3.15" type="stable" date="2026-12-15">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Add Beeper Archive support and reliability fixes across sync, sidebar, room history, and composer:</p>
         <ul>
           <li>Sync archived chats with Beeper (com.beeper.inbox.done) with an Archived tab, context menu action, and fast startup caching</li>
@@ -103,6 +119,7 @@
     </release>
     <release version="14.3.14" type="stable" date="2026-12-07">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Add multi-message selection and copying in room history:</p>
         <ul>
           <li>Select multiple messages via Right-click → Select, Ctrl+Click, or Shift+Click</li>
@@ -112,11 +129,13 @@
     </release>
     <release version="14.3.13" type="stable" date="2026-12-03">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Publish single-file Flatpak bundles (.flatpak) on GitHub Releases for direct installation without Flathub.</p>
       </description>
     </release>
     <release version="14.3.12" type="stable" date="2026-12-02">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Add Klipy GIF &amp; Sticker picker and fix composer crash with mention pills:</p>
         <ul>
           <li>Add a Klipy GIF and Sticker picker popover to the message toolbar (with a Klipy API key setting under Account Settings → Interface)</li>
@@ -127,16 +146,19 @@
     </release>
     <release version="14.3.11" type="stable" date="2026-11-30">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Close the Join a Room and Start a Direct Chat modals when pressing Escape inside their search fields.</p>
       </description>
     </release>
     <release version="14.3.10" type="stable" date="2026-11-28">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Move the caret to the right-clicked word in the composer so spellcheck suggestions appear immediately without clicking inside the word first.</p>
       </description>
     </release>
     <release version="14.3.9" type="stable" date="2026-11-27">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Stability fixes for media handling:</p>
         <ul>
           <li>Use CPU CairoRenderer for image and video thumbnail downscaling to prevent EGL crashes on stale GPU contexts</li>
@@ -147,16 +169,19 @@
     </release>
     <release version="14.3.8" type="stable" date="2026-11-26">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Fix right-click spellcheck suggestions not appearing in the message composer.</p>
       </description>
     </release>
     <release version="14.3.7" type="stable" date="2026-11-26">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Support per-image right-click context menus (emoji reactions, reply, copy/save, View Source/Properties) and reaction overlays on individual tiles inside media albums.</p>
       </description>
     </release>
     <release version="14.3.6" type="stable" date="2026-11-25">
       <description>
+        <p><em>Practal fork release.</em></p>
         <p>Latest Practal release with Beeper media and UX improvements:</p>
         <ul>
           <li>Support MSC4571 / FLOE encrypted attachments used by Beeper bridges</li>
@@ -168,6 +193,7 @@
     </release>
     <release version="14.3" type="stable" date="2026-10-26">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Only a week went by since our previous security-related update, and several upstream
           dependencies released even more security fixes so we bundled them into Fractal 14.3 to
@@ -177,6 +203,7 @@
     </release>
     <release version="14.2" type="stable" date="2026-10-21">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Several upstream dependencies released security fixes so we bundled them into Fractal 14.2
           to make sure that everything runs smoothly until the next release!
@@ -185,6 +212,7 @@
     </release>
     <release version="14.1" type="stable" date="2026-07-19">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           A regression in Fractal 14 meant that display names could not be changed in account
           settings anymore for some servers. This minor release addresses this issue. Thanks to
@@ -194,6 +222,7 @@
     </release>
     <release version="14" type="stable" date="2026-06-12">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           This one is packed with lots of small changes, that make for an even better experience.
         </p>
@@ -242,6 +271,7 @@
     </release>
     <release version="13" type="stable" date="2025-10-31">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Hi, this is Fractal the 13th, your friendly messaging app. My creators tried to add some
           AI integration to Fractal, but that didn't go as planned. I am now sentient and I will
@@ -290,6 +320,7 @@
     </release>
     <release version="12.1" type="stable" date="2025-08-26">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Our latest stable release had a regression where sending media with the unauthenticated
           endpoints was failing. This new release fixes it, and provides a couple other papercut
@@ -299,6 +330,7 @@
     </release>
     <release version="12" type="stable" date="2025-08-11">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Knock, knock, knock… on rooms, baby 🎵 Ooh ooh ooh ooh ooh ooh 🎶 That's right, Fractal 12
           adds support for knocking, among other things. Read all about the improvements since 11.2:
@@ -340,6 +372,7 @@
     </release>
     <release version="11.2" type="stable" date="2025-06-10">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           This version updates the matrix-sdk-crypto dependency to include a fix for a high severity
           security issue.
@@ -348,6 +381,7 @@
     </release>
     <release version="11.1" type="stable" date="2025-05-15">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Due to a pesky bug that makes Fractal crash when our users attempt to start a
           verification, we are releasing Fractal 11.1 only 2 weeks after Fractal 11. And while we’re
@@ -357,6 +391,7 @@
     </release>
     <release version="11" type="stable" date="2025-05-01">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
             A new version of Fractal numbered Eleven? Stranger things have happened… Features come
             running up that hill:
@@ -395,6 +430,7 @@
     </release>
     <release version="10.1" type="stable" date="2025-02-10">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Due to a couple of unfortunate but important regressions in Fractal 10, we are releasing
           Fractal 10.1 so our users don’t have to wait too long for them to be addressed. This minor
@@ -413,6 +449,7 @@
     </release>
     <release version="10" type="stable" date="2025-01-30">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           How are you going to find your friends and coordinate end of day drinks when you’re lost
           in the middle of a large crowd in a big city? With the new version of your favorite Matrix
@@ -458,6 +495,7 @@
     </release>
     <release version="9" type="stable" date="2024-10-30">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           What’s that behind you⁉️ 😱 Oh, that’s a new Fractal release❣️ 😁 🎃
         </p>
@@ -515,6 +553,7 @@
     </release>
     <release version="8" type="stable" date="2024-08-01">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Let’s see the main improvements:
         </p>
@@ -558,6 +597,7 @@
     </release>
     <release version="7" type="stable" date="2024-05-02">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Here comes Fractal 7, with extended encryption support and improved accessibility.
           Server-side key backup and account recovery have been added, bringing greater security.
@@ -598,6 +638,7 @@
     </release>
     <release version="6" type="stable" date="2024-01-18">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Barely 2 months after Fractal 5, we feel there have been enough improvements to grant a
           new stable release. You have probably noticed that we have adopted a version scheme
@@ -639,6 +680,7 @@
     </release>
     <release version="5" type="stable" date="2023-11-24">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>
           Fractal 5 is a full rewrite compared to Fractal 4, that now leverages GTK 4, libadwaita,
           and the Matrix Rust SDK. The two-and-a-half-year effort brings a new interface that fits
@@ -660,6 +702,7 @@
     </release>
     <release version="4.4" type="stable" date="2020-08-07" urgency="high">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>This new major release is the result of 10 months of hard work.</p>
         <p>New features:</p>
         <ul>
@@ -689,6 +732,7 @@
     </release>
     <release version="4.2.2" type="stable" date="2019-11-27" urgency="high">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>This new minor release is the result of 2 months of hard work.</p>
         <p>New features:</p>
         <ul>
@@ -710,6 +754,7 @@
     </release>
     <release version="4.2.1" type="stable" date="2019-09-21" urgency="high">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>This new minor release is the result of 2 months of hard work.</p>
         <p>New features:</p>
         <ul>
@@ -729,6 +774,7 @@
     </release>
     <release version="4.2.0" type="stable" date="2019-07-27" urgency="high">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>This new major release is the result of 7 months of hard work by 37 contributors pushing over 200 commits.</p>
         <p>New features:</p>
         <ul>
@@ -761,6 +807,7 @@
     </release>
     <release version="4.0.0" type="stable" date="2018-12-22" urgency="high">
       <description>
+        <p><em>Upstream Fractal release.</em></p>
         <p>This new major release is the result of 3 months of hard work by 25 contributors pushing over 340 commits.</p>
         <p>New features:</p>
         <ul>

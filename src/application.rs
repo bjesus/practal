@@ -22,7 +22,7 @@ pub(crate) const SETTINGS_KEY_CURRENT_SESSION: &str = "current-session";
 /// The name of the application.
 pub(crate) const APP_NAME: &str = "Practal";
 /// The URL of the homepage of the application.
-pub(crate) const APP_HOMEPAGE_URL: &str = "https://gitlab.gnome.org/World/fractal/";
+pub(crate) const APP_HOMEPAGE_URL: &str = "https://github.com/bjesus/practal";
 
 mod imp {
     use std::cell::Cell;
@@ -241,13 +241,15 @@ mod imp {
             let dialog = adw::AboutDialog::builder()
                 .application_name(APP_NAME)
                 .application_icon(config::APP_ID)
-                .developer_name(gettext("The Fractal Team"))
+                .developer_name(gettext("Yo'av Moshe"))
                 .license_type(gtk::License::Gpl30)
                 .website(APP_HOMEPAGE_URL)
-                .issue_url("https://gitlab.gnome.org/World/fractal/-/issues")
-                .support_url("https://matrix.to/#/#fractal:gnome.org")
+                .issue_url("https://github.com/bjesus/practal/issues")
                 .version(config::VERSION)
-                .copyright(gettext("© The Fractal Team"))
+                .comments(gettext(
+                    "Unofficial fork of Fractal, a Matrix messaging app for GNOME written in Rust",
+                ))
+                .copyright(gettext("© The Fractal Team and Practal contributors"))
                 .developers([
                     "Alejandro Domínguez",
                     "Alexandre Franke",
@@ -259,6 +261,7 @@ mod imp {
                     "Julian Sparber",
                     "Kévin Commaille",
                     "Saurav Sachidanand",
+                    "Yo'av Moshe",
                 ])
                 .designers(["Tobias Bernard"])
                 .translator_credits(gettext("translator-credits"))
@@ -266,27 +269,11 @@ mod imp {
 
             // This can't be added via the builder
             dialog.add_credit_section(Some(&gettext("Name by")), &["Regina Bíró"]);
-
-            // If the user wants our support room, try to open it ourselves.
-            dialog.connect_activate_link(clone!(
-                #[weak(rename_to = imp)]
-                self,
-                #[weak]
-                dialog,
-                #[upgrade_or]
-                false,
-                move |_, uri| {
-                    if uri == "https://matrix.to/#/#fractal:gnome.org"
-                        && imp.session_list.has_session_ready()
-                    {
-                        imp.process_uri(uri);
-                        dialog.close();
-                        return true;
-                    }
-
-                    false
-                }
-            ));
+            dialog.add_credit_section(Some(&gettext("Based on Fractal by")), &["The Fractal Team"]);
+            dialog.add_credit_section(
+                Some(&gettext("Practal icon adapted from Fractal artwork by")),
+                &["Tobias Bernard"],
+            );
 
             dialog.present(Some(&self.present_main_window()));
         }

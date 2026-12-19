@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Project xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:foaf="http://xmlns.com/foaf/0.1/"
+         xmlns="http://usefulinc.com/ns/doap#">
+
+  <name xml:lang="en">Practal</name>
+  <shortdesc xml:lang="en">Unofficial Matrix messaging app for GNOME (Fractal fork)</shortdesc>
+  <description xml:lang="en">
+    Practal is an unofficial fork of Fractal, the Matrix messaging app for GNOME written in Rust.
+    It adds Beeper bridge and FLOE (MSC4571) encrypted media support, media albums, voice messages,
+    pinned favorites, tabbed sidebar sections, in-chat search, optional chat bubbles, and other
+    improvements.
+
+    Practal is not affiliated with or endorsed by GNOME or the Fractal Team.
+  </description>
+
+  <homepage rdf:resource="https://github.com/bjesus/practal" />
+  <bug-database rdf:resource="https://github.com/bjesus/practal/issues" />
+
+  <programming-language>Rust</programming-language>
+  <platform>GTK 4</platform>
+  <platform>Libadwaita</platform>
+
+  <maintainer>
+    <foaf:Person>
+      <foaf:name>Yo'av Moshe</foaf:name>
+      <foaf:account>
+        <foaf:OnlineAccount>
+          <foaf:accountServiceHomepage rdf:resource="https://github.com"/>
+          <foaf:accountName>bjesus</foaf:accountName>
+        </foaf:OnlineAccount>
+      </foaf:account>
+    </foaf:Person>
+  </maintainer>
+</Project>
