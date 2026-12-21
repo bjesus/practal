@@ -99,3 +99,37 @@ fn linkify_text() {
         r#"My homeserver for matrix: <a href="https://gnome.org" title="https://gnome.org">gnome.org</a>"#
     );
 }
+
+#[test]
+fn linkify_escaped_multibyte_matrix_ids() {
+    // Regression tests for UTF-8 boundary panics when markup-escaped characters
+    // expand in the previous span before a detected domain.
+    assert_eq!(
+        linkify("!a€&:example.com"),
+        r#"<a href="https://matrix.to/#/!a%E2%82%AC&amp;:example.com" title="https://matrix.to/#/!a%E2%82%AC&amp;amp;:example.com">!a€&amp;:example.com</a>"#
+    );
+    assert_eq!(
+        linkify("@a€&:example.com"),
+        r#"<a href="https://matrix.to/#/@a%E2%82%AC&amp;:example.com" title="https://matrix.to/#/@a%E2%82%AC&amp;amp;:example.com">@a€&amp;:example.com</a>"#
+    );
+    assert_eq!(
+        linkify("#a€&:example.com"),
+        r#"<a href="https://matrix.to/#/%23a%E2%82%AC&amp;:example.com" title="https://matrix.to/#/%23a%E2%82%AC&amp;amp;:example.com">#a€&amp;:example.com</a>"#
+    );
+    assert_eq!(
+        linkify("prefix & !a€&:example.com"),
+        r#"prefix &amp; <a href="https://matrix.to/#/!a%E2%82%AC&amp;:example.com" title="https://matrix.to/#/!a%E2%82%AC&amp;amp;:example.com">!a€&amp;:example.com</a>"#
+    );
+    assert_eq!(
+        linkify("prefix < > \" ' @a€&:example.com suffix"),
+        r#"prefix &lt; &gt; &quot; &apos; <a href="https://matrix.to/#/@a%E2%82%AC&amp;:example.com" title="https://matrix.to/#/@a%E2%82%AC&amp;amp;:example.com">@a€&amp;:example.com</a> suffix"#
+    );
+    assert_eq!(
+        linkify("matrix:r/a€&:example.com"),
+        r#"<a href="matrix:r/a€&amp;:example.com" title="matrix:r/a€&amp;amp;:example.com">matrix:r/a€&amp;:example.com</a>"#
+    );
+    assert_eq!(
+        linkify("matrix:roomid/a€&:example.com"),
+        r#"<a href="matrix:roomid/a€&amp;:example.com" title="matrix:roomid/a€&amp;amp;:example.com">matrix:roomid/a€&amp;:example.com</a>"#
+    );
+}
