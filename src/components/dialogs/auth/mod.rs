@@ -204,7 +204,7 @@ mod imp {
 
             self.close();
 
-            result
+            result.map(|_| ())
         }
 
         /// Await the given tokio task, handling if it is aborted.
