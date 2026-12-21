@@ -57,7 +57,7 @@ development version while keeping the stable release around for daily use.
 
 ### Stable version
 
-The current stable version is 14.3 (released October 26th 2026).
+The current stable version is 14.4 (released December 21st 2026).
 
 You can get the official Fractal Flatpak from Flathub.
 

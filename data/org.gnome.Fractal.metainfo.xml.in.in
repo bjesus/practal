@@ -109,6 +109,14 @@
         </p>
       </description>
     </release>
+    <release version="14.4" type="stable" date="2026-12-21">
+      <description>
+        <p>
+          Our upstream dependencies just released security fixes so we bundled them into Fractal
+          14.4 to make sure that everything keeps running smoothly until the next release!
+        </p>
+      </description>
+    </release>
     <release version="14.3" type="stable" date="2026-10-26">
       <description>
         <p>
