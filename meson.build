@@ -1,7 +1,7 @@
 project(
     'fractal',
     'rust',
-    version: '15.beta',
+    version: '15.beta.1',
     license: 'GPL-3.0-or-later',
     meson_version: '>= 1.4',
 )
@@ -14,7 +14,7 @@ base_id = 'org.gnome.Fractal'
 application_id = base_id
 
 major_version = '15'
-pre_release_version = 'beta'
+pre_release_version = 'beta.1'
 
 version = major_version
 if pre_release_version != ''

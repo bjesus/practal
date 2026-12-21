@@ -71,6 +71,14 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15~beta.1" type="development" date="2026-12-21">
+      <description>
+        <p>
+          Our upstream dependencies just released security fixes so we bundled them into Fractal
+          15.beta.1 to make sure that everything keeps running smoothly until the next release!
+        </p>
+      </description>
+    </release>
     <release version="15~beta" type="development" date="2026-12-04">
       <description>
         <p>
