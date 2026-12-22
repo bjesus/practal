@@ -65,7 +65,6 @@
   <releases>@development-release@
     <release version="15.0.21" type="stable" date="2026-12-22">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Add keyboard shortcut for archiving chats:</p>
         <ul>
           <li>Press Ctrl+E to archive or unarchive the currently selected room when Beeper Archive support is enabled</li>
@@ -75,7 +74,6 @@
     </release>
     <release version="15.0.20" type="stable" date="2026-12-22">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Sync with upstream Fractal 15.beta.1 and fix three security and crash issues:</p>
         <ul>
           <li>Fix a zero-click crash in the linkifier when parsing multibyte Matrix IDs containing markup-escaped characters</li>
@@ -87,7 +85,6 @@
     </release>
     <release version="14.3.19" type="stable" date="2026-12-19">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Update fork attribution and metadata:</p>
         <ul>
           <li>Update the About dialog to identify Practal and credit upstream Fractal properly</li>
@@ -98,7 +95,6 @@
     </release>
     <release version="14.3.18" type="stable" date="2026-12-18">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Add voice message recording:</p>
         <ul>
           <li>Record voice messages with a live scrolling waveform</li>
@@ -109,7 +105,6 @@
     </release>
     <release version="14.3.17" type="stable" date="2026-12-16">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Improve reply navigation and forwarded message display:</p>
         <ul>
           <li>Click anywhere in an inline reply quote to smoothly scroll to and highlight the original message</li>
@@ -119,7 +114,6 @@
     </release>
     <release version="14.3.16" type="stable" date="2026-12-15">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Allow opening file attachments directly without saving:</p>
         <ul>
           <li>Add an Open File button next to Save File on file attachments and in the message context menu</li>
@@ -129,7 +123,6 @@
     </release>
     <release version="14.3.15" type="stable" date="2026-12-15">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Add Beeper Archive support and reliability fixes across sync, sidebar, room history, and composer:</p>
         <ul>
           <li>Sync archived chats with Beeper (com.beeper.inbox.done) with an Archived tab, context menu action, and fast startup caching</li>
@@ -141,7 +134,6 @@
     </release>
     <release version="14.3.14" type="stable" date="2026-12-07">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Add multi-message selection and copying in room history:</p>
         <ul>
           <li>Select multiple messages via Right-click → Select, Ctrl+Click, or Shift+Click</li>
@@ -151,13 +143,11 @@
     </release>
     <release version="14.3.13" type="stable" date="2026-12-03">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Publish single-file Flatpak bundles (.flatpak) on GitHub Releases for direct installation without Flathub.</p>
       </description>
     </release>
     <release version="14.3.12" type="stable" date="2026-12-02">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Add Klipy GIF &amp; Sticker picker and fix composer crash with mention pills:</p>
         <ul>
           <li>Add a Klipy GIF and Sticker picker popover to the message toolbar (with a Klipy API key setting under Account Settings → Interface)</li>
@@ -168,19 +158,16 @@
     </release>
     <release version="14.3.11" type="stable" date="2026-11-30">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Close the Join a Room and Start a Direct Chat modals when pressing Escape inside their search fields.</p>
       </description>
     </release>
     <release version="14.3.10" type="stable" date="2026-11-28">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Move the caret to the right-clicked word in the composer so spellcheck suggestions appear immediately without clicking inside the word first.</p>
       </description>
     </release>
     <release version="14.3.9" type="stable" date="2026-11-27">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Stability fixes for media handling:</p>
         <ul>
           <li>Use CPU CairoRenderer for image and video thumbnail downscaling to prevent EGL crashes on stale GPU contexts</li>
@@ -191,19 +178,16 @@
     </release>
     <release version="14.3.8" type="stable" date="2026-11-26">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Fix right-click spellcheck suggestions not appearing in the message composer.</p>
       </description>
     </release>
     <release version="14.3.7" type="stable" date="2026-11-26">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Support per-image right-click context menus (emoji reactions, reply, copy/save, View Source/Properties) and reaction overlays on individual tiles inside media albums.</p>
       </description>
     </release>
     <release version="14.3.6" type="stable" date="2026-11-25">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Latest Practal release with Beeper media and UX improvements:</p>
         <ul>
           <li>Support MSC4571 / FLOE encrypted attachments used by Beeper bridges</li>
@@ -215,37 +199,31 @@
     </release>
     <release version="14.3.5" type="stable" date="2026-11-25">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Scale videos to fill the media viewer and fullscreen window, and remove unnecessary separators from the sidebar.</p>
       </description>
     </release>
     <release version="14.3.4" type="stable" date="2026-11-25">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Add Alt+1–9 quick chat switching with subtle number badges shown while holding Alt.</p>
       </description>
     </release>
     <release version="14.3.3" type="stable" date="2026-11-25">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Group consecutive photos and videos into media albums with Previous/Next and Left/Right arrow navigation in the media viewer.</p>
       </description>
     </release>
     <release version="14.3.2" type="stable" date="2026-11-25">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Support MSC4571 / FLOE encrypted media used by Beeper bridges, and display placeholders instead of silently dropping unparseable messages.</p>
       </description>
     </release>
     <release version="14.3.1" type="stable" date="2026-11-18">
       <description>
-        <p><em>Practal fork release.</em></p>
         <p>Support selecting multiple simultaneous spell checking languages.</p>
       </description>
     </release>
     <release version="14.3.0" type="stable" date="2026-11-17">
       <description>
-        <p><em>Initial Practal fork release.</em></p>
         <p>Practal is a fork of Fractal with Beeper support and practical UX improvements:</p>
         <ul>
           <li>Beeper bridge support with bridge-aware room handling and optional hiding of bridge bots from computed room names</li>
