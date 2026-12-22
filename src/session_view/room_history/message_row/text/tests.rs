@@ -151,3 +151,46 @@ fn emote_name() {
     assert_eq!(s, "<b>Jun</b> sent a beautiful picture.");
     assert!(pills.is_none());
 }
+
+#[test]
+fn span_colors_valid_and_malicious() {
+    // Valid colors are preserved and produce valid Pango markup.
+    let html = Html::parse(r##"<span data-mx-color="red" data-mx-bg-color="#00ff0080">hi</span>"##);
+    let (s, pills) = InlineHtmlBuilder::new(false, false, false).build_with_nodes(html.children());
+    assert_eq!(s, r##"<span bgcolor="#00ff0080" color="red">hi</span>"##);
+    assert!(pills.is_none());
+    assert!(gtk::pango::parse_markup(&s, '\0').is_ok());
+
+    // Markup injection crash PoC must be rejected cleanly without breaking rendering.
+    let html = Html::parse(
+        r#"<span data-mx-color="red&quot;&gt;&lt;span font_scale=&quot;4&quot;&gt;x&lt;/span&gt;&lt;/span&gt;&lt;span color=&quot;red">hi</span>"#,
+    );
+    let (s, pills) = InlineHtmlBuilder::new(false, false, false).build_with_nodes(html.children());
+    assert_eq!(s, "hi");
+    assert!(pills.is_none());
+    assert!(gtk::pango::parse_markup(&s, '\0').is_ok());
+
+    // Arbitrary link injection PoC in data-mx-bg-color must also be rejected.
+    let html = Html::parse(
+        r#"<span data-mx-bg-color="red&quot;&gt;&lt;a href=&quot;file:///etc/passwd&quot;&gt;click&lt;/a&gt;&lt;/span&gt;&lt;span bgcolor=&quot;red">hi</span>"#,
+    );
+    let (s, pills) = InlineHtmlBuilder::new(false, false, false).build_with_nodes(html.children());
+    assert_eq!(s, "hi");
+    assert!(pills.is_none());
+    assert!(gtk::pango::parse_markup(&s, '\0').is_ok());
+
+    // Malformed color value such as `&` must not break markup parsing.
+    let html = Html::parse(r#"<span data-mx-color="&amp;">hi</span>"#);
+    let (s, pills) = InlineHtmlBuilder::new(false, false, false).build_with_nodes(html.children());
+    assert_eq!(s, "hi");
+    assert!(pills.is_none());
+    assert!(gtk::pango::parse_markup(&s, '\0').is_ok());
+
+    // Mixed valid and invalid color attributes keep only the valid one.
+    let html =
+        Html::parse(r##"<span data-mx-color="#112233" data-mx-bg-color="not-a-color">hi</span>"##);
+    let (s, pills) = InlineHtmlBuilder::new(false, false, false).build_with_nodes(html.children());
+    assert_eq!(s, r##"<span color="#112233">hi</span>"##);
+    assert!(pills.is_none());
+    assert!(gtk::pango::parse_markup(&s, '\0').is_ok());
+}

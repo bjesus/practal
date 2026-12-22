@@ -2,6 +2,7 @@
 
 use std::fmt::Write;
 
+use gtk::pango;
 use ruma::html::{
     Children, NodeData, NodeRef,
     matrix::{AnchorUri, MatrixElement, SpanData},
@@ -331,13 +332,21 @@ impl<'a> InlineHtmlBuilder<'a> {
     /// Whether we are an inside an anchor or not decides if we try to linkify
     /// the text contained in the children nodes.
     fn append_span(&mut self, span: &SpanData, children: Children, should_linkify: bool) {
+        let bg_color = span.bg_color.as_deref().filter(|c| is_valid_pango_color(c));
+        let color = span.color.as_deref().filter(|c| is_valid_pango_color(c));
+
+        if bg_color.is_none() && color.is_none() {
+            self.append_nodes(children, should_linkify);
+            return;
+        }
+
         self.inner.push_str("<span");
 
-        if let Some(bg_color) = &span.bg_color {
-            let _ = write!(self.inner, r#" bgcolor="{bg_color}""#);
+        if let Some(bg_color) = bg_color {
+            let _ = write!(self.inner, r#" bgcolor="{}""#, bg_color.escape_markup());
         }
-        if let Some(color) = &span.color {
-            let _ = write!(self.inner, r#" color="{color}""#);
+        if let Some(color) = color {
+            let _ = write!(self.inner, r#" color="{}""#, color.escape_markup());
         }
 
         self.inner.push('>');
@@ -419,4 +428,9 @@ struct NodeContext {
     is_first_child: bool,
     /// Whether this is the last child node of an element.
     is_last_child: bool,
+}
+
+/// Whether the given string is a valid color accepted by Pango markup.
+fn is_valid_pango_color(color: &str) -> bool {
+    !color.contains('\0') && pango::Color::parse_with_alpha(color).is_ok()
 }
