@@ -213,6 +213,49 @@
         </ul>
       </description>
     </release>
+    <release version="14.3.5" type="stable" date="2026-11-25">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Scale videos to fill the media viewer and fullscreen window, and remove unnecessary separators from the sidebar.</p>
+      </description>
+    </release>
+    <release version="14.3.4" type="stable" date="2026-11-25">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Add Alt+1–9 quick chat switching with subtle number badges shown while holding Alt.</p>
+      </description>
+    </release>
+    <release version="14.3.3" type="stable" date="2026-11-25">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Group consecutive photos and videos into media albums with Previous/Next and Left/Right arrow navigation in the media viewer.</p>
+      </description>
+    </release>
+    <release version="14.3.2" type="stable" date="2026-11-25">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Support MSC4571 / FLOE encrypted media used by Beeper bridges, and display placeholders instead of silently dropping unparseable messages.</p>
+      </description>
+    </release>
+    <release version="14.3.1" type="stable" date="2026-11-18">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Support selecting multiple simultaneous spell checking languages.</p>
+      </description>
+    </release>
+    <release version="14.3.0" type="stable" date="2026-11-17">
+      <description>
+        <p><em>Initial Practal fork release.</em></p>
+        <p>Practal is a fork of Fractal with Beeper support and practical UX improvements:</p>
+        <ul>
+          <li>Beeper bridge support with bridge-aware room handling and optional hiding of bridge bots from computed room names</li>
+          <li>Pinned favorites bar and tabbed sidebar sections with preserved scroll position</li>
+          <li>In-chat search with background history pagination and next/previous match navigation</li>
+          <li>Optional chat bubbles, selectable message text, and spell checking</li>
+          <li>Practal app identity, icons, and GitHub release workflow</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3" type="stable" date="2026-10-26">
       <description>
         <p><em>Upstream Fractal release.</em></p>
