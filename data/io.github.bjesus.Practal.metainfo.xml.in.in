@@ -63,6 +63,16 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15.0.21" type="stable" date="2026-12-22">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Add keyboard shortcut for archiving chats:</p>
+        <ul>
+          <li>Press Ctrl+E to archive or unarchive the currently selected room when Beeper Archive support is enabled</li>
+          <li>Document the shortcut in the shortcuts dialog</li>
+        </ul>
+      </description>
+    </release>
     <release version="15.0.20" type="stable" date="2026-12-22">
       <description>
         <p><em>Practal fork release.</em></p>
