@@ -6,24 +6,24 @@
 # Samuel Schlemper <samuelschlemper2006@gmail.com>, 2024.
 # Filipe Motta <luizfilipemotta@gmail.com>, 2024.
 # Álvaro Burns <>, 2025.
-# Juliano de Souza Camargo <julianosc@pm.me>, 2024-2025.
 # Rafael Fontenelle <rafaelff@gnome.org>, 2018-2026.
 # Luiggi R. Cardoso <luiggicardoso@outlook.com>, 2026.
+# Juliano de Souza Camargo <julianosc@pm.me>, 2024-2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: fractal main\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/World/fractal/issues\n"
-"POT-Creation-Date: 2026-05-27 15:22+0000\n"
-"PO-Revision-Date: 2026-06-04 11:44-0300\n"
-"Last-Translator: Luiggi R. Cardoso <luiggicardoso@outlook.com>\n"
+"POT-Creation-Date: 2026-12-04 15:02+0000\n"
+"PO-Revision-Date: 2026-12-06 09:55-0300\n"
+"Last-Translator: Juliano de Souza Camargo <julianosc@pm.me>\n"
 "Language-Team: Brazilian Portuguese <https://br.gnome.org/traducao/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Gtranslator 50.0\n"
+"X-Generator: Gtranslator 51.0\n"
 "X-DL-Lang: pt_BR\n"
 "X-DL-Module: fractal\n"
 "X-DL-Branch: main\n"
@@ -139,15 +139,19 @@ msgstr "Veja quem leu as mensagens, e quem as escreveu"
 msgid "Log into multiple accounts at once (with Single-Sign On support)"
 msgstr "Entre em múltiplas contas de uma vez (com suporte a conta única)"
 
-#: data/org.gnome.Fractal.metainfo.xml.in.in:39
+#: data/org.gnome.Fractal.metainfo.xml.in.in:31 src/application.rs:244
+msgid "The Fractal Team"
+msgstr "A equipe do Fractal"
+
+#: data/org.gnome.Fractal.metainfo.xml.in.in:38
 msgid "Fractal’s main window"
 msgstr "Janela principal do Fractal"
 
-#: data/org.gnome.Fractal.metainfo.xml.in.in:43
+#: data/org.gnome.Fractal.metainfo.xml.in.in:42
 msgid "View the media history of a Matrix room"
 msgstr "Veja o histórico de media em uma sala Matrix"
 
-#: data/org.gnome.Fractal.metainfo.xml.in.in:47
+#: data/org.gnome.Fractal.metainfo.xml.in.in:46
 msgid "Fractal’s interface adapts to small screens"
 msgstr "Interface do Fractal adaptada para telas pequenas"
 
@@ -177,14 +181,16 @@ msgstr "Arquivo"
 msgid "Choose…"
 msgstr "Escolher…"
 
+#. Translators: 'Room encryption keys' are encryption keys for
+#. all rooms.
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:150
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:151
 #: src/account_settings/encryption_page/mod.blp:150
 msgid "Export Room Encryption Keys"
 msgstr "Exportar chaves de criptografia das salas"
 
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:153
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:154
 msgid ""
 "Exporting your room encryption keys allows you to make a backup to be able "
 "to decrypt your messages in end-to-end encrypted rooms on another device or "
@@ -194,7 +200,7 @@ msgstr ""
 "para poder descriptografar suas mensagens em salas criptografadas de ponta a "
 "ponta em outro dispositivo ou com outro cliente Matrix."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:156
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:157
 msgid ""
 "The backup must be stored in a safe place and must be protected with a "
 "strong passphrase that will be used to encrypt the data."
@@ -202,18 +208,20 @@ msgstr ""
 "O backup deve ser armazenado em um lugar seguro e protegido com uma frase de "
 "segurança forte que será usada para criptografar os dados."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:159
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:160
 msgid "Export Keys"
 msgstr "Exportar chaves"
 
+#. Translators: 'Room encryption keys' are encryption keys for
+#. all rooms.
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:162
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:164
 #: src/account_settings/encryption_page/mod.blp:159
 msgid "Import Room Encryption Keys"
 msgstr "Importar chaves de criptografia das salas"
 
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:165
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:167
 msgid ""
 "Importing your room encryption keys allows you to decrypt your messages in "
 "end-to-end encrypted rooms with a previous backup from a Matrix client."
@@ -222,61 +230,61 @@ msgstr ""
 "suas mensagens em salas criptografadas de ponta a ponta com um backup "
 "anterior de um cliente Matrix."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:168
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:170
 msgid "Enter the passphrase provided when the backup file was created."
 msgstr ""
 "Insira a frase de segurança fornecida quando o arquivo de backup foi criado."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:171
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:173
 msgid "Import Keys"
 msgstr "Importar chaves"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:184
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:186
 #: src/components/avatar/editable.rs:513
 msgid "Choose"
 msgstr "Escolher"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:193
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:195
 msgid "fractal-encryption-keys"
 msgstr "chaves-de-criptografia-fractal"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:199
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:201
 msgid "Save Encryption Keys To…"
 msgstr "Salvar chaves de criptografia para…"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:202
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:204
 msgid "Import Encryption Keys From…"
 msgstr "Importar chaves de criptografia de…"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:215
-#: src/utils/matrix/media_message.rs:258
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:217
+#: src/utils/matrix/media_message.rs:259
 msgid "Could not access file"
 msgstr "Falha ao acessar o arquivo"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:244
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:246
 msgid "Passphrases do not match"
 msgstr "As senhas não conferem"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:321
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:323
 msgid "Room encryption keys exported successfully"
 msgstr "Chaves de criptografia da sala exportadas com sucesso"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:327
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:329
 #, rust-format
 msgid "Imported 1 room encryption key"
 msgid_plural "Imported {n} room encryption keys"
 msgstr[0] "Importado 1 chave de criptografia da sala"
 msgstr[1] "Importado {n} chaves de criptografia da sala"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:341
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:343
 msgid "Could not export the keys"
 msgstr "Falha ao exportar as chaves"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:354
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:356
 msgid "The passphrase doesn't match the one used to export the keys."
 msgstr "A frase de segurança não corresponde à usada para exportar as chaves."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:359
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:361
 msgid "Could not import the keys"
 msgstr "Falha ao importar as chaves"
 
@@ -665,55 +673,55 @@ msgstr "Falha ao carregar arquivo"
 msgid "Could not upload avatar"
 msgstr "Falha ao carregar o avatar"
 
-#: src/account_settings/general_page/mod.rs:389
+#: src/account_settings/general_page/mod.rs:390
 #: src/session_view/room_details/edit_details_subpage.rs:236
 msgid "Could not change avatar"
 msgstr "Falha ao alterar o avatar"
 
-#: src/account_settings/general_page/mod.rs:406
+#: src/account_settings/general_page/mod.rs:407
 #: src/session_view/room_details/edit_details_subpage.rs:261
 msgid "Remove Avatar?"
 msgstr "Remover Avatar?"
 
-#: src/account_settings/general_page/mod.rs:407
+#: src/account_settings/general_page/mod.rs:408
 msgid "Do you really want to remove your avatar?"
 msgstr "Tem certeza que deseja remover seu avatar?"
 
-#: src/account_settings/general_page/mod.rs:410
+#: src/account_settings/general_page/mod.rs:411
 #: src/components/dialogs/message_dialogs.rs:58
 #: src/components/dialogs/message_dialogs.rs:323
 #: src/components/dialogs/message_dialogs.rs:409
-#: src/components/dialogs/message_dialogs.rs:469
-#: src/components/dialogs/message_dialogs.rs:491
-#: src/components/dialogs/message_dialogs.rs:513
+#: src/components/dialogs/message_dialogs.rs:470
+#: src/components/dialogs/message_dialogs.rs:492
+#: src/components/dialogs/message_dialogs.rs:514
 #: src/identity_verification_view/confirm_qr_code_page.blp:55
 #: src/session_view/room_details/edit_details_subpage.rs:267
-#: src/session_view/room_details/general_page.rs:1001
+#: src/session_view/room_details/general_page.rs:1025
 #: src/session_view/room_details/upgrade_dialog/mod.blp:134
-#: src/session_view/room_history/event_actions/group.rs:584
-#: src/session_view/room_history/event_actions/group.rs:648
+#: src/session_view/room_history/event_actions/group.rs:602
+#: src/session_view/room_history/event_actions/group.rs:666
 #: src/session_view/room_history/message_toolbar/mod.blp:72
 #: src/session_view/room_history/verification_info_bar.rs:177
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/account_settings/general_page/mod.rs:411
+#: src/account_settings/general_page/mod.rs:412
 #: src/components/dialogs/message_dialogs.rs:232
 #: src/session_view/room_details/edit_details_subpage.rs:268
-#: src/session_view/room_history/event_actions/group.rs:585
+#: src/session_view/room_history/event_actions/group.rs:603
 msgid "Remove"
 msgstr "Remover"
 
-#: src/account_settings/general_page/mod.rs:445
+#: src/account_settings/general_page/mod.rs:447
 #: src/session_view/room_details/edit_details_subpage.rs:293
 msgid "Could not remove avatar"
 msgstr "Falha ao remover o avatar"
 
-#: src/account_settings/general_page/mod.rs:494
+#: src/account_settings/general_page/mod.rs:496
 msgid "Name changed successfully"
 msgstr "Nome alterado com sucesso"
 
-#: src/account_settings/general_page/mod.rs:544
+#: src/account_settings/general_page/mod.rs:548
 msgid "Could not change display name"
 msgstr "Falha ao exibir o nome"
 
@@ -804,12 +812,12 @@ msgid "Could not add notification keyword"
 msgstr "Falha ao adicionar a palavra-chave de notificação"
 
 #: src/account_settings/safety_page/ignored_users_subpage/ignored_user_row.blp:30
-#: src/components/user_page.rs:746
+#: src/components/user_page.rs:748
 msgid "Stop Ignoring"
 msgstr "Parar de ignorar"
 
 #: src/account_settings/safety_page/ignored_users_subpage/ignored_user_row.rs:85
-#: src/components/user_page.rs:767
+#: src/components/user_page.rs:769
 msgid "Could not stop ignoring user"
 msgstr "Falha ao parar de ignorar o usuário"
 
@@ -999,10 +1007,6 @@ msgstr "Trocar de conta"
 msgid "_Add Account"
 msgstr "_Adicionar conta"
 
-#: src/application.rs:244
-msgid "The Fractal Team"
-msgstr "A equipe do Fractal"
-
 #: src/application.rs:250
 msgid "© The Fractal Team"
 msgstr "© A Equipe do Fractal"
@@ -1051,7 +1055,7 @@ msgstr "Aviso"
 
 #: src/components/action_button.blp:119 src/error_page.blp:9
 #: src/session_view/create_direct_chat_dialog/mod.blp:93
-#: src/session_view/explore/mod.blp:113 src/session_view/explore/mod.blp:117
+#: src/session_view/explore/mod.blp:108 src/session_view/explore/mod.blp:112
 #: src/session_view/room_details/invite_subpage/mod.blp:109
 #: src/session_view/room_details/invite_subpage/mod.blp:113
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:68
@@ -1184,12 +1188,12 @@ msgid "To proceed, you will also need to reset your account recovery key."
 msgstr ""
 "Para proceder, você deve também redefinir sua chave de recuperação de conta."
 
-#: src/components/crypto/identity_setup_view.rs:415
+#: src/components/crypto/identity_setup_view.rs:416
 #: src/identity_verification_view/cancelled_page.rs:196
 msgid "Could not send a new verification request"
 msgstr "Falha ao enviar uma solicitação de verificação"
 
-#: src/components/crypto/identity_setup_view.rs:467
+#: src/components/crypto/identity_setup_view.rs:468
 msgid "Could not create the crypto identity"
 msgstr "Falha ao criar uma identidade criptografada"
 
@@ -1211,7 +1215,7 @@ msgid "Recovery Passphrase or Key"
 msgstr "Senha de recuperação ou chave"
 
 #: src/components/crypto/recovery_setup_view.blp:77
-#: src/session_view/sidebar/mod.rs:362
+#: src/session_view/sidebar/mod.rs:364
 msgid "Recover"
 msgstr "Recuperação"
 
@@ -1367,29 +1371,29 @@ msgstr ""
 "seguro. Você precisará dela para recuperar sua conta se perder o acesso a "
 "todas as suas sessões."
 
-#: src/components/crypto/recovery_setup_view.rs:330
+#: src/components/crypto/recovery_setup_view.rs:331
 msgid "The recovery passphrase or key is invalid"
 msgstr "A senha de recuperação ou chave é inválido(a)"
 
-#: src/components/crypto/recovery_setup_view.rs:333
+#: src/components/crypto/recovery_setup_view.rs:334
 msgid "Could not access recovery data"
 msgstr "Falha ao acessar os dados de recuperação"
 
-#: src/components/crypto/recovery_setup_view.rs:384
+#: src/components/crypto/recovery_setup_view.rs:385
 msgid "Could not reset the crypto identity"
 msgstr "Falha ao redefinir a identidade criptográfica"
 
-#: src/components/crypto/recovery_setup_view.rs:437
-#: src/components/crypto/recovery_setup_view.rs:446
-#: src/components/crypto/recovery_setup_view.rs:471
+#: src/components/crypto/recovery_setup_view.rs:439
+#: src/components/crypto/recovery_setup_view.rs:448
+#: src/components/crypto/recovery_setup_view.rs:473
 msgid "Could not reset account recovery"
 msgstr "Falha ao redefinir a recuperação de conta"
 
-#: src/components/crypto/recovery_setup_view.rs:506
+#: src/components/crypto/recovery_setup_view.rs:508
 msgid "Could not reset account recovery key"
 msgstr "Falha ao redefinir a chave de recuperação"
 
-#: src/components/crypto/recovery_setup_view.rs:544
+#: src/components/crypto/recovery_setup_view.rs:546
 msgid "Could not enable account recovery"
 msgstr "Falha ao ativar a recuperação de conta"
 
@@ -1425,11 +1429,11 @@ msgstr "_Cancelar"
 msgid "C_onfirm"
 msgstr "C_onfirmar"
 
-#: src/components/dialogs/auth/mod.rs:313
+#: src/components/dialogs/auth/mod.rs:318
 msgid "The password is invalid."
 msgstr "A senha é inválida."
 
-#: src/components/dialogs/auth/mod.rs:315 src/login/in_browser_page.rs:130
+#: src/components/dialogs/auth/mod.rs:320 src/login/mod.rs:629
 msgid "An unexpected error occurred."
 msgstr "Ocorreu um erro desconhecido."
 
@@ -1494,15 +1498,15 @@ msgstr "Ignorar {user}"
 msgid "All messages or invitations sent by this user will be ignored"
 msgstr "Todas as mensagens enviadas por este usuário serão ignoradas"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:132
 #, rust-format
 msgid "Ban {user}?"
 msgstr "Banir {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:136
 #, rust-format
 msgid ""
@@ -1515,19 +1519,19 @@ msgstr ""
 #. Translators: As in, 'Ban room member'.
 #: src/components/dialogs/message_dialogs.rs:139
 #: src/components/user_page.blp:142
-#: src/session_view/room_details/permissions/permissions_subpage.blp:234
+#: src/session_view/room_details/permissions/permissions_subpage.blp:240
 msgid "Ban"
 msgstr "Banir"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:150
 #, rust-format
 msgid "Revoke Invite for {user}?"
 msgstr "Revogar convite para {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:157
 #, rust-format
 msgid ""
@@ -1537,8 +1541,8 @@ msgstr ""
 "Tem certeza de que deseja revogar o convite para {user_id}? Eles ainda "
 "poderão entrar na sala por conta própria."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:164
 #, rust-format
 msgid ""
@@ -1549,19 +1553,19 @@ msgstr ""
 "entrar na sala novamente até que alguém os convide."
 
 #: src/components/dialogs/message_dialogs.rs:168
-#: src/components/user_page.rs:390
+#: src/components/user_page.rs:392
 msgid "Revoke Invite"
 msgstr "Revogar convite"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:175
 #, rust-format
 msgid "Deny Access to {user}?"
 msgstr "Negar acesso a {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:181
 #, rust-format
 msgid "Are you sure you want to deny access to {user_id}?"
@@ -1576,8 +1580,8 @@ msgstr "Negar acesso"
 msgid "Kick {user}?"
 msgstr "Expulsar {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:196
 #, rust-format
 msgid ""
@@ -1587,8 +1591,8 @@ msgstr ""
 "Tem certeza de que quer expulsar {user_id}? Eles ainda poderão entrar na "
 "sala novamente por conta própria."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:203
 #, rust-format
 msgid ""
@@ -1600,20 +1604,20 @@ msgstr ""
 
 #. Translators: As in, 'Kick room member'.
 #: src/components/dialogs/message_dialogs.rs:207
-#: src/components/user_page.rs:393
-#: src/session_view/room_details/permissions/permissions_subpage.blp:222
+#: src/components/user_page.rs:395
+#: src/session_view/room_details/permissions/permissions_subpage.blp:228
 msgid "Kick"
 msgstr "Expulsar"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:218
 #, rust-format
 msgid "Remove Messages Sent by {user}?"
 msgstr "Remover mensagem enviada por {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:224
 #, rust-format
 msgid ""
@@ -1630,15 +1634,15 @@ msgstr[1] ""
 "deseja remover {n} mensagens enviadas por {user_id}? Isso não pode ser "
 "desfeito."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:238
 #, rust-format
 msgid "No Messages Sent by {user}"
 msgstr "Nenhuma mensagem enviada por {user}"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:244
 #, rust-format
 msgid ""
@@ -1649,12 +1653,12 @@ msgstr ""
 "tentar carregar mais indo mais para trás no histórico da sala."
 
 #: src/components/dialogs/message_dialogs.rs:272
-#: src/session_view/room_history/event_actions/group.rs:630
+#: src/session_view/room_history/event_actions/group.rs:648
 msgid "Reason (optional)"
 msgstr "Razão (opcional)"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:296
 #, rust-format
 msgid "Remove the latest message sent by the user"
@@ -1692,25 +1696,26 @@ msgstr ""
 "Você tem certeza que quer silenciar esses membros? Estas pessoas não serão "
 "capazes de mandar novas mensagens para esta sala."
 
-#. Translators: In this string, 'Mute' is a verb, as in 'Mute room member'.
-#: src/components/dialogs/message_dialogs.rs:411
+#. Translators: In this string, 'Mute' is a verb, as in 'Mute room
+#. member'.
+#: src/components/dialogs/message_dialogs.rs:412
 msgid "Mute"
 msgstr "Silenciar"
 
 #. Translators: Do NOT translate the content between '{' and '}',
 #. this is a variable name.
-#: src/components/dialogs/message_dialogs.rs:440
+#: src/components/dialogs/message_dialogs.rs:441
 #, rust-format
 msgid "Promote {user}?"
 msgstr "Promover {user}?"
 
-#: src/components/dialogs/message_dialogs.rs:444
+#: src/components/dialogs/message_dialogs.rs:445
 msgid "Promote Members?"
 msgstr "Promover membros?"
 
 #. Translators: Do NOT translate the content between '{' and '}',
 #. this is a variable name. The count cannot be zero.
-#: src/components/dialogs/message_dialogs.rs:453
+#: src/components/dialogs/message_dialogs.rs:454
 #, rust-format
 msgid ""
 "If you promote {user_id} to the same level as yours, you will not be able to "
@@ -1719,7 +1724,7 @@ msgstr ""
 "Se você promover {user_id} para o mesmo nível que o seu, você não será capaz "
 "de rebaixar esta pessoa no futuro."
 
-#: src/components/dialogs/message_dialogs.rs:458
+#: src/components/dialogs/message_dialogs.rs:459
 msgid ""
 "If you promote these members to the same level as yours, you will not be "
 "able to demote them in the future."
@@ -1727,16 +1732,16 @@ msgstr ""
 "Se você promover esses membros para o mesmo nível que o seu, você não será "
 "capaz de rebaixar esses pessoas no futuro."
 
-#: src/components/dialogs/message_dialogs.rs:470
+#: src/components/dialogs/message_dialogs.rs:471
 msgid "Promote"
 msgstr "Promover"
 
 #. / Show a dialog to confirm the demotion of our own user.
-#: src/components/dialogs/message_dialogs.rs:479
+#: src/components/dialogs/message_dialogs.rs:480
 msgid "Demote Yourself?"
 msgstr "Rebaixar você mesmo?"
 
-#: src/components/dialogs/message_dialogs.rs:481
+#: src/components/dialogs/message_dialogs.rs:482
 msgid ""
 "Are you sure you want to lower your power level? You will need to ask "
 "another member with a higher power level to undo this."
@@ -1744,29 +1749,29 @@ msgstr ""
 "Tem certeza de que deseja diminuir seu nível de poder? Você precisará pedir "
 "a outro membro com um nível de poder maior para desfazer isso."
 
-#: src/components/dialogs/message_dialogs.rs:492
+#: src/components/dialogs/message_dialogs.rs:493
 msgid "Demote"
 msgstr "Rebaixar"
 
-#: src/components/dialogs/message_dialogs.rs:503
+#: src/components/dialogs/message_dialogs.rs:504
 msgid "Save Changes?"
 msgstr "Salvar mudanças?"
 
-#: src/components/dialogs/message_dialogs.rs:505
+#: src/components/dialogs/message_dialogs.rs:506
 msgid ""
 "This page contains unsaved changes. Changes which are not saved will be lost."
 msgstr ""
 "Esta página contém alterações não salvas. Alterações que não forem salvas "
 "serão perdidas."
 
-#: src/components/dialogs/message_dialogs.rs:514
+#: src/components/dialogs/message_dialogs.rs:515
 msgid "Discard"
 msgstr "Descartar"
 
-#: src/components/dialogs/message_dialogs.rs:515
+#: src/components/dialogs/message_dialogs.rs:516
 #: src/session_view/room_details/edit_details_subpage.blp:98
 #: src/session_view/room_details/history_viewer/file_row.rs:144
-#: src/utils/matrix/media_message.rs:233
+#: src/utils/matrix/media_message.rs:234
 msgid "Save"
 msgstr "Salvar"
 
@@ -1775,7 +1780,7 @@ msgstr "Salvar"
 msgid "Join a Room"
 msgstr "Entrar na sala"
 
-#: src/components/dialogs/room_preview.blp:19 src/login/greeter.blp:17
+#: src/components/dialogs/room_preview.blp:19 src/login/greeter.blp:16
 #: src/login/greeter.blp:20 src/session_view/media_viewer.blp:76
 #: src/session_view/media_viewer.blp:79
 #: src/session_view/room_details/edit_details_subpage.blp:15
@@ -1791,21 +1796,21 @@ msgstr "Digite um endereço ou um link para procurar uma sala"
 
 #. Translators: This is a verb, as in 'Look up Room'.
 #: src/components/dialogs/room_preview.blp:90
-#: src/components/dialogs/room_preview.rs:242
+#: src/components/dialogs/room_preview.rs:258
 msgid "Look Up"
 msgstr "Procurar"
 
 #. Translators: This is a verb, as in 'View Room'.
-#: src/components/dialogs/room_preview.rs:239
-#: src/components/dialogs/room_preview.rs:347
+#: src/components/dialogs/room_preview.rs:255
+#: src/components/dialogs/room_preview.rs:363
 #: src/session_view/explore/public_room_row.rs:182
-#: src/session_view/room_history/message_toolbar/mod.rs:382
+#: src/session_view/room_history/message_toolbar/mod.rs:383
 #: src/session_view/room_history/mod.blp:82
 #: src/session_view/room_history/state/creation.blp:20
 msgid "View"
 msgstr "Ver"
 
-#: src/components/dialogs/room_preview.rs:302
+#: src/components/dialogs/room_preview.rs:318
 msgid ""
 "The room details cannot be previewed. It can be because the room is not "
 "known by the homeserver or because its details are private. You can still "
@@ -1815,9 +1820,9 @@ msgstr ""
 "sala não é conhecida pelo homeserver ou porque seus detalhes são privados. "
 "Você ainda pode tentar entrar nela."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/components/dialogs/room_preview.rs:325
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/components/dialogs/room_preview.rs:341
 #: src/session_view/explore/public_room_row.rs:161
 #, rust-format
 msgid "1 member"
@@ -1825,14 +1830,14 @@ msgid_plural "{n} members"
 msgstr[0] "1 membro"
 msgstr[1] "{n} membros"
 
-#: src/components/dialogs/room_preview.rs:349
+#: src/components/dialogs/room_preview.rs:365
 #: src/session_view/explore/public_room_row.rs:187
 msgid "Request an Invite"
 msgstr "Solicitar um convite"
 
-#: src/components/dialogs/room_preview.rs:351
+#: src/components/dialogs/room_preview.rs:367
 #: src/session_view/explore/public_room_row.rs:195
-#: src/session_view/room_history/message_toolbar/mod.rs:384
+#: src/session_view/room_history/message_toolbar/mod.rs:385
 msgid "Join"
 msgstr "Entrar"
 
@@ -1848,11 +1853,11 @@ msgstr "Pausar"
 msgid "Play"
 msgstr "Executar"
 
-#: src/components/media/audio_player/mod.rs:387
+#: src/components/media/audio_player/mod.rs:388
 msgid "Error reading audio file"
 msgstr "Erro ao ler o arquivo de áudio"
 
-#: src/components/media/audio_player/mod.rs:475
+#: src/components/media/audio_player/mod.rs:477
 msgid "Could not retrieve audio file"
 msgstr "Falha ao recuperar o arquivo de áudio"
 
@@ -1936,7 +1941,7 @@ msgstr "Nível de poder"
 #: src/components/user_page.blp:128 src/session_view/invite.blp:14
 #: src/session_view/invite.blp:39
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:145
-#: src/session_view/room_details/permissions/permissions_subpage.blp:210
+#: src/session_view/room_details/permissions/permissions_subpage.blp:216
 msgid "Invite"
 msgstr "Convidar"
 
@@ -1956,7 +1961,7 @@ msgstr "Segurança"
 #: src/components/user_page.blp:199
 #: src/identity_verification_view/accept_request_page.blp:66
 #: src/session_view/room_history/verification_info_bar.rs:172
-#: src/session_view/sidebar/mod.rs:355
+#: src/session_view/sidebar/mod.rs:357
 msgid "Verify"
 msgstr "Verificar"
 
@@ -1969,7 +1974,7 @@ msgid "Create Direct Chat"
 msgstr "Criar bate-papo direto"
 
 #: src/components/user_page.rs:305
-#: src/session_view/create_direct_chat_dialog/mod.rs:202
+#: src/session_view/create_direct_chat_dialog/mod.rs:203
 msgid "Could not create a new Direct Chat"
 msgstr "Falha ao criar um bate-papo direto"
 
@@ -1980,101 +1985,105 @@ msgid "In {room_name}"
 msgstr "Em {room_name}"
 
 #. Translators: As in, 'The room member was invited'.
-#. Translators: This is singular, as in 'Invited Room Member'.
+#. Translators: This is singular, as in 'Invited Room
+#. Member'.
 #: src/components/user_page.rs:347
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:121
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:122
 msgctxt "member"
 msgid "Invited"
 msgstr "Convidado(a)"
 
 #. Translators: As in, 'The room member was banned'.
-#. Translators: This is singular, as in 'Banned Room Member'.
+#. Translators: This is singular, as in 'Banned Room
+#. Member'.
 #: src/components/user_page.rs:351
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:130
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:133
 msgctxt "member"
 msgid "Banned"
 msgstr "Banido"
 
-#. Translators: As in, 'The room member requested an invite'.
-#: src/components/user_page.rs:355
+#. Translators: As in, 'The room member requested an
+#. invite'.
+#: src/components/user_page.rs:356
 msgctxt "member"
 msgid "Requested an Invite"
 msgstr "Solicitou um convite"
 
-#. Translators: As in, 'The room member has an unknown role'.
-#: src/components/user_page.rs:359
+#. Translators: As in, 'The room member has an unknown
+#. role'.
+#: src/components/user_page.rs:361
 msgctxt "member"
 msgid "Unknown"
 msgstr "Desconhecido(a)"
 
-#: src/components/user_page.rs:391
+#: src/components/user_page.rs:393
 msgid "Deny Request"
 msgstr "Negar solicitação"
 
-#: src/components/user_page.rs:499
+#: src/components/user_page.rs:501
 msgid "Could not change the role"
 msgstr "Não é possível alterar a função"
 
-#: src/components/user_page.rs:520
+#: src/components/user_page.rs:522
 msgid "Could not invite user"
 msgstr "Falha ao convidar usuário"
 
-#: src/components/user_page.rs:554
-#: src/session_view/room_history/event_actions/group.rs:722
+#: src/components/user_page.rs:556
+#: src/session_view/room_history/event_actions/group.rs:764
 msgid "Could not revoke invite of user"
 msgstr "Falha ao revogar convite para o usuário"
 
-#: src/components/user_page.rs:555
+#: src/components/user_page.rs:557
 msgid "Could not deny access to user"
 msgstr "Falha ao negar acesso ao usuário"
 
-#: src/components/user_page.rs:556
+#: src/components/user_page.rs:558
 msgid "Could not kick user"
 msgstr "Falha ao expulsar o usuário"
 
-#: src/components/user_page.rs:602
+#: src/components/user_page.rs:604
 msgid "Could not ban user"
 msgstr "Falha ao banir o usuário"
 
-#: src/components/user_page.rs:633
+#: src/components/user_page.rs:635
 msgid "Could not unban user"
 msgstr "Falha ao desbanir o usuário"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/components/user_page.rs:681
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/components/user_page.rs:683
 #, rust-format
 msgid "Could not remove 1 message sent by the user"
 msgid_plural "Could not remove {n} messages sent by the user"
 msgstr[0] "Falha ao remover 1 mensagem enviada pelo usuário"
 msgstr[1] "Falha ao remover {n} mensagens enviadas pelos usuários"
 
-#: src/components/user_page.rs:697
+#: src/components/user_page.rs:699
 msgid "Identity verified"
 msgstr "Identidade verificada"
 
-#: src/components/user_page.rs:704
+#: src/components/user_page.rs:706
 msgid "Identity not verified"
 msgstr "Identidade não verificada"
 
-#: src/components/user_page.rs:719
+#: src/components/user_page.rs:721
 msgid "Could not start user verification"
 msgstr "Falha ao começar verificação de usuário"
 
-#: src/components/user_page.rs:744
+#: src/components/user_page.rs:746
 msgid "Ignored"
 msgstr "Ignorado"
 
-#: src/components/user_page.rs:749
+#: src/components/user_page.rs:751
 msgid "Not Ignored"
 msgstr "Não ignorado"
 
-#: src/components/user_page.rs:750
+#: src/components/user_page.rs:752
 msgid "Ignore"
 msgstr "Ignorar"
 
-#: src/components/user_page.rs:770 src/session_view/invite.rs:290
-#: src/session_view/sidebar/row.rs:770
+#: src/components/user_page.rs:772 src/session_view/invite.rs:309
+#: src/session_view/sidebar/row.rs:767
 msgid "Could not ignore user"
 msgstr "Falha ao ignorar o usuário"
 
@@ -2194,8 +2203,8 @@ msgstr "Enviar nova solicitação"
 msgid "The verification was cancelled from the other session."
 msgstr "A verificação foi cancelada pela outra sessão."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/identity_verification_view/cancelled_page.rs:146
 #, rust-format
 msgid "The verification was cancelled by {user}."
@@ -2263,8 +2272,8 @@ msgstr "Verificar sessão"
 msgid "Scan this QR code from the other session."
 msgstr "Leia este código QR a partir da outra sessão."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/choose_method_page.rs:190
 #, rust-format
 msgid "Ask {user} to scan this QR code from their session."
@@ -2308,8 +2317,8 @@ msgstr ""
 msgid "Verification Complete"
 msgstr "Verificação concluída"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/identity_verification_view/completed_page.rs:131
 #, rust-format
 msgid ""
@@ -2331,8 +2340,8 @@ msgstr "Confirmar"
 msgid "Does the other session show a confirmation?"
 msgstr "A outra sessão mostra uma confirmação?"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/confirm_qr_code_page.rs:135
 #, rust-format
 msgid "Does {user} see a confirmation on their session?"
@@ -2403,8 +2412,8 @@ msgstr ""
 "Uma solicitação de login foi recebida, mas nenhum dos métodos oferecido pelo "
 "outro cliente é suportado pelo Fractal."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/no_supported_methods_page.rs:151
 #, rust-format
 msgid ""
@@ -2413,8 +2422,8 @@ msgstr ""
 "Nenhum dos métodos oferecidos pelo cliente de {user} são suportados pelo "
 "Fractal."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/no_supported_methods_page.rs:158
 #, rust-format
 msgid ""
@@ -2440,8 +2449,8 @@ msgstr ""
 "Você leu o código QR com sucesso. Você pode precisar confirmar a verificação "
 "a partir da outra sessão."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/identity_verification_view/qr_code_scanned_page.rs:124
 #, rust-format
 msgid ""
@@ -2514,8 +2523,8 @@ msgstr "Mostrar um QR code para digitalizar com outro aparelho"
 msgid "Scan the QR code displayed by the other session."
 msgstr "Leia este código QR a partir da outra sessão."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/scan_qr_code_page.rs:163
 #, rust-format
 msgid "Scan the QR code shown on the device of {user}."
@@ -2549,15 +2558,15 @@ msgstr "Obter outro dispositivo"
 msgid "Accept the verification request from another session or device."
 msgstr "Aceite a solicitação de verificação de outra sessão ou dispositivo."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/wait_for_other_page.rs:134
 #, rust-format
 msgid "Waiting for {user}"
 msgstr "Aguardando {user}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/wait_for_other_page.rs:140
 #, rust-format
 msgid "Ask {user} to accept the verification request."
@@ -2597,52 +2606,43 @@ msgstr "_Iniciar sessão"
 msgid "_Create Account"
 msgstr "_Criar conta"
 
-#: src/login/homeserver_page.blp:103 src/login/method_page.blp:129
+#: src/login/homeserver_page.blp:105 src/login/method_page.blp:132
 msgid "Next"
 msgstr "Próximo"
 
 #. Translators: As in 'Advanced Settings'.
-#: src/login/homeserver_page.blp:118
+#: src/login/homeserver_page.blp:121
 msgid "Advanced…"
 msgstr "Avançado…"
 
-#: src/login/homeserver_page.rs:102
+#: src/login/homeserver_page.rs:123
 msgid "Domain Name"
 msgstr "Nome de domínio"
 
-#: src/login/homeserver_page.rs:104
+#: src/login/homeserver_page.rs:125
 msgid "The domain of your Matrix homeserver, for example gnome.org"
 msgstr "O domínio de seu homeserver Matrix, por exemplo gnome.org"
 
-#: src/login/homeserver_page.rs:107 src/login/method_page.blp:69
+#: src/login/homeserver_page.rs:128 src/login/method_page.blp:69
 msgid "Homeserver URL"
 msgstr "URL do servidor base"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/login/homeserver_page.rs:111
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/login/homeserver_page.rs:132
 #, rust-format
 msgid "The URL of your Matrix homeserver, for example {address}"
 msgstr "A URL do seu homeserver Matrix, por exemplo {address}"
-
-#: src/login/homeserver_page.rs:254 src/login/mod.rs:324 src/login/mod.rs:348
-#: src/login/mod.rs:397
-msgid "Could not set up login"
-msgstr "Falha ao definir login"
 
 #: src/login/in_browser_page.blp:55
 msgid "Click on the button below and follow the steps in the browser"
 msgstr "Clique no botão abaixo e siga os passos no navegador"
 
-#: src/login/in_browser_page.rs:103
-msgid "Could not open URL"
-msgstr "Falha ao abrir URL"
-
-#: src/login/local_server.rs:35
+#: src/login/local_server.rs:33
 msgid "Authorization Completed"
 msgstr "Autorização concluída"
 
-#: src/login/local_server.rs:40
+#: src/login/local_server.rs:38
 msgid ""
 "The authorization step is complete. You can close this page and go back to "
 "Fractal."
@@ -2654,42 +2654,51 @@ msgstr ""
 msgid "Log In"
 msgstr "Iniciar sessão"
 
-#: src/login/method_page.blp:94
+#: src/login/method_page.blp:95
 msgid "Matrix Username"
 msgstr "Nome de usuário Matrix"
 
-#: src/login/method_page.blp:109
+#: src/login/method_page.blp:111
 msgid "Password"
 msgstr "Senha"
 
-#: src/login/method_page.blp:122
+#: src/login/method_page.blp:125
 msgid "Login via SSO"
 msgstr "Entrar via SSO"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/login/method_page.rs:90
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/login/method_page.rs:96
 #, rust-format
 msgid "Log in to {domain_name}"
 msgstr "Conectar a {domain_name}"
 
-#: src/login/method_page.rs:97
+#: src/login/method_page.rs:103
 msgid "Log in"
 msgstr "Iniciar sessão"
 
-#: src/login/mod.blp:22 src/login/mod.blp:54
+#: src/login/mod.blp:16 src/login/mod.blp:48
 msgid "Login Complete"
 msgstr "Entrada concluída"
 
-#: src/login/mod.blp:75
+#: src/login/mod.blp:69
 msgid "This session is ready to send and receive secure messages"
 msgstr "Esta sessão está pronta para enviar e receber mensagens seguras"
 
-#: src/login/mod.blp:84
+#: src/login/mod.blp:78
 msgid "Start Chatting"
 msgstr "Iniciar bate-papo"
 
-#: src/login/mod.rs:467
+#: src/login/mod.rs:386 src/login/mod.rs:543 src/login/mod.rs:554
+#: src/login/mod.rs:644 src/login/mod.rs:669
+msgid "Could not set up login"
+msgstr "Falha ao definir login"
+
+#: src/login/mod.rs:595 src/login/mod.rs:604
+msgid "Could not open URL"
+msgstr "Falha ao abrir URL"
+
+#: src/login/mod.rs:738
 msgid "Could not store session"
 msgstr "Falha ao armazenar a sessão"
 
@@ -2701,31 +2710,31 @@ msgstr "Configuração da sessão"
 msgid "Fetching Account Data…"
 msgstr "Buscando dados da conta…"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/secret/linux.rs:175
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/secret/linux.rs:249
 #, rust-format
 msgid "Fractal: Matrix credentials for {user_id}"
 msgstr "Fractal: credenciais Matrix para {user_id}"
 
-#: src/secret/linux.rs:529
+#: src/secret/linux.rs:515
 msgid "The secret storage file is corrupted."
 msgstr "O armazenamento de segredos foi corrompido."
 
-#: src/secret/linux.rs:532
+#: src/secret/linux.rs:518
 msgid "Could not access the secret storage file location."
 msgstr "Falha ao acessar o armazenamento de segredos."
 
-#: src/secret/linux.rs:535
+#: src/secret/linux.rs:521
 msgid "An unexpected error occurred when accessing the secret storage file."
 msgstr ""
 "Ocorreu um erro desconhecido ao interagir com o armazenamento de segredos."
 
-#: src/secret/linux.rs:538
+#: src/secret/linux.rs:524
 msgid "The secret storage file has been changed by another process."
 msgstr "O armazenamento de segredos foi mudado por outro processo."
 
-#: src/secret/linux.rs:541
+#: src/secret/linux.rs:527
 msgid ""
 "The request to the Flatpak Secret Portal was cancelled. Make sure to accept "
 "any prompt asking to access it."
@@ -2734,7 +2743,7 @@ msgstr ""
 "certeza de aceitar qualquer mensagem pedindo para acessar isto."
 
 # Não acho que xdg-desktop-portal tenha uma tradução, mas deixo em aproximada por precaução
-#: src/secret/linux.rs:544
+#: src/secret/linux.rs:530
 msgid ""
 "The Flatpak Secret Portal is not available. Make sure xdg-desktop-portal is "
 "installed, and it is at least at version 1.5.0."
@@ -2742,7 +2751,7 @@ msgstr ""
 "O Portar de Segredos Flatpak não está disponível. Tenha certeza que xdg-"
 "desktop-portal está instalado, e está pelo menos na versão 1.5.0."
 
-#: src/secret/linux.rs:547
+#: src/secret/linux.rs:533
 msgid ""
 "An unexpected error occurred when interacting with the D-Bus Secret Portal "
 "backend."
@@ -2750,34 +2759,34 @@ msgstr ""
 "Ocorreu um erro desconhecido ao interagir com o backend do D-Bus Secret "
 "Portal."
 
-#: src/secret/linux.rs:550
+#: src/secret/linux.rs:536
 msgid "The Flatpak Secret Portal provided a key that is too weak to be secure."
 msgstr ""
 "O Portal de Segredos Flatpak providenciou uma chave que é muito fraca para "
 "ser segura."
 
-#: src/secret/linux.rs:552 src/secret/linux.rs:569
+#: src/secret/linux.rs:538 src/secret/linux.rs:555
 msgid "The collection or item is locked."
 msgstr "A coleção ou item está trancado."
 
-#: src/secret/linux.rs:564
+#: src/secret/linux.rs:550
 msgid "The item was deleted."
 msgstr "O item foi excluído."
 
-#: src/secret/linux.rs:567 src/secret/linux.rs:582
+#: src/secret/linux.rs:553 src/secret/linux.rs:568
 msgid ""
 "An unexpected error occurred when interacting with the D-Bus Secret Service."
 msgstr "Ocorreu um erro desconhecido ao interagir com o D-Bus Secret Service."
 
-#: src/secret/linux.rs:571
+#: src/secret/linux.rs:557
 msgid "The D-Bus Secret Service session does not exist."
 msgstr "A sessão do D-Bus Secret Service não existe."
 
-#: src/secret/linux.rs:573
+#: src/secret/linux.rs:559
 msgid "The collection or item does not exist."
 msgstr "A coleção ou item não existe."
 
-#: src/secret/linux.rs:576
+#: src/secret/linux.rs:562
 msgid ""
 "The request to the D-Bus Secret Service was cancelled. Make sure to accept "
 "any prompt asking to access it."
@@ -2785,7 +2794,7 @@ msgstr ""
 "A solicitação para o serviço de segredos do D-Bus foi cancelada. Tenha "
 "certeza de aceitar qualquer mensagem pedindo acesso."
 
-#: src/secret/linux.rs:579
+#: src/secret/linux.rs:565
 msgid ""
 "Could not access the default collection. Make sure a keyring was created and "
 "set as default."
@@ -2793,19 +2802,19 @@ msgstr ""
 "Falha ao acessar a coleção padrão. Tenha certeza que um chaveiro foi criado "
 "e definido como padrão."
 
-#: src/session/mod.rs:837
+#: src/session/mod.rs:835
 msgid "Could not log the session out"
 msgstr "Falha ao encerrar a sessão"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session/notifications/mod.rs:338
 #, rust-format
 msgid "{user} sent a verification request"
 msgstr "{user} enviou uma mensagem de verificação"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session/notifications/mod.rs:400
 #, rust-format
 msgid "Verify your new session “{name}”"
@@ -2846,8 +2855,8 @@ msgstr "{user} enviou um adesivo."
 msgid "{user}: {message}"
 msgstr "{user}: {message}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}', this
+#. is a variable name.
 #: src/session/notifications/mod.rs:579
 #, rust-format
 msgid "{user} invited you"
@@ -2857,8 +2866,8 @@ msgstr "{user} convidou você"
 msgid "Incoming video call. Use another client to answer."
 msgstr "Chamada de vídeo recebida. Use outro cliente para atender."
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session/notifications/mod.rs:613
 #: src/session_view/room_history/call_row.rs:127
 #, rust-format
@@ -2869,8 +2878,8 @@ msgstr "Chamada de vídeo recebida de {user}. Use outro cliente para atender."
 msgid "Incoming call. Use another client to answer."
 msgstr "Chamada recebida. Use outro cliente para atender."
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session/notifications/mod.rs:621
 #: src/session_view/room_history/call_row.rs:141
 #, rust-format
@@ -2886,15 +2895,15 @@ msgstr "Apenas usuários convidados, e usuários podem solicitar um convite"
 msgid "Only invited users"
 msgstr "Apenas usuários convidados"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session/room/join_rule.rs:275
 #, rust-format
 msgid "Members of {room}, and users can request an invite"
 msgstr "Membros de {room}, e usuários podem solicitar um convite"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session/room/join_rule.rs:282
 #, rust-format
 msgid "Members of {room}"
@@ -2905,25 +2914,27 @@ msgid "Any registered user"
 msgstr "Qualquer usuário registrado"
 
 #: src/session/room/join_rule.rs:288
-#: src/session_view/room_details/general_page.rs:946
+#: src/session_view/room_details/general_page.rs:970
 msgid "Unsupported rule"
 msgstr "Regra sem suporte"
 
-#. Translators: This is the name of a room that is empty but had another
-#. user before. Do NOT translate the content between
-#. '{' and '}', this is a variable name.
-#: src/session/room/mod.rs:392
+#. Translators: This is the name of a room that is empty
+#. but had another user before. Do NOT translate the
+#. content between '{' and '}', this is a variable name.
+#: src/session/room/mod.rs:393
 #, rust-format
 msgid "Empty Room (was {user})"
 msgstr "Sala vazia (foi {user})"
 
-#. Translators: This is the name of a room without other users.
-#: src/session/room/mod.rs:395
+#. Translators: This is the name of a room without other
+#. users.
+#: src/session/room/mod.rs:397
 msgid "Empty Room"
 msgstr "Sala vazia"
 
-#. Translators: This is displayed when the room name is unknown yet.
-#: src/session/room/mod.rs:405
+#. Translators: This is displayed when the room name is unknown
+#. yet.
+#: src/session/room/mod.rs:408
 msgid "Unknown"
 msgstr "Desconhecido"
 
@@ -2950,21 +2961,22 @@ msgstr "Administrador"
 msgid "Creator"
 msgstr "Criador"
 
-#. Translators: As in 'Muted room member', a member that cannot send messages.
-#: src/session/room/permissions.rs:71
+#. Translators: As in 'Muted room member', a member that cannot send
+#. messages.
+#: src/session/room/permissions.rs:72
 msgid "Muted"
 msgstr "Silenciado"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session/room_list/mod.rs:329
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/session/room_list/mod.rs:330
 #, rust-format
 msgid "Could not join room {room_name}"
 msgstr "Não pôde entrar na sala {room_name}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session/room_list/mod.rs:361
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/session/room_list/mod.rs:362
 #, rust-format
 msgid "Could not request an invite to room {room_name}"
 msgstr "Não foi possível solicitar um convite para a sala {room_name}"
@@ -2982,13 +2994,13 @@ msgid "Verifications"
 msgstr "Verificações"
 
 #: src/session/sidebar_data/section/name.rs:83
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:140
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:385
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:144
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:387
 msgid "Invite Requests"
 msgstr "Solicitações de convite"
 
 #: src/session/sidebar_data/section/name.rs:84
-#: src/session_view/room_details/invite_subpage/list.rs:262
+#: src/session_view/room_details/invite_subpage/list.rs:263
 msgid "Invited"
 msgstr "Convidado(a)"
 
@@ -3009,86 +3021,117 @@ msgid "Historical"
 msgstr "Histórica"
 
 #. Translators: Time in 24h format, i.e. "23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:324
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:327
 msgid "Last seen at %H:%M"
 msgstr "Visto pela última vez às %H:%M"
 
 #. Translators: Time in 12h format, i.e. "11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:329
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:335
 msgid "Last seen at %I:%M %p"
 msgstr "Visto pela última vez às %I:%M %p"
 
-#. Translators: this a time in 24h format, i.e. "Last seen yesterday at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:339
+#. Translators: this a time in 24h format, i.e. "Last seen
+#. yesterday at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:349
 #, no-c-format
 msgid "Last seen yesterday at %H:%M"
 msgstr "Visto pela última vez ontem às %H:%M"
 
-#. Translators: this is a time in 12h format, i.e. "Last seen Yesterday at 11:04
-#. PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:346
+#. Translators: this is a time in 12h format, i.e. "Last
+#. seen Yesterday at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:359
 #, no-c-format
 msgid "Last seen yesterday at %I:%M %p"
 msgstr "Visto pela última vez ontem às %I:%M %p"
 
-#. Translators: this is the name of the week day followed by a time in 24h
-#. format, i.e. "Last seen Monday at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:357
+#. Translators: this is the name of the week day followed by
+#. a time in 24h format, i.e. "Last seen Monday at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:373
 #, no-c-format
 msgid "Last seen %A at %H:%M"
 msgstr "Visto pela última vez na(o) %A às %H:%M"
 
-#. Translators: this is the week day name followed by a time in 12h format, i.e.
-#. "Last seen Monday at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:364
+#. Translators: this is the week day name followed by a time
+#. in 12h format, i.e. "Last seen Monday at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:383
 #, no-c-format
 msgid "Last seen %A at %I:%M %p"
 msgstr "Visto pela última vez em %A às %I:%M %p"
 
-#. Translators: this is the month and day and the time in 24h format, i.e. "Last
-#. seen February 3 at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:373
+#. Translators: this is the month and day and the time in
+#. 24h format, i.e. "Last seen February 3 at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:395
 #, no-c-format
 msgid "Last seen %B %-e at %H:%M"
 msgstr "Visto pela última vez em %-e de %B às %H:%M"
 
-#. Translators: this is the month and day and the time in 12h format, i.e. "Last
-#. seen February 3 at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:380
+#. Translators: this is the month and day and the time in
+#. 12h format, i.e. "Last seen February 3 at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:405
 #, no-c-format
 msgid "Last seen %B %-e at %I:%M %p"
 msgstr "Visto pela última vez em %-e de %B às %I:%M %p"
 
-#. Translators: this is the full date and the time in 24h format, i.e. "Last
-#. seen February 3 2015 at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:388
+#. Translators: this is the full date and the time in 24h
+#. format, i.e. "Last seen February 3 2015 at 23:04".
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:416
 #, no-c-format
 msgid "Last seen %B %-e %Y at %H:%M"
 msgstr "Visto pela última vez em %-e de %B de %Y às %H:%M"
 
-#. Translators: this is the full date and the time in 12h format, i.e. "Last
-#. seen February 3 2015 at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:395
+#. Translators: this is the full date and the time in 12h
+#. format, i.e. "Last seen February 3 2015 at 11:04 PM".
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:426
 #, no-c-format
 msgid "Last seen %B %-e %Y at %I:%M %p"
 msgstr "Visto pela última vez em %-e de %B de %Y às %I:%M %p"
@@ -3119,8 +3162,8 @@ msgstr "Histórico da sala"
 
 #: src/session_view/content.blp:45 src/session_view/invite_request.blp:13
 #: src/session_view/invite_request.blp:37
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:138
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:383
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:142
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:385
 msgid "Invite Request"
 msgstr "Solicitação de convite"
 
@@ -3163,12 +3206,12 @@ msgid "No users matching the search pattern were found"
 msgstr "Nenhum usuário correspondente à pesquisa foi encontrado"
 
 #: src/session_view/create_direct_chat_dialog/mod.blp:94
-#: src/session_view/explore/mod.blp:118
+#: src/session_view/explore/mod.blp:113
 #: src/session_view/room_details/invite_subpage/mod.blp:114
 msgid "An error occurred while searching for matches"
 msgstr "Ocorreu um erro ao pesquisar por correspondências"
 
-#: src/session_view/create_direct_chat_dialog/mod.rs:160
+#: src/session_view/create_direct_chat_dialog/mod.rs:161
 msgid "An error occurred while searching for users"
 msgstr "Ocorreu um erro ao pesquisar por usuários"
 
@@ -3209,8 +3252,8 @@ msgid "Cannot be disabled later"
 msgstr "Não é possível desativar mais tarde"
 
 #: src/session_view/create_room_dialog.blp:128
-#: src/session_view/room_details/addresses_subpage/mod.rs:431
-#: src/session_view/room_details/general_page.rs:689
+#: src/session_view/room_details/addresses_subpage/mod.rs:432
+#: src/session_view/room_details/general_page.rs:713
 msgid "Main Address"
 msgstr "Endereço principal"
 
@@ -3258,15 +3301,16 @@ msgstr "Procurar por uma sala no repositório público do servidor selecionado"
 msgid "Switch servers"
 msgstr "Mudar servidor"
 
-#: src/session_view/explore/mod.blp:70 src/session_view/sidebar/mod.blp:188
+#: src/session_view/explore/mod.blp:70 src/session_view/explore/mod.blp:74
+#: src/session_view/sidebar/mod.blp:188
 msgid "No Rooms"
 msgstr "Nenhuma sala"
 
-#: src/session_view/explore/mod.blp:76 src/session_view/sidebar/mod.blp:189
+#: src/session_view/explore/mod.blp:75 src/session_view/sidebar/mod.blp:189
 msgid "No rooms matching the search were found"
 msgstr "Nenhuma sala correspondente à pesquisa foi encontrada"
 
-#: src/session_view/explore/mod.blp:86
+#: src/session_view/explore/mod.blp:81
 msgid "List of Public Rooms"
 msgstr "Lista de Salas Públicas"
 
@@ -3300,31 +3344,36 @@ msgstr "Lista de Servidores"
 msgid "Add Server"
 msgstr "Adicionar servidor"
 
-#: src/session_view/invite.blp:102
+#: src/session_view/invite.blp:103
+#: src/session_view/room_history/event_actions/properties_dialog.blp:85
+msgid "Show Profile"
+msgstr "Mostrar perfil"
+
+#: src/session_view/invite.blp:114
 msgid "_Decline"
 msgstr "Recursar"
 
-#: src/session_view/invite.blp:112 src/session_view/sidebar/mod.blp:38
+#: src/session_view/invite.blp:124 src/session_view/sidebar/mod.blp:38
 msgid "_Accept"
 msgstr "_Aceitar"
 
-#. Translators: Do NOT translate the content between '{' and '}', these
-#. are variable names.
-#: src/session_view/invite.rs:189
+#. Translators: Do NOT translate the content between '{'
+#. and '}', these are variable names.
+#: src/session_view/invite.rs:192
 #, rust-format
 msgid "{user_name} ({user_id}) invited you"
 msgstr "{user_name} ({user_id}) convidou você"
 
 #. Translators: Do NOT translate the content between '{' and '}', this
 #. is a variable name.
-#: src/session_view/invite.rs:239 src/session_view/sidebar/row.rs:724
+#: src/session_view/invite.rs:257 src/session_view/sidebar/row.rs:721
 #, rust-format
 msgid "Could not accept invitation for {room}"
 msgstr "Não pôde aceitar convite para {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', this
 #. is a variable name.
-#: src/session_view/invite.rs:278 src/session_view/sidebar/row.rs:714
+#: src/session_view/invite.rs:297 src/session_view/sidebar/row.rs:711
 #, rust-format
 msgid "Could not decline invitation for {room}"
 msgstr "Não pôde recusar convite para {room}"
@@ -3372,11 +3421,11 @@ msgstr "Tela cheia"
 msgid "Exit Fullscreen"
 msgstr "Sair da tela cheia"
 
-#: src/session_view/media_viewer.rs:478
+#: src/session_view/media_viewer.rs:482
 msgid "Image copied to clipboard"
 msgstr "Imagem copiada para a área de transferência"
 
-#: src/session_view/media_viewer.rs:518
+#: src/session_view/media_viewer.rs:522
 #: src/session_view/room_history/event_actions/group.rs:63
 msgid "Message link copied to clipboard"
 msgstr "Link da mensagem copiado para a área de transferência"
@@ -3424,82 +3473,82 @@ msgstr "Adicionar Endereço Público"
 msgid "Register Local Address"
 msgstr "Registrar Endereço Local"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:328
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:329
 #, rust-format
 msgid "Local Addresses on {homeserver}"
 msgstr "Endereços Locais em {homeserver}"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:390
+#: src/session_view/room_details/addresses_subpage/mod.rs:391
 msgid "Remove address"
 msgstr "Remover endereço"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:394
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:395
 #, rust-format
 msgid "Remove “{address}”"
 msgstr "Remover “{address}”"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:455
+#: src/session_view/room_details/addresses_subpage/mod.rs:456
 msgid "Set as main address"
 msgstr "Definir com endereço principal"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:461
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:462
 #, rust-format
 msgid "Set “{address}” as main address"
 msgstr "Definir “{address}” como endereço principal"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:504
+#: src/session_view/room_details/addresses_subpage/mod.rs:505
 msgid "Could not remove public address"
 msgstr "Falha ao remover o endereço público"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:529
+#: src/session_view/room_details/addresses_subpage/mod.rs:530
 msgid "Could not set main public address"
 msgstr "Falha ao definir o endereço público principal"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:577
+#: src/session_view/room_details/addresses_subpage/mod.rs:578
 msgid "Could not add public address"
 msgstr "Falha ao adicionar o endereço público"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:581
+#: src/session_view/room_details/addresses_subpage/mod.rs:582
 msgid "This address is not registered as a local address"
 msgstr "Este endereço não está registrado como um endereço local"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:584
+#: src/session_view/room_details/addresses_subpage/mod.rs:585
 msgid "This address does not belong to this room"
 msgstr "Esse endereço não pertence a esta sala"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:639
+#: src/session_view/room_details/addresses_subpage/mod.rs:640
 msgid "Unregister local address"
 msgstr "Cancelar endereço local"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:643
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:644
 #, rust-format
 msgid "Unregister “{address}”"
 msgstr "Cancelar “{address}”"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:679
+#: src/session_view/room_details/addresses_subpage/mod.rs:680
 msgid "Could not unregister local address"
 msgstr "Falha ao cancelar o endereço local"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:712
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:713
 #, rust-format
 msgid "Register “{address}”"
 msgstr "Registrar “{address}”"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:749
+#: src/session_view/room_details/addresses_subpage/mod.rs:750
 msgid "Could not register local address"
 msgstr "Falha ao registrar endereço local"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:753
+#: src/session_view/room_details/addresses_subpage/mod.rs:754
 msgid "This address is already registered"
 msgstr "Este endereço já está registrado"
 
@@ -3527,15 +3576,15 @@ msgstr "Você realmente quer remover o avatar desta sala?"
 msgid "Room name saved successfully"
 msgstr "Nome da sala salvo com sucesso"
 
-#: src/session_view/room_details/edit_details_subpage.rs:397
+#: src/session_view/room_details/edit_details_subpage.rs:398
 msgid "Could not change room name"
 msgstr "Falha ao mudar o nome da sala"
 
-#: src/session_view/room_details/edit_details_subpage.rs:435
+#: src/session_view/room_details/edit_details_subpage.rs:436
 msgid "Room description saved successfully"
 msgstr "Descrição da sala salva com sucesso"
 
-#: src/session_view/room_details/edit_details_subpage.rs:511
+#: src/session_view/room_details/edit_details_subpage.rs:513
 msgid "Could not change room description"
 msgstr "Falha ao mudar a descrição da sala"
 
@@ -3549,7 +3598,7 @@ msgid "Edit Details"
 msgstr "Editar detalhes"
 
 #: src/session_view/room_details/general_page.blp:72
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:425
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:427
 msgid "There are no members in this room"
 msgstr "Não há membros nesta sala"
 
@@ -3642,7 +3691,7 @@ msgid "Matrix room ID copied to clipboard"
 msgstr "ID da sala Matrix copiado para a área de transferência"
 
 #: src/session_view/room_details/general_page.blp:240
-#: src/session_view/room_details/permissions/permissions_subpage.blp:159
+#: src/session_view/room_details/permissions/permissions_subpage.blp:165
 msgid "Enable Encryption"
 msgstr "Habilitar criptografia"
 
@@ -3665,79 +3714,79 @@ msgstr "Atualizar…"
 msgid "Federation"
 msgstr "Federação"
 
-#: src/session_view/room_details/general_page.rs:466
-#: src/session_view/room_details/general_page.rs:517
-#: src/session_view/room_details/invite_subpage/list.rs:260
+#: src/session_view/room_details/general_page.rs:488
+#: src/session_view/room_details/general_page.rs:541
+#: src/session_view/room_details/invite_subpage/list.rs:261
 msgid "Member"
 msgstr "Membro"
 
-#: src/session_view/room_details/general_page.rs:468
-#: src/session_view/room_details/general_page.rs:519
+#: src/session_view/room_details/general_page.rs:490
+#: src/session_view/room_details/general_page.rs:543
 msgid "Members"
 msgstr "Membros"
 
-#: src/session_view/room_details/general_page.rs:644
+#: src/session_view/room_details/general_page.rs:668
 msgid "Could not change notifications setting"
 msgstr "Falha ao mudar a configuração de notificações"
 
-#: src/session_view/room_details/general_page.rs:684
-#: src/session_view/room_details/general_page.rs:723
+#: src/session_view/room_details/general_page.rs:708
+#: src/session_view/room_details/general_page.rs:747
 msgid "Copy address"
 msgstr "Copiar endereço"
 
-#: src/session_view/room_details/general_page.rs:685
-#: src/session_view/room_details/general_page.rs:724
+#: src/session_view/room_details/general_page.rs:709
+#: src/session_view/room_details/general_page.rs:748
 msgid "Address copied to clipboard"
 msgstr "Endereço copiado para a área de transferência"
 
-#: src/session_view/room_details/general_page.rs:766
+#: src/session_view/room_details/general_page.rs:790
 msgid "Room link copied to clipboard"
 msgstr "Link da sala copiado para a área de transferência"
 
-#: src/session_view/room_details/general_page.rs:825
+#: src/session_view/room_details/general_page.rs:849
 msgid "Could not change guest access"
 msgstr "Falha ao alterar o acesso de convidados"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/general_page.rs:842
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/general_page.rs:866
 #, rust-format
 msgid "Publish in the {homeserver} directory"
 msgstr "Publicar no diretório {homeserver}"
 
-#: src/session_view/room_details/general_page.rs:917
+#: src/session_view/room_details/general_page.rs:941
 msgid "Could not publish room in directory"
 msgstr "Falha ao publicar sala no diretório"
 
-#: src/session_view/room_details/general_page.rs:919
+#: src/session_view/room_details/general_page.rs:943
 msgid "Could not unpublish room from directory"
 msgstr "Falha ao despublicar a sala do diretório"
 
-#: src/session_view/room_details/general_page.rs:937
+#: src/session_view/room_details/general_page.rs:961
 #: src/session_view/room_details/history_visibility_subpage.blp:53
 msgid "Anyone, even if they are not in the room"
 msgstr "Qualquer um, mesmo que eles não estejam na sala"
 
-#: src/session_view/room_details/general_page.rs:940
+#: src/session_view/room_details/general_page.rs:964
 #: src/session_view/room_details/history_visibility_subpage.blp:59
 msgid "Members only, since this option was selected"
 msgstr "Apenas membros, já que esta opção foi selecionada"
 
-#: src/session_view/room_details/general_page.rs:942
+#: src/session_view/room_details/general_page.rs:966
 #: src/session_view/room_details/history_visibility_subpage.blp:65
 msgid "Members only, since they were invited"
 msgstr "Membros apenas, uma vez que foram convidados"
 
-#: src/session_view/room_details/general_page.rs:944
+#: src/session_view/room_details/general_page.rs:968
 #: src/session_view/room_details/history_visibility_subpage.blp:71
 msgid "Members only, since they joined the room"
 msgstr "Apenas membros, uma vez que entraram na sala"
 
-#: src/session_view/room_details/general_page.rs:996
+#: src/session_view/room_details/general_page.rs:1020
 msgid "Enable Encryption?"
-msgstr "Habilitar Encriptação?"
+msgstr "Habilitar criptografia?"
 
-#: src/session_view/room_details/general_page.rs:997
+#: src/session_view/room_details/general_page.rs:1021
 msgid ""
 "Enabling encryption will prevent new members to read the history before they "
 "arrived. This cannot be disabled later."
@@ -3745,30 +3794,30 @@ msgstr ""
 "Habilitar criptografia impedirá que novos membros leiam o histórico antes de "
 "sua chegada. Isso não pode ser desativado depois."
 
-#: src/session_view/room_details/general_page.rs:1002
-#: src/session_view/sidebar/mod.rs:353 src/session_view/sidebar/mod.rs:359
+#: src/session_view/room_details/general_page.rs:1026
+#: src/session_view/sidebar/mod.rs:355 src/session_view/sidebar/mod.rs:361
 msgid "Enable"
 msgstr "Habilitar"
 
-#: src/session_view/room_details/general_page.rs:1013
+#: src/session_view/room_details/general_page.rs:1037
 msgid "Could not enable encryption"
 msgstr "Falha ao habilitar criptografia"
 
 #. Translators: As in, 'Room federated'.
-#: src/session_view/room_details/general_page.rs:1073
+#: src/session_view/room_details/general_page.rs:1097
 msgid "Federated"
 msgstr "Federada"
 
 #. Translators: As in, 'Room not federated'.
-#: src/session_view/room_details/general_page.rs:1076
+#: src/session_view/room_details/general_page.rs:1100
 msgid "Not federated"
 msgstr "Não federada"
 
-#: src/session_view/room_details/general_page.rs:1110
+#: src/session_view/room_details/general_page.rs:1134
 msgid "Room upgraded successfully"
 msgstr "Sala atualizada com sucesso"
 
-#: src/session_view/room_details/general_page.rs:1114
+#: src/session_view/room_details/general_page.rs:1138
 msgid "Could not upgrade room"
 msgstr "Falha ao atualizar a sala"
 
@@ -3820,12 +3869,12 @@ msgstr "Histórico de arquivo"
 #: src/session_view/room_details/history_viewer/file_row.rs:143
 #: src/session_view/room_history/message_row/file.blp:24
 #: src/session_view/room_history/message_row/file.blp:28
-#: src/utils/matrix/media_message.rs:231
+#: src/utils/matrix/media_message.rs:232
 msgid "Save File"
 msgstr "Salvar arquivo"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session_view/room_details/history_viewer/file_row.rs:74
 #, rust-format
 msgid "Save {filename}"
@@ -3840,7 +3889,7 @@ msgid "Open File"
 msgstr "Abrir arquivo"
 
 #: src/session_view/room_details/history_viewer/file_row.rs:157
-#: src/utils/matrix/media_message.rs:250
+#: src/utils/matrix/media_message.rs:251
 msgid "Could not save file"
 msgstr "Falha ao salvar o arquivo"
 
@@ -3872,7 +3921,7 @@ msgstr "_Salvar"
 msgid "Could not change who can read history"
 msgstr "Falha ao mudar quem pode ler o histórico"
 
-#: src/session_view/room_details/invite_subpage/list.rs:261
+#: src/session_view/room_details/invite_subpage/list.rs:262
 msgid "Banned"
 msgstr "Banido"
 
@@ -3903,14 +3952,14 @@ msgstr "Procurando por usuários"
 
 #. Translators: Do NOT translate the content between '{' and '}', these
 #. are variable names.
-#: src/session_view/room_details/invite_subpage/mod.rs:235
+#: src/session_view/room_details/invite_subpage/mod.rs:236
 #, rust-format
 msgid "Could not invite {user} to {room}"
 msgstr "Não pôde convidar {user} para {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', these
 #. are variable names. The count is always greater than 1.
-#: src/session_view/room_details/invite_subpage/mod.rs:247
+#: src/session_view/room_details/invite_subpage/mod.rs:248
 #, rust-format
 msgid "Could not invite 1 user to {room}"
 msgid_plural "Could not invite {n} users to {room}"
@@ -3945,14 +3994,16 @@ msgstr "Falha ao alterar quem consegue entrar"
 msgid "Identity Verified"
 msgstr "Identidade verificada"
 
-#. Translators: This is plural, as in 'Invited Room Members'.
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:124
+#. Translators: This is plural, as in 'Invited Room
+#. Members'.
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:126
 msgctxt "members"
 msgid "Invited"
 msgstr "Convidados"
 
-#. Translators: This is plural, as in 'Banned Room Members'.
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:133
+#. Translators: This is plural, as in 'Banned Room
+#. Members'.
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:137
 msgctxt "members"
 msgid "Banned"
 msgstr "Banidos"
@@ -3972,60 +4023,60 @@ msgid "Search for room members"
 msgstr "Pesquise por membros da sala"
 
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:73
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:339
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:341
 msgid "Could not load the full list of room members"
 msgstr "Falha ao carregar a lista completa de membros da sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:362
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:364
 msgid "Room Member"
 msgstr "Membro da sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:364
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:366
 msgid "Room Members"
 msgstr "Membros da sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:369
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:371
 msgid "Invited Room Member"
 msgstr "Membro convidado da sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:371
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:373
 msgid "Invited Room Members"
 msgstr "Membros convidados da sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:376
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:378
 msgid "Banned Room Member"
 msgstr "Membro banido da sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:378
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:380
 msgid "Banned Room Members"
 msgstr "Membros banidos da sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:424
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:426
 #: src/session_view/room_details/permissions/members_subpage.blp:51
 msgid "No Room Members"
 msgstr "Nenhum membro de sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:429
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:431
 msgid "No Invited Room Members"
 msgstr "Nenhum membro da sala convidado"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:430
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:432
 msgid "There are no invited members in this room"
 msgstr "Não há membros convidados nesta sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:434
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:436
 msgid "No Banned Room Members"
 msgstr "Nenhum membro da sala banido"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:435
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:437
 msgid "There are no banned members in this room"
 msgstr "Não há membros banidos nesta sala"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:439
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:441
 msgid "No Invite Requests"
 msgstr "Nenhuma solicitação de convite"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:440
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:442
 msgid "There are no invite requests in this room"
 msgstr "Não há solicitações de convite nesta sala"
 
@@ -4061,7 +4112,7 @@ msgstr "Nenhum membro de sala correspondente à pesquisa foi encontrada"
 
 #. Translators: value used to assign room member roles.
 #: src/session_view/room_details/permissions/members_subpage.blp:6
-#: src/session_view/room_details/permissions/permissions_subpage.blp:282
+#: src/session_view/room_details/permissions/permissions_subpage.blp:288
 msgid "Members With Assigned Power Levels"
 msgstr "Membros com níveis de poder atribuídos"
 
@@ -4081,13 +4132,13 @@ msgstr ""
 "pesquisa"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:44
-msgid "Room Actions"
-msgstr "Ações de sala"
+msgid "Message Actions"
+msgstr "Ações de mensagem"
 
 #. Translators: value used to assign room member roles.
 #: src/session_view/room_details/permissions/permissions_subpage.blp:46
-msgid "Power level required to perform different actions in the room"
-msgstr "Nível de poder requerido para realizar diferentes ações na sala"
+msgid "Power level required to perform message-related actions"
+msgstr "Nível de poder requerido para realizar ações relacionadas às mensagens"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:49
 msgid "Send Messages"
@@ -4105,69 +4156,78 @@ msgstr "Remover mensagens de outros membros"
 msgid "Notify Entire Room"
 msgstr "Notificar sala inteira"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:93
-msgid "Change Room Settings"
-msgstr "Mudar configurações de sala"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:94
+msgid "Room Settings Actions"
+msgstr "Ações de definições da sala"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:104
-msgid "Change Room Name"
-msgstr "Mudar nome da sala"
+#. Translators: value used to assign room member roles.
+#: src/session_view/room_details/permissions/permissions_subpage.blp:96
+msgid "Power level required to change room settings"
+msgstr "Nível de poder requerido para mudar as definições da sala"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:115
-msgid "Change Room Description"
-msgstr "Mudar descrição de sala"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:99
+msgid "Change Settings"
+msgstr "Mudar configurações"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:126
-msgid "Change Room Avatar"
-msgstr "Mudar avatar da sala"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:110
+msgid "Change Name"
+msgstr "Mudar nome"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:137
+#: src/session_view/room_details/permissions/permissions_subpage.blp:121
+msgid "Change Description"
+msgstr "Mudar descrição"
+
+#: src/session_view/room_details/permissions/permissions_subpage.blp:132
+msgid "Change Avatar"
+msgstr "Mudar avatar"
+
+#: src/session_view/room_details/permissions/permissions_subpage.blp:143
 msgid "Change Addresses"
 msgstr "Mudar Endereço"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:148
+#: src/session_view/room_details/permissions/permissions_subpage.blp:154
 msgid "Change Who Can Read History"
 msgstr "Mudar quem pode ler o histórico"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:170
+#: src/session_view/room_details/permissions/permissions_subpage.blp:176
 msgid "Change Permissions"
 msgstr "Mudar permissões"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:181
+#: src/session_view/room_details/permissions/permissions_subpage.blp:187
 msgid "Change Server Access Control List"
 msgstr "Mudar lista de controle de acesso do servidor"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:192
+#: src/session_view/room_details/permissions/permissions_subpage.blp:198
 msgid "Upgrade Room"
 msgstr "Atualizar sala"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:204
+#: src/session_view/room_details/permissions/permissions_subpage.blp:210
 msgid "Member Actions"
 msgstr "Ações do membro"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:206
+#: src/session_view/room_details/permissions/permissions_subpage.blp:212
 msgid "Power level required to perform different actions on room members"
 msgstr ""
 "Nível de poder requerido para performar diferentes ações em membros da sala"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:247
+#: src/session_view/room_details/permissions/permissions_subpage.blp:253
 msgid "Members Power Levels"
 msgstr "Níveis de poder dos membros"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:249
+#: src/session_view/room_details/permissions/permissions_subpage.blp:255
 msgid "Power levels defined for all members of the room"
 msgstr "Níveis de poder definidos para todos os membros da sala"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:253
-#: src/session_view/room_details/permissions/permissions_subpage.blp:267
+#: src/session_view/room_details/permissions/permissions_subpage.blp:259
+#: src/session_view/room_details/permissions/permissions_subpage.blp:273
 msgid "Default Power Level"
 msgstr "Nível de poder padrão"
 
-#: src/session_view/room_details/permissions/permissions_subpage.rs:584
+#: src/session_view/room_details/permissions/permissions_subpage.rs:585
 msgid "Could not save permissions"
 msgstr "Falha ao salvar permissões"
 
@@ -4264,23 +4324,29 @@ msgstr "Chamada efetuada."
 msgid "This is the start of the visible history"
 msgstr "Este é o início do histórico visível"
 
-#. Translators: This is a date format in the day divider without the
-#. year. For example, "Friday, May 5".
-#. Please use `-` before specifiers that add spaces on single
-#. digits. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/divider_row.rs:102
+#. Translators: This is a date format in the day divider
+#. without the year. For example, "Friday, May 5".
+#. Please use `-` before specifiers that add spaces on
+#. single digits.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/divider_row.rs:105
 msgid "%A, %B %-e"
 msgstr "%A, %-e de %B"
 
-#. Translators: This is a date format in the day divider with the
-#. year. For ex. "Friday, May 5, 2023".
-#. Please use `-` before specifiers that add spaces on single
-#. digits. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/divider_row.rs:108
+#. Translators: This is a date format in the day divider
+#. with the year. For ex. "Friday, May 5, 2023".
+#. Please use `-` before specifiers that add spaces on
+#. single digits.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/divider_row.rs:114
 msgid "%A, %B %-e, %Y"
 msgstr "%A, %-e de %B de %Y"
 
-#: src/session_view/room_history/divider_row.rs:115
+#: src/session_view/room_history/divider_row.rs:121
 msgid "New Messages"
 msgstr "Novas mensagens"
 
@@ -4323,48 +4389,52 @@ msgstr "_Propriedades"
 msgid "_Discard"
 msgstr "_Descartar"
 
-#: src/session_view/room_history/event_actions/context_menu.blp:98
+#: src/session_view/room_history/event_actions/context_menu.blp:96
+msgid "_Discard Edit"
+msgstr "_Descartar edições"
+
+#: src/session_view/room_history/event_actions/context_menu.blp:104
 msgid "Rep_ort…"
 msgstr "Rep_ortar…"
 
-#: src/session_view/room_history/event_actions/context_menu.blp:104
+#: src/session_view/room_history/event_actions/context_menu.blp:110
 msgid "Re_move"
 msgstr "Re_mover"
 
 #: src/session_view/room_history/event_actions/context_menu.rs:83
-#: src/session_view/sidebar/mod.rs:405
+#: src/session_view/sidebar/mod.rs:407
 msgid "Context Menu"
 msgstr "Menu de contexto"
 
-#: src/session_view/room_history/event_actions/group.rs:337
+#: src/session_view/room_history/event_actions/group.rs:355
 msgid "Thumbnail copied to clipboard"
 msgstr "Miniatura copiada para a área de transferência"
 
-#: src/session_view/room_history/event_actions/group.rs:511
+#: src/session_view/room_history/event_actions/group.rs:529
 msgid "Text copied to clipboard"
 msgstr "Texto copiado para a área de transferência"
 
-#: src/session_view/room_history/event_actions/group.rs:578
+#: src/session_view/room_history/event_actions/group.rs:596
 msgid "Remove Message?"
 msgstr "Remover mensagem?"
 
-#: src/session_view/room_history/event_actions/group.rs:580
+#: src/session_view/room_history/event_actions/group.rs:598
 msgid "Do you really want to remove this message? This cannot be undone."
 msgstr "Você realmente quer remover essa mensagem? Isso não pode ser desfeito."
 
-#: src/session_view/room_history/event_actions/group.rs:594
+#: src/session_view/room_history/event_actions/group.rs:612
 msgid "Could not remove message"
 msgstr "Falha ao remover a mensagem"
 
-#: src/session_view/room_history/event_actions/group.rs:609
+#: src/session_view/room_history/event_actions/group.rs:627
 msgid "Could not toggle reaction"
 msgstr "Falha ao alternar reação"
 
-#: src/session_view/room_history/event_actions/group.rs:641
+#: src/session_view/room_history/event_actions/group.rs:659
 msgid "Report Event?"
 msgstr "Reportar evento?"
 
-#: src/session_view/room_history/event_actions/group.rs:643
+#: src/session_view/room_history/event_actions/group.rs:661
 msgid ""
 "Reporting an event will send its unique ID to the administrator of your "
 "homeserver. The administrator will not be able to see the content of the "
@@ -4375,19 +4445,23 @@ msgstr ""
 "ou redigido."
 
 #. Translators: This is a verb, as in 'Report Event'.
-#: src/session_view/room_history/event_actions/group.rs:650
+#: src/session_view/room_history/event_actions/group.rs:668
 msgid "Report"
 msgstr "Reportar"
 
-#: src/session_view/room_history/event_actions/group.rs:668
+#: src/session_view/room_history/event_actions/group.rs:686
 msgid "Could not report event"
 msgstr "Falha ao reportar evento"
 
-#: src/session_view/room_history/event_actions/group.rs:688
+#: src/session_view/room_history/event_actions/group.rs:706
 msgid "Could not discard message"
 msgstr "Falha ao descartar mensagem"
 
-#: src/session_view/room_history/event_actions/group.rs:717
+#: src/session_view/room_history/event_actions/group.rs:730
+msgid "Could not discard edit"
+msgstr "Falha ao descartar edições"
+
+#: src/session_view/room_history/event_actions/group.rs:759
 msgid "Revoking invite…"
 msgstr "Revogando convite…"
 
@@ -4430,10 +4504,6 @@ msgstr "ID da sala copiada para a área de transferência"
 #: src/session_view/room_history/event_actions/properties_dialog.blp:75
 msgid "Sender ID"
 msgstr "ID do remetente"
-
-#: src/session_view/room_history/event_actions/properties_dialog.blp:85
-msgid "Show Profile"
-msgstr "Mostrar perfil"
 
 # A tradução de Timestamp para o português seria "Carimbo de Data/Hora", mas a achei ruim e muito grande, e como muito do conteúdo da internet na rede nacional usa neste no original, descedi mantela assim.
 #: src/session_view/room_history/event_actions/properties_dialog.blp:96
@@ -4495,17 +4565,23 @@ msgstr "Enviado às {time}"
 
 #. Translators: this is a date and a time in 12h format.
 #. For example, "May 5 at 01:20 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/member_timestamp/row.rs:109
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/member_timestamp/row.rs:112
 msgid "%B %-e at %I:%M %p"
 msgstr "%B %-e às %I:%M %p"
 
 #. Translators: this is a date and a time in 24h format.
 #. For example, "May 5 at 13:20".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/member_timestamp/row.rs:115
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/member_timestamp/row.rs:121
 msgid "%B %-e at %H:%M"
 msgstr "%B %-e às %H:%M"
 
@@ -4541,7 +4617,7 @@ msgstr "Arquivo: {filename}"
 msgid "User Location"
 msgstr "Local do usuário"
 
-#: src/session_view/room_history/message_row/location.rs:91
+#: src/session_view/room_history/message_row/location.rs:125
 msgid "Location is invalid and cannot be displayed"
 msgstr "Localização é inválida e não pode ser mostrada"
 
@@ -4572,8 +4648,8 @@ msgstr "Editado"
 msgid "Show Sender Profile"
 msgstr "Mostrar perfil do remetente"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/message_row/reaction/mod.rs:200
 #, rust-format
 msgid "1 member reacted with {reaction_key}"
@@ -4595,12 +4671,12 @@ msgid "In Reply To"
 msgstr "Em resposta a"
 
 #. Translators: This is a verb, as in 'Mention user'.
-#: src/session_view/room_history/message_row/sender_name.rs:186
+#: src/session_view/room_history/message_row/sender_name.rs:187
 msgid "Mention"
 msgstr "Menção"
 
 #. Translators: this is the fallback title for an expander.
-#: src/session_view/room_history/message_row/text/widgets.rs:465
+#: src/session_view/room_history/message_row/text/widgets.rs:467
 msgid "Details"
 msgstr "Detalhes"
 
@@ -4612,42 +4688,42 @@ msgstr "Clique para pré-visualizar"
 msgid "Hide media preview"
 msgstr "Ocultar pré-visualização de mídia"
 
-#: src/session_view/room_history/message_row/visual_media.rs:553
+#: src/session_view/room_history/message_row/visual_media.rs:554
 msgid "Image"
 msgstr "Imagem"
 
-#: src/session_view/room_history/message_row/visual_media.rs:554
+#: src/session_view/room_history/message_row/visual_media.rs:555
 msgid "Sticker"
 msgstr "Adesivo"
 
-#: src/session_view/room_history/message_row/visual_media.rs:555
+#: src/session_view/room_history/message_row/visual_media.rs:556
 msgid "Video"
 msgstr "Vídeo"
 
-#: src/session_view/room_history/message_row/visual_media.rs:560
+#: src/session_view/room_history/message_row/visual_media.rs:561
 #, rust-format
 msgid "Image: {filename}"
 msgstr "Imagem: {filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:563
+#: src/session_view/room_history/message_row/visual_media.rs:564
 #, rust-format
 msgid "Sticker: {filename}"
 msgstr "Adesivo: {filename}"
 
 # name = nome da sala
 # O conteúdo entre chaves é uma variável e NÃO PODE ser traduzida
-#: src/session_view/room_history/message_row/visual_media.rs:566
+#: src/session_view/room_history/message_row/visual_media.rs:567
 #, rust-format
 msgid "Video: {filename}"
 msgstr "Vídeo: {filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:740
-#: src/utils/media/image/mod.rs:932
+#: src/session_view/room_history/message_row/visual_media.rs:744
+#: src/utils/media/image/mod.rs:933
 msgid "Could not retrieve media"
 msgstr "Falha ao recuperar a mídia"
 
-#: src/session_view/room_history/message_row/visual_media.rs:789
-#: src/utils/media/image/mod.rs:934
+#: src/session_view/room_history/message_row/visual_media.rs:794
+#: src/utils/media/image/mod.rs:935
 msgid "An unexpected error occurred"
 msgstr "Ocorreu um erro desconhecido"
 
@@ -4656,11 +4732,11 @@ msgid "_Send"
 msgstr "_Enviar"
 
 # Desconheço se essa seria a tradução correta
-#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:685
+#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:689
 msgid "Public Room Mention Auto-completion"
 msgstr "Preenchimento automático de menção da sala pública"
 
-#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:687
+#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:691
 msgid "Room Member Mention Auto-completion"
 msgstr "Preenchimento automático de menção do membro da sala"
 
@@ -4699,93 +4775,94 @@ msgstr "Enviar mensagem"
 msgid "You don’t have permission to send messages to this room"
 msgstr "Você não tem permissão para enviar mensagens para esta sala"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:372
+#: src/session_view/room_history/message_toolbar/mod.rs:373
 msgid "The conversation continues in a new room"
 msgstr "A conversa continua em uma nova sala"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:374
+#: src/session_view/room_history/message_toolbar/mod.rs:375
 msgid "The conversation has ended"
 msgstr "A conversa acabou"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name. In this string, 'Reply' is a noun.
-#: src/session_view/room_history/message_toolbar/mod.rs:540
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. In this string, 'Reply' is a
+#. noun.
+#: src/session_view/room_history/message_toolbar/mod.rs:543
 #, rust-format
 msgid "Reply to {user}"
 msgstr "Responder a {user}"
 
 #. / Update the displayed related event for the given edit.
 #. Translators: In this string, 'Edit' is a noun.
-#: src/session_view/room_history/message_toolbar/mod.rs:558
+#: src/session_view/room_history/message_toolbar/mod.rs:561
 msgctxt "room-history"
 msgid "Edit"
 msgstr "Edição"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:735
+#: src/session_view/room_history/message_toolbar/mod.rs:738
 msgid "Could not send reply"
 msgstr "Falha ao enviar resposta"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:751
+#: src/session_view/room_history/message_toolbar/mod.rs:772
 msgid "Could not send edit"
 msgstr "Falha ao enviar edição"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:762
+#: src/session_view/room_history/message_toolbar/mod.rs:783
 msgid "Could not send message"
 msgstr "Falha ao enviar mensagem"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:808
+#: src/session_view/room_history/message_toolbar/mod.rs:830
 msgid "Your Location"
 msgstr "Seu local"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/room_history/message_toolbar/mod.rs:868
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/message_toolbar/mod.rs:893
 #, rust-format
 msgid "User Location {geo_uri} at {iso8601_datetime}"
 msgstr "Local do usuário {geo_uri} em {iso8601_datetime}"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:890
+#: src/session_view/room_history/message_toolbar/mod.rs:915
 msgid "Could not send location"
 msgstr "Falha ao enviar local"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:897
+#: src/session_view/room_history/message_toolbar/mod.rs:922
 msgid "The location request has been cancelled"
 msgstr "A solicitação de local foi cancelada"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:898
+#: src/session_view/room_history/message_toolbar/mod.rs:923
 msgid "The location services are disabled"
 msgstr "O serviço de localização está desabilitado"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:899
+#: src/session_view/room_history/message_toolbar/mod.rs:924
 msgid "Could not retrieve current location"
 msgstr "Falha ao recuperar a localização atual"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:934
+#: src/session_view/room_history/message_toolbar/mod.rs:959
 msgid "Could not send file"
 msgstr "Falha ao enviar arquivo"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:988
+#: src/session_view/room_history/message_toolbar/mod.rs:1013
 msgid "Select File"
 msgstr "Selecionar um arquivo"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:990
+#: src/session_view/room_history/message_toolbar/mod.rs:1015
 msgid "Select"
 msgstr "Selecionar"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1005
+#: src/session_view/room_history/message_toolbar/mod.rs:1030
 msgid "Could not open file"
 msgstr "Falha ao abrir o arquivo"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1031
-#: src/session_view/room_history/message_toolbar/mod.rs:1039
+#: src/session_view/room_history/message_toolbar/mod.rs:1056
+#: src/session_view/room_history/message_toolbar/mod.rs:1064
 msgid "Error reading file"
 msgstr "Erro ao ler o arquivo"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1100
+#: src/session_view/room_history/message_toolbar/mod.rs:1125
 msgid "Error getting image from clipboard"
 msgstr "Erro ao pegar imagem da área de transferência"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1117
+#: src/session_view/room_history/message_toolbar/mod.rs:1142
 msgid "Error getting file from clipboard"
 msgstr "Erro ao pegar arquivo da área de transferência"
 
@@ -4836,43 +4913,43 @@ msgstr "Rolar à parte inferior"
 msgid "Drop Here to Send"
 msgstr "Solte aqui para enviar"
 
-#: src/session_view/room_history/mod.rs:422
+#: src/session_view/room_history/mod.rs:424
 msgid "Error getting file from drop"
 msgstr "Erro ao obter arquivo largado"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/room_history/mod.rs:1027
-#: src/session_view/sidebar/row.rs:747
+#: src/session_view/room_history/mod.rs:1031
+#: src/session_view/sidebar/row.rs:744
 #, rust-format
 msgid "Could not leave {room}"
 msgstr "Falha ao deixar {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a
 #. variable name.
-#: src/session_view/room_history/mod.rs:1050
-#: src/session_view/sidebar/row.rs:736
+#: src/session_view/room_history/mod.rs:1054
+#: src/session_view/sidebar/row.rs:733
 #, rust-format
 msgid "Could not join {room}"
 msgstr "Não pôde entrar em {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/room_history/mod.rs:1067
-#: src/session_view/sidebar/row.rs:780
+#: src/session_view/room_history/mod.rs:1071
+#: src/session_view/sidebar/row.rs:777
 #, rust-format
 msgid "Could not forget {room}"
 msgstr "Falha em esquecer {room}"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_history/mod.rs:1111
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/mod.rs:1116
 #, rust-format
 msgid "There is a pending invite request"
 msgid_plural "There are {n} pending invite requests"
 msgstr[0] "Há uma solicitação de convite pendente"
 msgstr[1] "Há {n} solicitações de convite pendentes"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/read_receipts_list/mod.rs:257
 #, rust-format
 msgid "Seen by 1 member"
@@ -4881,8 +4958,8 @@ msgstr[0] "Visto por 1 membro"
 msgstr[1] "Visto por {n} membros"
 
 #. / Update the tooltip of this list for a single member.
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session_view/room_history/read_receipts_list/mod.rs:271
 #, rust-format
 msgid "Seen by {name}"
@@ -4892,10 +4969,10 @@ msgstr "Visto por {name}"
 msgid "This room is encrypted from this point on."
 msgstr "Esta sala está criptografada a partir deste ponto."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/state/content.rs:115
 #: src/session_view/room_history/state/content.rs:203
 #, rust-format
@@ -4912,8 +4989,8 @@ msgstr "Um evento de estado não suportado foi recebido."
 msgid "{user} joined this room."
 msgstr "{user} entrou na sala."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/state/content.rs:171
 #, rust-format
 msgid "{user} left the room."
@@ -4961,8 +5038,8 @@ msgstr "{user} rejeitou o convite."
 msgid "{sender} revoked the invitation for {user}."
 msgstr "{sender} revogou o convite a {user}."
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session_view/room_history/state/content.rs:239
 #, rust-format
 msgid "{user} requested to be invited to this room."
@@ -5037,10 +5114,10 @@ msgstr "A conversa iniciou em outra sala."
 msgid "The conversation starts here."
 msgstr "A conversa inicia aqui."
 
-#. Translators: This is a change in the room, not a change between
-#. rooms. Do NOT translate the content between '{' and '}', this
-#. is a variable name.
-#: src/session_view/room_history/state/group_row.rs:224
+#. Translators: This is a change in the room, not a change
+#. between rooms. Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/state/group_row.rs:225
 #, rust-format
 msgid "1 room change"
 msgid_plural "{n} room changes"
@@ -5051,15 +5128,15 @@ msgstr[1] "{n} mudanças na sala"
 msgid "Open Room Details"
 msgstr "Abrir detalhes da sala"
 
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/typing_row.rs:135
 #, rust-format
 msgid "{user} is typing…"
 msgstr "{user} está digitando…"
 
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/typing_row.rs:142
 #, rust-format
 msgid "{n} member is typing…"
@@ -5075,8 +5152,8 @@ msgstr "Falha ao aceitar verificação"
 msgid "Could not decline verification"
 msgstr "Falha ao declinar verificação"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/verification_info_bar.rs:166
 #, rust-format
 msgid "{user_name} wants to be verified"
@@ -5166,53 +5243,55 @@ msgstr "Lista de salas"
 msgid "Allows to navigate between rooms"
 msgstr "Permite navegar entre salas"
 
-#: src/session_view/sidebar/mod.rs:353
+#: src/session_view/sidebar/mod.rs:355
 msgid "No crypto identity"
 msgstr "Nenhuma identidade criptográfica"
 
-#: src/session_view/sidebar/mod.rs:355
+#: src/session_view/sidebar/mod.rs:357
 msgid "Crypto identity incomplete"
 msgstr "Identidade criptográfica incompleta"
 
-#: src/session_view/sidebar/mod.rs:359
+#: src/session_view/sidebar/mod.rs:361
 msgid "Account recovery disabled"
 msgstr "Recuperação de conta desativada"
 
-#: src/session_view/sidebar/mod.rs:362
+#: src/session_view/sidebar/mod.rs:364
 msgid "Account recovery incomplete"
 msgstr "Recuperação de conta incompleta"
 
-#. Translators: A "call room" is a room where an audio or video call
-#. is always active, that users can join and leave at any time.
-#: src/session_view/sidebar/room_row.rs:257
+#. Translators: A "call room" is a room where an audio or video
+#. call is always active, that users can join and leave at any
+#. time.
+#: src/session_view/sidebar/room_row.rs:258
 msgid "Call room"
 msgstr "Sala de ligação"
 
-#: src/session_view/sidebar/room_row.rs:262
+#: src/session_view/sidebar/room_row.rs:263
 msgid "Direct chat"
 msgstr "Bate-papo direto"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers for "call rooms".
-#. A "call room" is a room where an audio or video call is always active,
-#. that users can join and leave at any time.
-#: src/session_view/sidebar/room_row.rs:289
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. for "call rooms". A "call room" is a room where an audio
+#. or video call is always active, that users can join and
+#. leave at any time.
+#: src/session_view/sidebar/room_row.rs:291
 #, rust-format
 msgid "{name} (call room)"
 msgstr "{name} (sala de ligação)"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers when a room is a direct chat with
-#. another user.
-#: src/session_view/sidebar/room_row.rs:297
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. when a room is a direct chat with another user.
+#: src/session_view/sidebar/room_row.rs:299
 #, rust-format
 msgid "Direct chat with {name}"
 msgstr "Conversa direta com {name}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers when a room has notifications
-#. for unread messages.
-#: src/session_view/sidebar/room_row.rs:309
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. when a room has notifications for unread messages.
+#: src/session_view/sidebar/room_row.rs:311
 #, rust-format
 msgid "1 notification"
 msgid_plural "{count} notifications"
@@ -5220,27 +5299,27 @@ msgstr[0] "1 notificação"
 msgstr[1] "{count} notificações"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/sidebar/row.rs:756
+#: src/session_view/sidebar/row.rs:753
 #, rust-format
 msgid "Could not move {room} from {previous_category} to {new_category}"
 msgstr "Falha ao mover {room} de {previous_category} para {new_category}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/sidebar/row.rs:798
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/sidebar/row.rs:795
 #, rust-format
 msgid "Could not mark {room} as direct chat"
 msgstr "Falha ao marcar {room} como conversa direta"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/sidebar/row.rs:803
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/sidebar/row.rs:800
 #, rust-format
 msgid "Could not unmark {room} as direct chat"
 msgstr "Falha ao desmarcar {room} como conversa direta"
 
-#. Translators: This is an action to join a room and put it in the "Favorites"
-#. section.
+#. Translators: This is an action to join a room and put it
+#. in the "Favorites" section.
 #: src/session_view/sidebar/section_row.rs:124
 msgid "Join Room as Favorite"
 msgstr "Entrar na sala como favorita"
@@ -5249,8 +5328,8 @@ msgstr "Entrar na sala como favorita"
 msgid "Join Room"
 msgstr "Entrar na sala"
 
-#. Translators: This is an action to join a room and put it in the "Low
-#. Priority" section.
+#. Translators: This is an action to join a room and put it
+#. in the "Low Priority" section.
 #: src/session_view/sidebar/section_row.rs:128
 msgid "Join Room as Low Priority"
 msgstr "Entrar na sala como baixa prioridade"
@@ -5280,8 +5359,8 @@ msgstr "Sair da sala"
 msgid "Move to Favorites"
 msgstr "Mover para favoritos"
 
-#. Translators: This is an action to rejoin a room and put it in the "Favorites"
-#. section.
+#. Translators: This is an action to rejoin a room and put
+#. it in the "Favorites" section.
 #: src/session_view/sidebar/section_row.rs:153
 msgid "Rejoin Room as Favorite"
 msgstr "Entrar novamente na sala como favorita"
@@ -5290,8 +5369,8 @@ msgstr "Entrar novamente na sala como favorita"
 msgid "Rejoin Room"
 msgstr "Entrar novamente na sala"
 
-#. Translators: This is an action to rejoin a room and put it in the "Low
-#. Priority" section.
+#. Translators: This is an action to rejoin a room and put
+#. it in the "Low Priority" section.
 #: src/session_view/sidebar/section_row.rs:157
 msgid "Rejoin Room as Low Priority"
 msgstr "Entrar novamente na sala como baixa prioridade"
@@ -5398,8 +5477,8 @@ msgstr "Credenciais inválidas."
 msgid "Account deactivated."
 msgstr "Conta desativada."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/user_facing_error.rs:43
 #, rust-format
 msgid "Rate limit exceeded, retry in 1 second."
@@ -5440,7 +5519,7 @@ msgstr "Falha ao abrir o armazenamento."
 msgid "Voice Message"
 msgstr "Mensagem de áudio"
 
-#: src/utils/matrix/media_message.rs:125
+#: src/utils/matrix/media_message.rs:126
 #, rust-format
 msgid "Voice Message From {datetime}"
 msgstr "Mensagem de áudio de {datetime}"
@@ -5453,7 +5532,7 @@ msgstr "Não foi possível gerar um ID de sessão única"
 msgid "Could not access the session tokens"
 msgstr "Não foi possível acessar aos tokens da sessão"
 
-#: src/utils/media/image/mod.rs:933
+#: src/utils/media/image/mod.rs:934
 msgid "Image format not supported"
 msgstr "Arquivo de imagem não suportado"
 

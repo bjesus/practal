@@ -14,7 +14,7 @@ pre-commit-checks:
 # Checks needing dependencies in the Flatpak runtime
 flatpak-checks:
   extends:
-    - .remove_build_only_modules
+    - .build_environment
   stage: check
   image: 'quay.io/gnome_infrastructure/gnome-runtime-images:gnome-master'
   tags:

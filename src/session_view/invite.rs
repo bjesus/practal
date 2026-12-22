@@ -4,7 +4,7 @@ use gtk::{glib, glib::clone};
 
 use crate::{
     components::{
-        Avatar, AvatarImageSafetySetting, LabelWithWidgets, LoadingButton, Pill,
+        Avatar, AvatarImageSafetySetting, LabelWithWidgets, LoadingButton, Pill, UserProfileDialog,
         confirm_leave_room_dialog,
     },
     gettext_f,
@@ -35,6 +35,8 @@ mod imp {
         room_topic: TemplateChild<gtk::Label>,
         #[template_child]
         inviter: TemplateChild<LabelWithWidgets>,
+        #[template_child]
+        inviter_profile_button: TemplateChild<gtk::Button>,
         #[template_child]
         accept_button: TemplateChild<LoadingButton>,
         #[template_child]
@@ -148,8 +150,9 @@ mod imp {
                         let category = room.category();
 
                         if category == RoomCategory::Left {
-                            // We declined the invite or the invite was retracted, we should close
-                            // the room if it is opened.
+                            // We declined the invite or the invite was
+                            // retracted, we should close the room if it is
+                            // opened.
                             let Some(session) = room.session() else {
                                 return;
                             };
@@ -184,8 +187,8 @@ mod imp {
                     );
 
                     let label = gettext_f(
-                        // Translators: Do NOT translate the content between '{' and '}', these
-                        // are variable names.
+                        // Translators: Do NOT translate the content between '{'
+                        // and '}', these are variable names.
                         "{user_name} ({user_id}) invited you",
                         &[
                             ("user_name", LabelWithWidgets::PLACEHOLDER),
@@ -197,6 +200,9 @@ mod imp {
                         .set_label_and_widgets(label, vec![pill.clone()]);
                 }
             }
+
+            self.inviter_profile_button
+                .set_visible(room.as_ref().is_some_and(|room| room.inviter().is_some()));
 
             // Keep a strong reference to the members list.
             self.room_members
@@ -213,6 +219,18 @@ mod imp {
 
             self.decline_button.set_is_loading(false);
             self.decline_button.set_sensitive(true);
+        }
+
+        /// View the profile of the inviter.
+        #[template_callback]
+        fn view_inviter_profile(&self) {
+            let Some(inviter) = self.room.borrow().as_ref().and_then(Room::inviter) else {
+                return;
+            };
+
+            let dialog = UserProfileDialog::new();
+            dialog.set_room_member(inviter);
+            dialog.present(Some(&*self.obj()));
         }
 
         /// Accept the invite.
@@ -266,7 +284,8 @@ mod imp {
             let ignored_inviter = response.ignore_inviter.then(|| room.inviter()).flatten();
 
             let closed = if room.change_category(TargetRoomCategory::Left).await.is_ok() {
-                // A room where we were invited is usually empty so just close it.
+                // A room where we were invited is usually empty so just close
+                // it.
                 let _ = obj.activate_action("session.close-room", None);
                 true
             } else {
@@ -289,7 +308,8 @@ mod imp {
                 if inviter.upcast::<User>().ignore().await.is_err() {
                     toast!(obj, gettext("Could not ignore user"));
                 } else if !closed {
-                    // Ignoring the user should remove the room from the sidebar so close it.
+                    // Ignoring the user should remove the room from the sidebar
+                    // so close it.
                     let _ = obj.activate_action("session.close-room", None);
                 }
             }

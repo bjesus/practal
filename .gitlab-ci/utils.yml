@@ -1,7 +1,8 @@
 # Utilities to include in other jobs.
 
-# Remove the Flatpak modules that are only necessary when building the app with meson.
-.remove_build_only_modules:
+# Edit the Flatpak manifest to set up the meson build environment.
+# Removes the Flatpak modules that are only necessary when building the app.
+.build_environment:
   variables:
     # JSON array of the names of the Flatpak modules to remove.
     MODULES_TO_REMOVE: '["grass"]'

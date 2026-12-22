@@ -1,6 +1,6 @@
 # Notice
 
-This directory contains a modified copy of `ruma-client-api` 0.25.2 from the
+This directory contains a modified copy of `ruma-client-api` 0.26.0 from the
 [Ruma project](https://github.com/ruma/ruma), licensed under the MIT license
 (see `LICENSE`). Copyright (c) Ruma Contributors.
 

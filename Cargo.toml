@@ -1,6 +1,6 @@
 [package]
 name = "practal"
-version = "14.3.19"
+version = "15.0.20"
 authors = [
     "Julian Sparber <julian@sparber.net>",
     "Fractal contributors",
@@ -39,13 +39,13 @@ fast-floe = "0.3.5"
 futures-channel = "0.3"
 futures-util = "0.3"
 geo-uri = "0.2"
-gettext-rs = { version = "0.8", features = ["gettext-system"] }
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
 indexmap = "2"
-linkify = "0.11"
+linkify = "0.12"
 mime = "0.3"
 mime_guess = "2"
 pulldown-cmark = "0.13"
-qrcode = { version = "0.14", default-features = false }
+qrcode = { version = "0.15", default-features = false }
 quick_cache = "0.7"
 rand = "0.10"
 regex = "1"
@@ -81,9 +81,9 @@ sourceview = { version = "0.11", package = "sourceview5" }
 spelling = { git = "https://gitlab.gnome.org/World/Rust/libspelling-rs.git", rev = "24ee693fa24a35319f7ffa4f6a6db8e9f059d52c", package = "libspelling" }
 
 [dependencies.matrix-sdk]
-# version = "0.19"
-git = "https://github.com/matrix-org/matrix-rust-sdk.git"
-rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
+version = "0.21"
+# git = "https://github.com/matrix-org/matrix-rust-sdk.git"
+# rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
 default-features = false
 features = [
     "automatic-room-key-forwarding",
@@ -97,31 +97,29 @@ features = [
 ]
 
 [dependencies.matrix-sdk-store-encryption]
-# version = "0.19"
-git = "https://github.com/matrix-org/matrix-rust-sdk.git"
-rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
+version = "0.21"
+# git = "https://github.com/matrix-org/matrix-rust-sdk.git"
+# rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
 
 [dependencies.matrix-sdk-crypto]
-git = "https://github.com/matrix-org/matrix-rust-sdk.git"
-rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
+version = "0.21"
 default-features = false
 
 [dependencies.matrix-sdk-sqlite]
-git = "https://github.com/matrix-org/matrix-rust-sdk.git"
-rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
+version = "0.21"
 default-features = false
 features = ["crypto-store"]
 
 [dependencies.matrix-sdk-ui]
-# version = "0.19"
-git = "https://github.com/matrix-org/matrix-rust-sdk.git"
-rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
+version = "0.21"
+# git = "https://github.com/matrix-org/matrix-rust-sdk.git"
+# rev = "2d6248ed00e5ddbac3d016200021ec9c733412e1"
 default-features = false
 
 [dependencies.ruma]
-# version = "0.17"
-git = "https://github.com/ruma/ruma.git"
-rev = "f99fc5c53a7ee3057a9203f76a0ad12839d67be6"
+version = "0.18"
+# git = "https://github.com/ruma/ruma.git"
+# rev = "f99fc5c53a7ee3057a9203f76a0ad12839d67be6"
 features = [
     "client-api-c",
     "compat-arbitrary-length-ids",
@@ -175,7 +173,7 @@ sourceview5-sys = { version = "0.11" }
 
 # Patch ruma-events to allow optional `hashes` on EncryptedFile (MSC4571 / FLOE),
 # and ruma-client-api to allow missing `events` in sync v3 `Timeline` (sent by Beeper).
-[patch."https://github.com/ruma/ruma.git"]
+[patch.crates-io]
 ruma-events = { path = "patches/ruma-events" }
 ruma-client-api = { path = "patches/ruma-client-api" }
 

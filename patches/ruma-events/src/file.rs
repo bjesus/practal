@@ -180,10 +180,6 @@ pub struct EncryptedContent {
     /// A map from an algorithm name to a hash of the ciphertext.
     ///
     /// Clients should support the SHA-256 hash, which uses the key sha256.
-    ///
-    /// Optional during deserialization to support MSC4571 / FLOE (`com.beeper.floe.v1`)
-    /// encrypted attachments where `hashes` may be omitted.
-    #[serde(default)]
     pub hashes: EncryptedFileHashes,
 }
 

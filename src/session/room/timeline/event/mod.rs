@@ -310,34 +310,52 @@ mod imp {
             self.item().original_json().is_some()
         }
 
+        fn send_state_to_message_state(
+            &self,
+            send_state: &EventSendState,
+            request: &str,
+        ) -> Option<MessageState> {
+            match send_state {
+                EventSendState::NotSentYet { .. } => Some(MessageState::Sending),
+                EventSendState::SendingFailed {
+                    error,
+                    is_recoverable,
+                } => {
+                    if !matches!(
+                        self.state.get(),
+                        MessageState::PermanentError | MessageState::RecoverableError,
+                    ) {
+                        error!("Could not send {request}: {error}");
+                    }
+
+                    let new_state = if *is_recoverable {
+                        MessageState::RecoverableError
+                    } else {
+                        MessageState::PermanentError
+                    };
+
+                    Some(new_state)
+                }
+                EventSendState::Sent { .. } => None,
+            }
+        }
+
         /// Compute the current state of this event.
         fn compute_state(&self) -> MessageState {
             let item = self.item();
 
-            if let Some(send_state) = item.send_state() {
-                match send_state {
-                    EventSendState::NotSentYet { .. } => return MessageState::Sending,
-                    EventSendState::SendingFailed {
-                        error,
-                        is_recoverable,
-                    } => {
-                        if !matches!(
-                            self.state.get(),
-                            MessageState::PermanentError | MessageState::RecoverableError,
-                        ) {
-                            error!("Could not send message: {error}");
-                        }
+            // The state of the event itself, if it is a local echo.
+            if let Some(send_state) = item.send_state()
+                && let Some(state) = self.send_state_to_message_state(send_state, "message")
+            {
+                return state;
+            }
 
-                        let new_state = if *is_recoverable {
-                            MessageState::RecoverableError
-                        } else {
-                            MessageState::PermanentError
-                        };
-
-                        return new_state;
-                    }
-                    EventSendState::Sent { .. } => {}
-                }
+            // The state of our own edit of this event, if it was not sent yet.
+            if let Some(send_state) = item.edit_send_state()
+                && let Some(state) = self.send_state_to_message_state(send_state, "edit")
+            {
+                return state;
             }
 
             if item.content().is_edited() {
@@ -688,8 +706,8 @@ impl Event {
                 true
             }
             TimelineItemContent::OtherState(other_state) => {
-                // `m.room.create` should only occur once per room and it has special rendering
-                // so we do not group it.
+                // `m.room.create` should only occur once per room and it has
+                // special rendering so we do not group it.
                 !matches!(
                     other_state.content(),
                     AnyOtherStateEventContentChange::RoomCreate(_)
@@ -830,7 +848,8 @@ impl Event {
             return false;
         }
 
-        // Finally, check that the current permissions allow us to send messages.
+        // Finally, check that the current permissions allow us to send
+        // messages.
         self.room().permissions().can_send_message()
     }
 
@@ -846,7 +865,8 @@ impl Event {
             return false;
         }
 
-        // Finally, check that the current permissions allow us to send messages.
+        // Finally, check that the current permissions allow us to send
+        // messages.
         self.room().permissions().can_send_reaction()
     }
 
@@ -856,8 +876,8 @@ impl Event {
     /// deserialize.
     pub(crate) fn can_be_redacted(&self) -> bool {
         let Some(raw) = self.raw() else {
-            // Events without raw JSON are already redacted events, and events that are not
-            // sent yet, we can ignore them.
+            // Events without raw JSON are already redacted events, and events
+            // that are not sent yet, we can ignore them.
             return false;
         };
 

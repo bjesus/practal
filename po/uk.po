@@ -3,22 +3,22 @@
 # This file is distributed under the same license as the fractal package.
 #
 # Artem Polishchuk <ego.cordatus@gmail.com>, 2019.
-# Yuri Chornoivan <yurchor@ukr.net>, 2020, 2021, 2022, 2023, 2024, 2025, 2026.
+# SPDX-FileCopyrightText: 2020, 2021, 2022, 2023, 2024, 2025, 2026 Yuri Chornoivan <yurchor@ukr.net>
 msgid ""
 msgstr ""
 "Project-Id-Version: fractal master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/World/fractal/issues\n"
-"POT-Creation-Date: 2026-05-27 15:22+0000\n"
-"PO-Revision-Date: 2026-05-31 19:18+0300\n"
+"POT-Creation-Date: 2026-11-30 09:16+0000\n"
+"PO-Revision-Date: 2026-12-01 15:39+0200\n"
 "Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
 "Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n"
-"%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Lokalize 23.04.3\n"
+"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n%10>="
+"2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Generator: Lokalize 25.12.1\n"
 
 #: data/org.gnome.Fractal.desktop.in.in:2
 #: data/org.gnome.Fractal.metainfo.xml.in.in:7
@@ -138,6 +138,10 @@ msgstr ""
 "Працюйте у декількох облікових записах одночасно (із підтримкою єдиного "
 "входу в усі одразу)"
 
+#: data/org.gnome.Fractal.metainfo.xml.in.in:31 src/application.rs:244
+msgid "The Fractal Team"
+msgstr "Команда «Fractal»"
+
 #: data/org.gnome.Fractal.metainfo.xml.in.in:39
 msgid "Fractal’s main window"
 msgstr "Головне вікно Fractal"
@@ -176,14 +180,16 @@ msgstr "Файл"
 msgid "Choose…"
 msgstr "Вибрати…"
 
+#. Translators: 'Room encryption keys' are encryption keys for
+#. all rooms.
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:150
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:151
 #: src/account_settings/encryption_page/mod.blp:150
 msgid "Export Room Encryption Keys"
 msgstr "Експортувати ключі шифрування кімнати"
 
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:153
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:154
 msgid ""
 "Exporting your room encryption keys allows you to make a backup to be able "
 "to decrypt your messages in end-to-end encrypted rooms on another device or "
@@ -194,7 +200,7 @@ msgstr ""
 "кімнатах із наскрізним шифруванням на іншому пристрої або за допомогою "
 "іншого клієнта Matrix."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:156
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:157
 msgid ""
 "The backup must be stored in a safe place and must be protected with a "
 "strong passphrase that will be used to encrypt the data."
@@ -202,18 +208,20 @@ msgstr ""
 "Резервну копію слід зберігати у безпечному місці і захищати складним "
 "паролем, який буде використано для шифрування даних."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:159
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:160
 msgid "Export Keys"
 msgstr "Експортувати ключі"
 
+#. Translators: 'Room encryption keys' are encryption keys for
+#. all rooms.
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:162
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:164
 #: src/account_settings/encryption_page/mod.blp:159
 msgid "Import Room Encryption Keys"
 msgstr "Імпортувати ключі шифрування кімнати"
 
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:165
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:167
 msgid ""
 "Importing your room encryption keys allows you to decrypt your messages in "
 "end-to-end encrypted rooms with a previous backup from a Matrix client."
@@ -222,46 +230,46 @@ msgstr ""
 "розшифровувати ваші повідомлення у кімнатах із наскрізним шифруванням за "
 "допомогою раніше створеної резервної копії з клієнта Matrix."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:168
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:170
 msgid "Enter the passphrase provided when the backup file was created."
 msgstr ""
 "Введіть пароль, який було встановлено при створенні файла резервної копії."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:171
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:173
 msgid "Import Keys"
 msgstr "Імпортувати ключі"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:184
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:186
 #: src/components/avatar/editable.rs:513
 msgid "Choose"
 msgstr "Вибрати"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:193
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:195
 msgid "fractal-encryption-keys"
 msgstr "ключі-шифрування-fractal"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:199
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:201
 msgid "Save Encryption Keys To…"
 msgstr "Зберегти ключі шифрування до…"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:202
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:204
 msgid "Import Encryption Keys From…"
 msgstr "Імпортувати ключі шифрування з…"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:215
-#: src/utils/matrix/media_message.rs:258
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:217
+#: src/utils/matrix/media_message.rs:259
 msgid "Could not access file"
 msgstr "Не вдалося отримати доступ до файла"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:244
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:246
 msgid "Passphrases do not match"
 msgstr "Паролі не збігаються"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:321
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:323
 msgid "Room encryption keys exported successfully"
 msgstr "Ключі шифрування кімнати успішно експортовано"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:327
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:329
 #, rust-format
 msgid "Imported 1 room encryption key"
 msgid_plural "Imported {n} room encryption keys"
@@ -270,16 +278,16 @@ msgstr[1] "Імпортовано {n} ключі шифрування кімна
 msgstr[2] "Імпортовано {n} ключів шифрування кімнат"
 msgstr[3] "Імпортовано {n} ключ шифрування кімнат"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:341
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:343
 msgid "Could not export the keys"
 msgstr "Не вдалося експортувати ключі"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:354
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:356
 msgid "The passphrase doesn't match the one used to export the keys."
 msgstr ""
 "Пароль не збігається із тим, який було використано при експортуванні ключів."
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:359
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:361
 msgid "Could not import the keys"
 msgstr "Не вдалося імпортувати ключі"
 
@@ -667,55 +675,55 @@ msgstr "Не вдалось завантажити файл"
 msgid "Could not upload avatar"
 msgstr "Не вдалося вивантажити аватар"
 
-#: src/account_settings/general_page/mod.rs:389
+#: src/account_settings/general_page/mod.rs:390
 #: src/session_view/room_details/edit_details_subpage.rs:236
 msgid "Could not change avatar"
 msgstr "Не вдалося змінити аватар"
 
-#: src/account_settings/general_page/mod.rs:406
+#: src/account_settings/general_page/mod.rs:407
 #: src/session_view/room_details/edit_details_subpage.rs:261
 msgid "Remove Avatar?"
 msgstr "Вилучити аватар?"
 
-#: src/account_settings/general_page/mod.rs:407
+#: src/account_settings/general_page/mod.rs:408
 msgid "Do you really want to remove your avatar?"
 msgstr "Ви дійсно хочете вилучити ваш аватар?"
 
-#: src/account_settings/general_page/mod.rs:410
+#: src/account_settings/general_page/mod.rs:411
 #: src/components/dialogs/message_dialogs.rs:58
 #: src/components/dialogs/message_dialogs.rs:323
 #: src/components/dialogs/message_dialogs.rs:409
-#: src/components/dialogs/message_dialogs.rs:469
-#: src/components/dialogs/message_dialogs.rs:491
-#: src/components/dialogs/message_dialogs.rs:513
+#: src/components/dialogs/message_dialogs.rs:470
+#: src/components/dialogs/message_dialogs.rs:492
+#: src/components/dialogs/message_dialogs.rs:514
 #: src/identity_verification_view/confirm_qr_code_page.blp:55
 #: src/session_view/room_details/edit_details_subpage.rs:267
-#: src/session_view/room_details/general_page.rs:1001
+#: src/session_view/room_details/general_page.rs:1025
 #: src/session_view/room_details/upgrade_dialog/mod.blp:134
-#: src/session_view/room_history/event_actions/group.rs:584
-#: src/session_view/room_history/event_actions/group.rs:648
+#: src/session_view/room_history/event_actions/group.rs:602
+#: src/session_view/room_history/event_actions/group.rs:666
 #: src/session_view/room_history/message_toolbar/mod.blp:72
 #: src/session_view/room_history/verification_info_bar.rs:177
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: src/account_settings/general_page/mod.rs:411
+#: src/account_settings/general_page/mod.rs:412
 #: src/components/dialogs/message_dialogs.rs:232
 #: src/session_view/room_details/edit_details_subpage.rs:268
-#: src/session_view/room_history/event_actions/group.rs:585
+#: src/session_view/room_history/event_actions/group.rs:603
 msgid "Remove"
 msgstr "Вилучити"
 
-#: src/account_settings/general_page/mod.rs:445
+#: src/account_settings/general_page/mod.rs:447
 #: src/session_view/room_details/edit_details_subpage.rs:293
 msgid "Could not remove avatar"
 msgstr "Не вдалося вилучити аватар"
 
-#: src/account_settings/general_page/mod.rs:494
+#: src/account_settings/general_page/mod.rs:496
 msgid "Name changed successfully"
 msgstr "Ім'я успішно змінено"
 
-#: src/account_settings/general_page/mod.rs:544
+#: src/account_settings/general_page/mod.rs:548
 msgid "Could not change display name"
 msgstr "Не вдалося змінити показане ім'я"
 
@@ -806,12 +814,12 @@ msgid "Could not add notification keyword"
 msgstr "Не вдалося додати ключове слово для сповіщень"
 
 #: src/account_settings/safety_page/ignored_users_subpage/ignored_user_row.blp:30
-#: src/components/user_page.rs:746
+#: src/components/user_page.rs:748
 msgid "Stop Ignoring"
 msgstr "Припинити ігнорування"
 
 #: src/account_settings/safety_page/ignored_users_subpage/ignored_user_row.rs:85
-#: src/components/user_page.rs:767
+#: src/components/user_page.rs:769
 msgid "Could not stop ignoring user"
 msgstr "Не вдалося припинити ігнорувати користувача"
 
@@ -1002,10 +1010,6 @@ msgstr "Перемкнути обліковий запис"
 msgid "_Add Account"
 msgstr "Д_одати обліковий запис"
 
-#: src/application.rs:244
-msgid "The Fractal Team"
-msgstr "Команда «Fractal»"
-
 #: src/application.rs:250
 msgid "© The Fractal Team"
 msgstr "© Команда «Fractal»"
@@ -1047,7 +1051,7 @@ msgstr "Попередження"
 
 #: src/components/action_button.blp:119 src/error_page.blp:9
 #: src/session_view/create_direct_chat_dialog/mod.blp:93
-#: src/session_view/explore/mod.blp:113 src/session_view/explore/mod.blp:117
+#: src/session_view/explore/mod.blp:108 src/session_view/explore/mod.blp:112
 #: src/session_view/room_details/invite_subpage/mod.blp:109
 #: src/session_view/room_details/invite_subpage/mod.blp:113
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:68
@@ -1182,12 +1186,12 @@ msgstr ""
 "Щоб продовжити, вам також треба скинути ваш ключ відновлення облікового "
 "запису"
 
-#: src/components/crypto/identity_setup_view.rs:415
+#: src/components/crypto/identity_setup_view.rs:416
 #: src/identity_verification_view/cancelled_page.rs:196
 msgid "Could not send a new verification request"
 msgstr "Не вдалося надіслати новий запит щодо перевірки"
 
-#: src/components/crypto/identity_setup_view.rs:467
+#: src/components/crypto/identity_setup_view.rs:468
 msgid "Could not create the crypto identity"
 msgstr "Не вдалося створити криптопрофіль"
 
@@ -1209,7 +1213,7 @@ msgid "Recovery Passphrase or Key"
 msgstr "Ключ або пароль для відновлення"
 
 #: src/components/crypto/recovery_setup_view.blp:77
-#: src/session_view/sidebar/mod.rs:362
+#: src/session_view/sidebar/mod.rs:364
 msgid "Recover"
 msgstr "Відновити"
 
@@ -1363,29 +1367,29 @@ msgstr ""
 "знадобиться цей пароль для відновлення вашого облікового запису, якщо ви "
 "втратите доступ до усіх ваших сеансів."
 
-#: src/components/crypto/recovery_setup_view.rs:330
+#: src/components/crypto/recovery_setup_view.rs:331
 msgid "The recovery passphrase or key is invalid"
 msgstr "Пароль або ключ відновлення є некоректним"
 
-#: src/components/crypto/recovery_setup_view.rs:333
+#: src/components/crypto/recovery_setup_view.rs:334
 msgid "Could not access recovery data"
 msgstr "Не вдалося отримати доступ до даних відновлення"
 
-#: src/components/crypto/recovery_setup_view.rs:384
+#: src/components/crypto/recovery_setup_view.rs:385
 msgid "Could not reset the crypto identity"
 msgstr "Не вдалося скинути криптопрофіль"
 
-#: src/components/crypto/recovery_setup_view.rs:437
-#: src/components/crypto/recovery_setup_view.rs:446
-#: src/components/crypto/recovery_setup_view.rs:471
+#: src/components/crypto/recovery_setup_view.rs:439
+#: src/components/crypto/recovery_setup_view.rs:448
+#: src/components/crypto/recovery_setup_view.rs:473
 msgid "Could not reset account recovery"
 msgstr "Не вдалося скинути відновлення облікового запису"
 
-#: src/components/crypto/recovery_setup_view.rs:506
+#: src/components/crypto/recovery_setup_view.rs:508
 msgid "Could not reset account recovery key"
 msgstr "Не вдалося скинути ключ відновлення облікового запису"
 
-#: src/components/crypto/recovery_setup_view.rs:544
+#: src/components/crypto/recovery_setup_view.rs:546
 msgid "Could not enable account recovery"
 msgstr "Не вдалося увімкнути відновлення облікового запису"
 
@@ -1421,11 +1425,11 @@ msgstr "_Скасувати"
 msgid "C_onfirm"
 msgstr "_Підтвердити"
 
-#: src/components/dialogs/auth/mod.rs:313
+#: src/components/dialogs/auth/mod.rs:318
 msgid "The password is invalid."
 msgstr "Пароль є некоректним."
 
-#: src/components/dialogs/auth/mod.rs:315 src/login/in_browser_page.rs:130
+#: src/components/dialogs/auth/mod.rs:320 src/login/mod.rs:629
 msgid "An unexpected error occurred."
 msgstr "Сталася неочікувана помилка."
 
@@ -1493,15 +1497,15 @@ msgstr ""
 "Усі повідомлення і запрошення, які надіслано цим користувачем, буде "
 "проігноровано"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:132
 #, rust-format
 msgid "Ban {user}?"
 msgstr "Заблокувати {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:136
 #, rust-format
 msgid ""
@@ -1514,19 +1518,19 @@ msgstr ""
 #. Translators: As in, 'Ban room member'.
 #: src/components/dialogs/message_dialogs.rs:139
 #: src/components/user_page.blp:142
-#: src/session_view/room_details/permissions/permissions_subpage.blp:234
+#: src/session_view/room_details/permissions/permissions_subpage.blp:240
 msgid "Ban"
 msgstr "Заблокувати"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:150
 #, rust-format
 msgid "Revoke Invite for {user}?"
 msgstr "Відкликати запрошення {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:157
 #, rust-format
 msgid ""
@@ -1536,8 +1540,8 @@ msgstr ""
 "Ви справді хочете відкликати запрошення для {user_id}? Цей користувач зможе "
 "згодом долучитися до кімнати власноруч."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:164
 #, rust-format
 msgid ""
@@ -1548,19 +1552,19 @@ msgstr ""
 "зможе долучитися до кімнати, доки хтось його хтось знову не запросить."
 
 #: src/components/dialogs/message_dialogs.rs:168
-#: src/components/user_page.rs:390
+#: src/components/user_page.rs:392
 msgid "Revoke Invite"
 msgstr "Відкликати запрошення"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:175
 #, rust-format
 msgid "Deny Access to {user}?"
 msgstr "Заборонити доступ для {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:181
 #, rust-format
 msgid "Are you sure you want to deny access to {user_id}?"
@@ -1575,8 +1579,8 @@ msgstr "Заборонити доступ"
 msgid "Kick {user}?"
 msgstr "Викинути {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:196
 #, rust-format
 msgid ""
@@ -1586,8 +1590,8 @@ msgstr ""
 "Ви справді хочете викинути {user_id}? Цей користувач зможе згодом долучитися "
 "до кімнати власноруч."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:203
 #, rust-format
 msgid ""
@@ -1599,20 +1603,20 @@ msgstr ""
 
 #. Translators: As in, 'Kick room member'.
 #: src/components/dialogs/message_dialogs.rs:207
-#: src/components/user_page.rs:393
-#: src/session_view/room_details/permissions/permissions_subpage.blp:222
+#: src/components/user_page.rs:395
+#: src/session_view/room_details/permissions/permissions_subpage.blp:228
 msgid "Kick"
 msgstr "Викинути"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:218
 #, rust-format
 msgid "Remove Messages Sent by {user}?"
 msgstr "Вилучити повідомлення, які надіслано {user}?"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:224
 #, rust-format
 msgid ""
@@ -1638,15 +1642,15 @@ msgstr[3] ""
 "хочете вилучити {n} повідомлення, яке надіслано {user_id}? Наслідки дії не "
 "може бути скасовано."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:238
 #, rust-format
 msgid "No Messages Sent by {user}"
 msgstr "Немає повідомлень, які надіслано {user}"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:244
 #, rust-format
 msgid ""
@@ -1658,12 +1662,12 @@ msgstr ""
 "журналі кімнати."
 
 #: src/components/dialogs/message_dialogs.rs:272
-#: src/session_view/room_history/event_actions/group.rs:630
+#: src/session_view/room_history/event_actions/group.rs:648
 msgid "Reason (optional)"
 msgstr "Причина (необов'язкова)"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:296
 #, rust-format
 msgid "Remove the latest message sent by the user"
@@ -1705,25 +1709,26 @@ msgstr ""
 "призведе до того, що користувачі не зможуть надсилати нові повідомлення до "
 "цієї кімнати."
 
-#. Translators: In this string, 'Mute' is a verb, as in 'Mute room member'.
-#: src/components/dialogs/message_dialogs.rs:411
+#. Translators: In this string, 'Mute' is a verb, as in 'Mute room
+#. member'.
+#: src/components/dialogs/message_dialogs.rs:412
 msgid "Mute"
 msgstr "Вимкнути"
 
 #. Translators: Do NOT translate the content between '{' and '}',
 #. this is a variable name.
-#: src/components/dialogs/message_dialogs.rs:440
+#: src/components/dialogs/message_dialogs.rs:441
 #, rust-format
 msgid "Promote {user}?"
 msgstr "Розширити повноваження {user}?"
 
-#: src/components/dialogs/message_dialogs.rs:444
+#: src/components/dialogs/message_dialogs.rs:445
 msgid "Promote Members?"
 msgstr "Розширити повноваження учасників?"
 
 #. Translators: Do NOT translate the content between '{' and '}',
 #. this is a variable name. The count cannot be zero.
-#: src/components/dialogs/message_dialogs.rs:453
+#: src/components/dialogs/message_dialogs.rs:454
 #, rust-format
 msgid ""
 "If you promote {user_id} to the same level as yours, you will not be able to "
@@ -1732,7 +1737,7 @@ msgstr ""
 "Якщо ви розширите повноваження {user_id} до ваших повноважень, ви не зможете "
 "надалі її або його звужувати."
 
-#: src/components/dialogs/message_dialogs.rs:458
+#: src/components/dialogs/message_dialogs.rs:459
 msgid ""
 "If you promote these members to the same level as yours, you will not be "
 "able to demote them in the future."
@@ -1740,16 +1745,16 @@ msgstr ""
 "Якщо ви розширите повноваження цих учасників до ваших повноважень, ви не "
 "зможете надалі їх звужувати."
 
-#: src/components/dialogs/message_dialogs.rs:470
+#: src/components/dialogs/message_dialogs.rs:471
 msgid "Promote"
 msgstr "Розширити повноваження"
 
 #. / Show a dialog to confirm the demotion of our own user.
-#: src/components/dialogs/message_dialogs.rs:479
+#: src/components/dialogs/message_dialogs.rs:480
 msgid "Demote Yourself?"
 msgstr "Обмежити себе?"
 
-#: src/components/dialogs/message_dialogs.rs:481
+#: src/components/dialogs/message_dialogs.rs:482
 msgid ""
 "Are you sure you want to lower your power level? You will need to ask "
 "another member with a higher power level to undo this."
@@ -1758,29 +1763,29 @@ msgstr ""
 "доведеться скористатися послугами іншого учасника з ширшими правами доступу "
 "до керування."
 
-#: src/components/dialogs/message_dialogs.rs:492
+#: src/components/dialogs/message_dialogs.rs:493
 msgid "Demote"
 msgstr "Звузити повноваження"
 
-#: src/components/dialogs/message_dialogs.rs:503
+#: src/components/dialogs/message_dialogs.rs:504
 msgid "Save Changes?"
 msgstr "Зберегти зміни?"
 
-#: src/components/dialogs/message_dialogs.rs:505
+#: src/components/dialogs/message_dialogs.rs:506
 msgid ""
 "This page contains unsaved changes. Changes which are not saved will be lost."
 msgstr ""
 "На цій сторінці містяться незбережені зміни. Зміни, які не було збережено, "
 "буде втрачено."
 
-#: src/components/dialogs/message_dialogs.rs:514
+#: src/components/dialogs/message_dialogs.rs:515
 msgid "Discard"
 msgstr "Відкинути"
 
-#: src/components/dialogs/message_dialogs.rs:515
+#: src/components/dialogs/message_dialogs.rs:516
 #: src/session_view/room_details/edit_details_subpage.blp:98
 #: src/session_view/room_details/history_viewer/file_row.rs:144
-#: src/utils/matrix/media_message.rs:233
+#: src/utils/matrix/media_message.rs:234
 msgid "Save"
 msgstr "Зберегти"
 
@@ -1789,7 +1794,7 @@ msgstr "Зберегти"
 msgid "Join a Room"
 msgstr "Увійти до кімнати"
 
-#: src/components/dialogs/room_preview.blp:19 src/login/greeter.blp:17
+#: src/components/dialogs/room_preview.blp:19 src/login/greeter.blp:16
 #: src/login/greeter.blp:20 src/session_view/media_viewer.blp:76
 #: src/session_view/media_viewer.blp:79
 #: src/session_view/room_details/edit_details_subpage.blp:15
@@ -1805,21 +1810,21 @@ msgstr "Введіть адресу або посилання, щоб викон
 
 #. Translators: This is a verb, as in 'Look up Room'.
 #: src/components/dialogs/room_preview.blp:90
-#: src/components/dialogs/room_preview.rs:242
+#: src/components/dialogs/room_preview.rs:258
 msgid "Look Up"
 msgstr "Шукати"
 
 #. Translators: This is a verb, as in 'View Room'.
-#: src/components/dialogs/room_preview.rs:239
-#: src/components/dialogs/room_preview.rs:347
+#: src/components/dialogs/room_preview.rs:255
+#: src/components/dialogs/room_preview.rs:363
 #: src/session_view/explore/public_room_row.rs:182
-#: src/session_view/room_history/message_toolbar/mod.rs:382
+#: src/session_view/room_history/message_toolbar/mod.rs:383
 #: src/session_view/room_history/mod.blp:82
 #: src/session_view/room_history/state/creation.blp:20
 msgid "View"
 msgstr "Перегляд"
 
-#: src/components/dialogs/room_preview.rs:302
+#: src/components/dialogs/room_preview.rs:318
 msgid ""
 "The room details cannot be previewed. It can be because the room is not "
 "known by the homeserver or because its details are private. You can still "
@@ -1829,9 +1834,9 @@ msgstr ""
 "те, що кімната не є відомою домашньому серверу, або те, що подробиці є "
 "конфіденційними. Попри це, ви можете до неї долучитися."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/components/dialogs/room_preview.rs:325
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/components/dialogs/room_preview.rs:341
 #: src/session_view/explore/public_room_row.rs:161
 #, rust-format
 msgid "1 member"
@@ -1841,14 +1846,14 @@ msgstr[1] "{n} учасники"
 msgstr[2] "{n} учасників"
 msgstr[3] "1 учасник"
 
-#: src/components/dialogs/room_preview.rs:349
+#: src/components/dialogs/room_preview.rs:365
 #: src/session_view/explore/public_room_row.rs:187
 msgid "Request an Invite"
 msgstr "Надіслати запит щодо запрошення"
 
-#: src/components/dialogs/room_preview.rs:351
+#: src/components/dialogs/room_preview.rs:367
 #: src/session_view/explore/public_room_row.rs:195
-#: src/session_view/room_history/message_toolbar/mod.rs:384
+#: src/session_view/room_history/message_toolbar/mod.rs:385
 msgid "Join"
 msgstr "Увійти"
 
@@ -1864,11 +1869,11 @@ msgstr "Призупинити"
 msgid "Play"
 msgstr "Відтворити"
 
-#: src/components/media/audio_player/mod.rs:387
+#: src/components/media/audio_player/mod.rs:388
 msgid "Error reading audio file"
 msgstr "Помилка під час читання звукового файла"
 
-#: src/components/media/audio_player/mod.rs:475
+#: src/components/media/audio_player/mod.rs:477
 msgid "Could not retrieve audio file"
 msgstr "Не вдалося отримати звуковий файл"
 
@@ -1911,7 +1916,6 @@ msgstr "Сповістити усю кімнату"
 
 #. Translators: As in 'Custom role'.
 #: src/components/power_level_selection/popover.blp:127
-#| msgid "Custom"
 msgctxt "role"
 msgid "Custom"
 msgstr "Нетипова"
@@ -1952,7 +1956,7 @@ msgstr "Рівень повноважень"
 #: src/components/user_page.blp:128 src/session_view/invite.blp:14
 #: src/session_view/invite.blp:39
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:145
-#: src/session_view/room_details/permissions/permissions_subpage.blp:210
+#: src/session_view/room_details/permissions/permissions_subpage.blp:216
 msgid "Invite"
 msgstr "Запросити"
 
@@ -1972,7 +1976,7 @@ msgstr "Безпека"
 #: src/components/user_page.blp:199
 #: src/identity_verification_view/accept_request_page.blp:66
 #: src/session_view/room_history/verification_info_bar.rs:172
-#: src/session_view/sidebar/mod.rs:355
+#: src/session_view/sidebar/mod.rs:357
 msgid "Verify"
 msgstr "Перевірити"
 
@@ -1985,7 +1989,7 @@ msgid "Create Direct Chat"
 msgstr "Створити безпосередній чат"
 
 #: src/components/user_page.rs:305
-#: src/session_view/create_direct_chat_dialog/mod.rs:202
+#: src/session_view/create_direct_chat_dialog/mod.rs:203
 msgid "Could not create a new Direct Chat"
 msgstr "Не вдалося розпочати безпосереднє спілкування"
 
@@ -1995,69 +1999,73 @@ msgid "In {room_name}"
 msgstr "У {room_name}"
 
 #. Translators: As in, 'The room member was invited'.
-#. Translators: This is singular, as in 'Invited Room Member'.
+#. Translators: This is singular, as in 'Invited Room
+#. Member'.
 #: src/components/user_page.rs:347
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:121
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:122
 msgctxt "member"
 msgid "Invited"
 msgstr "Запрошено"
 
 #. Translators: As in, 'The room member was banned'.
-#. Translators: This is singular, as in 'Banned Room Member'.
+#. Translators: This is singular, as in 'Banned Room
+#. Member'.
 #: src/components/user_page.rs:351
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:130
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:133
 msgctxt "member"
 msgid "Banned"
 msgstr "Заблоковано"
 
-#. Translators: As in, 'The room member requested an invite'.
-#: src/components/user_page.rs:355
+#. Translators: As in, 'The room member requested an
+#. invite'.
+#: src/components/user_page.rs:356
 msgctxt "member"
 msgid "Requested an Invite"
 msgstr "Надіслано запит щодо запрошення"
 
-#. Translators: As in, 'The room member has an unknown role'.
-#: src/components/user_page.rs:359
+#. Translators: As in, 'The room member has an unknown
+#. role'.
+#: src/components/user_page.rs:361
 msgctxt "member"
 msgid "Unknown"
 msgstr "Невідомий"
 
-#: src/components/user_page.rs:391
+#: src/components/user_page.rs:393
 msgid "Deny Request"
 msgstr "Відмовити у запиті"
 
-#: src/components/user_page.rs:499
+#: src/components/user_page.rs:501
 msgid "Could not change the role"
 msgstr "Не вдалося змінити роль"
 
-#: src/components/user_page.rs:520
+#: src/components/user_page.rs:522
 msgid "Could not invite user"
 msgstr "Не вдалося запросити користувача"
 
-#: src/components/user_page.rs:554
-#: src/session_view/room_history/event_actions/group.rs:722
+#: src/components/user_page.rs:556
+#: src/session_view/room_history/event_actions/group.rs:764
 msgid "Could not revoke invite of user"
 msgstr "Не вдалося відкликати запрошення користувача"
 
-#: src/components/user_page.rs:555
+#: src/components/user_page.rs:557
 msgid "Could not deny access to user"
 msgstr "Не вдалося заборонити доступ для користувача"
 
-#: src/components/user_page.rs:556
+#: src/components/user_page.rs:558
 msgid "Could not kick user"
 msgstr "Не вдалося викинути користувача"
 
-#: src/components/user_page.rs:602
+#: src/components/user_page.rs:604
 msgid "Could not ban user"
 msgstr "Не вдалося заблокувати користувача"
 
-#: src/components/user_page.rs:633
+#: src/components/user_page.rs:635
 msgid "Could not unban user"
 msgstr "Не вдалося розблокувати користувача"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/components/user_page.rs:681
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/components/user_page.rs:683
 #, rust-format
 msgid "Could not remove 1 message sent by the user"
 msgid_plural "Could not remove {n} messages sent by the user"
@@ -2066,32 +2074,32 @@ msgstr[1] "Не вдалося вилучити {n} повідомлення, я
 msgstr[2] "Не вдалося вилучити {n} повідомлень, які надіслано користувачем"
 msgstr[3] "Не вдалося вилучити {n} повідомлення, яке надіслано користувачем"
 
-#: src/components/user_page.rs:697
+#: src/components/user_page.rs:699
 msgid "Identity verified"
 msgstr "Профіль перевірено"
 
-#: src/components/user_page.rs:704
+#: src/components/user_page.rs:706
 msgid "Identity not verified"
 msgstr "Профіль не пройшов перевірки"
 
-#: src/components/user_page.rs:719
+#: src/components/user_page.rs:721
 msgid "Could not start user verification"
 msgstr "Не вдалося розпочати перевірку користувача"
 
-#: src/components/user_page.rs:744
+#: src/components/user_page.rs:746
 msgid "Ignored"
 msgstr "Ігноровано"
 
-#: src/components/user_page.rs:749
+#: src/components/user_page.rs:751
 msgid "Not Ignored"
 msgstr "Не ігноровано"
 
-#: src/components/user_page.rs:750
+#: src/components/user_page.rs:752
 msgid "Ignore"
 msgstr "Ігнорувати"
 
-#: src/components/user_page.rs:770 src/session_view/invite.rs:290
-#: src/session_view/sidebar/row.rs:770
+#: src/components/user_page.rs:772 src/session_view/invite.rs:309
+#: src/session_view/sidebar/row.rs:767
 msgid "Could not ignore user"
 msgstr "Не вдалося почати ігнорувати користувача"
 
@@ -2210,8 +2218,8 @@ msgstr "Надіслати новий запит"
 msgid "The verification was cancelled from the other session."
 msgstr "Перевірку було скасовано з іншого сеансу."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/identity_verification_view/cancelled_page.rs:146
 #, rust-format
 msgid "The verification was cancelled by {user}."
@@ -2280,8 +2288,8 @@ msgstr "Перевірити сеанс"
 msgid "Scan this QR code from the other session."
 msgstr "Скануйте цей QR-код з іншого сеансу."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/choose_method_page.rs:190
 #, rust-format
 msgid "Ask {user} to scan this QR code from their session."
@@ -2325,8 +2333,8 @@ msgstr ""
 msgid "Verification Complete"
 msgstr "Перевірку завершено"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/identity_verification_view/completed_page.rs:131
 #, rust-format
 msgid ""
@@ -2348,8 +2356,8 @@ msgstr "Підтвердити"
 msgid "Does the other session show a confirmation?"
 msgstr "Чи показано в іншому сеансі підтвердження?"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/confirm_qr_code_page.rs:135
 #, rust-format
 msgid "Does {user} see a confirmation on their session?"
@@ -2420,8 +2428,8 @@ msgstr ""
 "Було отримано запит щодо входу до системи, але підтримку жодного з методів, "
 "які запропоновано іншим клієнтом, не передбачено у «Fractal»."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/no_supported_methods_page.rs:151
 #, rust-format
 msgid ""
@@ -2430,8 +2438,8 @@ msgstr ""
 "Підтримку жодного з методів, які запропоновано клієнтом {user}, не "
 "передбачено у «Fractal»."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/no_supported_methods_page.rs:158
 #, rust-format
 msgid ""
@@ -2457,8 +2465,8 @@ msgstr ""
 "Вами успішно скановано QR-код. Можливо, вам доведеться підтвердити перевірку "
 "в іншому сеансі."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/identity_verification_view/qr_code_scanned_page.rs:124
 #, rust-format
 msgid ""
@@ -2535,8 +2543,8 @@ msgstr "Показати QR-код для скасування за допомо
 msgid "Scan the QR code displayed by the other session."
 msgstr "Скануйте QR-код, який показано в іншому сеансі."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/scan_qr_code_page.rs:163
 #, rust-format
 msgid "Scan the QR code shown on the device of {user}."
@@ -2570,15 +2578,15 @@ msgstr "Отримати з іншого пристрою"
 msgid "Accept the verification request from another session or device."
 msgstr "Прийняти запит щодо перевірки з іншого сеансу або пристрою."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/wait_for_other_page.rs:134
 #, rust-format
 msgid "Waiting for {user}"
 msgstr "Очікуємо на {user}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/wait_for_other_page.rs:140
 #, rust-format
 msgid "Ask {user} to accept the verification request."
@@ -2617,52 +2625,43 @@ msgstr "Уві_йти"
 msgid "_Create Account"
 msgstr "С_творити обліковий запис"
 
-#: src/login/homeserver_page.blp:103 src/login/method_page.blp:129
+#: src/login/homeserver_page.blp:105 src/login/method_page.blp:132
 msgid "Next"
 msgstr "Далі"
 
 #. Translators: As in 'Advanced Settings'.
-#: src/login/homeserver_page.blp:118
+#: src/login/homeserver_page.blp:121
 msgid "Advanced…"
 msgstr "Додатково…"
 
-#: src/login/homeserver_page.rs:102
+#: src/login/homeserver_page.rs:123
 msgid "Domain Name"
 msgstr "Назва домену"
 
-#: src/login/homeserver_page.rs:104
+#: src/login/homeserver_page.rs:125
 msgid "The domain of your Matrix homeserver, for example gnome.org"
 msgstr "Домен вашого домашнього сервера Matrix, наприклад gnome.org"
 
-#: src/login/homeserver_page.rs:107 src/login/method_page.blp:69
+#: src/login/homeserver_page.rs:128 src/login/method_page.blp:69
 msgid "Homeserver URL"
 msgstr "Адреса домашнього сервера"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/login/homeserver_page.rs:111
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/login/homeserver_page.rs:132
 #, rust-format
 msgid "The URL of your Matrix homeserver, for example {address}"
 msgstr "Адреса вашого домашнього сервера Matrix, наприклад {address}"
-
-#: src/login/homeserver_page.rs:254 src/login/mod.rs:324 src/login/mod.rs:348
-#: src/login/mod.rs:397
-msgid "Could not set up login"
-msgstr "Не вдалося налаштувати вхід до системи"
 
 #: src/login/in_browser_page.blp:55
 msgid "Click on the button below and follow the steps in the browser"
 msgstr "Натисніть розташовану нижче кнопку і виконайте настанови з браузера"
 
-#: src/login/in_browser_page.rs:103
-msgid "Could not open URL"
-msgstr "Не вдалося відкрити адресу"
-
-#: src/login/local_server.rs:35
+#: src/login/local_server.rs:33
 msgid "Authorization Completed"
 msgstr "Уповноваження завершено"
 
-#: src/login/local_server.rs:40
+#: src/login/local_server.rs:38
 msgid ""
 "The authorization step is complete. You can close this page and go back to "
 "Fractal."
@@ -2674,42 +2673,51 @@ msgstr ""
 msgid "Log In"
 msgstr "Увійти"
 
-#: src/login/method_page.blp:94
+#: src/login/method_page.blp:95
 msgid "Matrix Username"
 msgstr "Ім'я користувача Matrix"
 
-#: src/login/method_page.blp:109
+#: src/login/method_page.blp:111
 msgid "Password"
 msgstr "Пароль"
 
-#: src/login/method_page.blp:122
+#: src/login/method_page.blp:125
 msgid "Login via SSO"
 msgstr "Вхід за допомогою SSO"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/login/method_page.rs:90
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/login/method_page.rs:96
 #, rust-format
 msgid "Log in to {domain_name}"
 msgstr "Увійти до {domain_name}"
 
-#: src/login/method_page.rs:97
+#: src/login/method_page.rs:103
 msgid "Log in"
 msgstr "Увійти"
 
-#: src/login/mod.blp:22 src/login/mod.blp:54
+#: src/login/mod.blp:16 src/login/mod.blp:48
 msgid "Login Complete"
 msgstr "Вхід завершено"
 
-#: src/login/mod.blp:75
+#: src/login/mod.blp:69
 msgid "This session is ready to send and receive secure messages"
 msgstr "Цей сеанс готовий до надсилання і отримання захищених повідомлень"
 
-#: src/login/mod.blp:84
+#: src/login/mod.blp:78
 msgid "Start Chatting"
 msgstr "Почати спілкування"
 
-#: src/login/mod.rs:467
+#: src/login/mod.rs:386 src/login/mod.rs:543 src/login/mod.rs:554
+#: src/login/mod.rs:644 src/login/mod.rs:669
+msgid "Could not set up login"
+msgstr "Не вдалося налаштувати вхід до системи"
+
+#: src/login/mod.rs:595 src/login/mod.rs:604
+msgid "Could not open URL"
+msgstr "Не вдалося відкрити адресу"
+
+#: src/login/mod.rs:738
 msgid "Could not store session"
 msgstr "Не вдалося зберегти сеанс"
 
@@ -2721,35 +2729,35 @@ msgstr "Налаштовування сеансу"
 msgid "Fetching Account Data…"
 msgstr "Отримуємо дані облікового запису…"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/secret/linux.rs:175
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/secret/linux.rs:249
 #, rust-format
 msgid "Fractal: Matrix credentials for {user_id}"
 msgstr "Fractal: реєстраційні дані Matrix для {user_id}"
 
-#: src/secret/linux.rs:529
+#: src/secret/linux.rs:515
 msgid "The secret storage file is corrupted."
 msgstr "Файл сховища реєстраційних даних пошкоджено."
 
-#: src/secret/linux.rs:532
+#: src/secret/linux.rs:518
 msgid "Could not access the secret storage file location."
 msgstr ""
 "Не вдалося отримати доступ до місця зберігання файл сховища реєстраційних "
 "даних."
 
-#: src/secret/linux.rs:535
+#: src/secret/linux.rs:521
 msgid "An unexpected error occurred when accessing the secret storage file."
 msgstr ""
 "Під час спроби доступу до файла сховища реєстраційних даних сталася "
 "неочікувана помилка"
 
-#: src/secret/linux.rs:538
+#: src/secret/linux.rs:524
 msgid "The secret storage file has been changed by another process."
 msgstr ""
 "До файла сховища реєстраційних даних внесено зміни стороннім процесом."
 
-#: src/secret/linux.rs:541
+#: src/secret/linux.rs:527
 msgid ""
 "The request to the Flatpak Secret Portal was cancelled. Make sure to accept "
 "any prompt asking to access it."
@@ -2757,7 +2765,7 @@ msgstr ""
 "Запит до порталу реєстраційних даних Flatpak було скасовано. Переконайтеся, "
 "що прийнято усі запити, що вимагають доступу до нього."
 
-#: src/secret/linux.rs:544
+#: src/secret/linux.rs:530
 msgid ""
 "The Flatpak Secret Portal is not available. Make sure xdg-desktop-portal is "
 "installed, and it is at least at version 1.5.0."
@@ -2765,7 +2773,7 @@ msgstr ""
 "Немає доступу до порталу реєстраційних даних Flatpak. Переконайтеся, що "
 "встановлено пакунок xdg-desktop-portal версії, яка є не меншою за 1.5.0."
 
-#: src/secret/linux.rs:547
+#: src/secret/linux.rs:533
 msgid ""
 "An unexpected error occurred when interacting with the D-Bus Secret Portal "
 "backend."
@@ -2773,37 +2781,37 @@ msgstr ""
 "Під час роботи із модулем порталу реєстраційних даних за допомогою D-Bus "
 "сталася неочікувана помилка"
 
-#: src/secret/linux.rs:550
+#: src/secret/linux.rs:536
 msgid ""
 "The Flatpak Secret Portal provided a key that is too weak to be secure."
 msgstr ""
 "Портал реєстраційних даних Flatpak надав ключ, який є надто простим, щоб "
 "бути безпечним."
 
-#: src/secret/linux.rs:552 src/secret/linux.rs:569
+#: src/secret/linux.rs:538 src/secret/linux.rs:555
 msgid "The collection or item is locked."
 msgstr "Збірку або запис замкнено."
 
-#: src/secret/linux.rs:564
+#: src/secret/linux.rs:550
 msgid "The item was deleted."
 msgstr "Запис було вилучено."
 
-#: src/secret/linux.rs:567 src/secret/linux.rs:582
+#: src/secret/linux.rs:553 src/secret/linux.rs:568
 msgid ""
 "An unexpected error occurred when interacting with the D-Bus Secret Service."
 msgstr ""
 "Під час роботи із службою реєстраційних даних за допомогою D-Bus сталася "
 "неочікувана помилка"
 
-#: src/secret/linux.rs:571
+#: src/secret/linux.rs:557
 msgid "The D-Bus Secret Service session does not exist."
 msgstr "Сеансу D-Bus «Секретної служби» не існує."
 
-#: src/secret/linux.rs:573
+#: src/secret/linux.rs:559
 msgid "The collection or item does not exist."
 msgstr "Збірки або запису не існує."
 
-#: src/secret/linux.rs:576
+#: src/secret/linux.rs:562
 msgid ""
 "The request to the D-Bus Secret Service was cancelled. Make sure to accept "
 "any prompt asking to access it."
@@ -2812,7 +2820,7 @@ msgstr ""
 "скасовано. Переконайтеся, що прийнято усі запити, що вимагають доступу до "
 "неї."
 
-#: src/secret/linux.rs:579
+#: src/secret/linux.rs:565
 msgid ""
 "Could not access the default collection. Make sure a keyring was created and "
 "set as default."
@@ -2820,19 +2828,19 @@ msgstr ""
 "Не вдалося отримати доступу до типової збірки. Переконайтеся, що в'язку "
 "ключів було створено і зроблено типовою."
 
-#: src/session/mod.rs:837
+#: src/session/mod.rs:835
 msgid "Could not log the session out"
 msgstr "Не вдалося вийти з сеансу"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session/notifications/mod.rs:338
 #, rust-format
 msgid "{user} sent a verification request"
 msgstr "Користувачем {user} надіслано запит щодо перевірки"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session/notifications/mod.rs:400
 #, rust-format
 msgid "Verify your new session “{name}”"
@@ -2873,8 +2881,8 @@ msgstr "Користувачем {user} надіслано наліпку."
 msgid "{user}: {message}"
 msgstr "{user}: {message}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}', this
+#. is a variable name.
 #: src/session/notifications/mod.rs:579
 #, rust-format
 msgid "{user} invited you"
@@ -2884,8 +2892,8 @@ msgstr "{user} запросив/запросила вас"
 msgid "Incoming video call. Use another client to answer."
 msgstr "Вхідний відеовиклик. Скористайтеся іншим клієнтом, щоб відповісти."
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session/notifications/mod.rs:613
 #: src/session_view/room_history/call_row.rs:127
 #, rust-format
@@ -2897,8 +2905,8 @@ msgstr ""
 msgid "Incoming call. Use another client to answer."
 msgstr "Вхідний виклик. Скористайтеся іншим клієнтом, щоб відповісти."
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session/notifications/mod.rs:621
 #: src/session_view/room_history/call_row.rs:141
 #, rust-format
@@ -2915,15 +2923,15 @@ msgstr ""
 msgid "Only invited users"
 msgstr "Лише запрошені користувачі"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session/room/join_rule.rs:275
 #, rust-format
 msgid "Members of {room}, and users can request an invite"
 msgstr "Учасники {room}, і користувачі можуть надсилати запит щодо запрошення"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session/room/join_rule.rs:282
 #, rust-format
 msgid "Members of {room}"
@@ -2934,25 +2942,27 @@ msgid "Any registered user"
 msgstr "Будь-який зареєстрований користувач"
 
 #: src/session/room/join_rule.rs:288
-#: src/session_view/room_details/general_page.rs:946
+#: src/session_view/room_details/general_page.rs:970
 msgid "Unsupported rule"
 msgstr "Непідтримуване правило"
 
-#. Translators: This is the name of a room that is empty but had another
-#. user before. Do NOT translate the content between
-#. '{' and '}', this is a variable name.
-#: src/session/room/mod.rs:392
+#. Translators: This is the name of a room that is empty
+#. but had another user before. Do NOT translate the
+#. content between '{' and '}', this is a variable name.
+#: src/session/room/mod.rs:393
 #, rust-format
 msgid "Empty Room (was {user})"
 msgstr "Порожня кімната (був {user})"
 
-#. Translators: This is the name of a room without other users.
-#: src/session/room/mod.rs:395
+#. Translators: This is the name of a room without other
+#. users.
+#: src/session/room/mod.rs:397
 msgid "Empty Room"
 msgstr "Порожня кімната"
 
-#. Translators: This is displayed when the room name is unknown yet.
-#: src/session/room/mod.rs:405
+#. Translators: This is displayed when the room name is unknown
+#. yet.
+#: src/session/room/mod.rs:408
 msgid "Unknown"
 msgstr "Невідомий"
 
@@ -2963,7 +2973,6 @@ msgstr "Типовий"
 
 #. Translators: As in, 'Custom power level', meaning permissions.
 #: src/session/room/permissions.rs:66
-#| msgid "Custom"
 msgctxt "power level"
 msgid "Custom"
 msgstr "Нетиповий"
@@ -2980,21 +2989,22 @@ msgstr "Адміністратор"
 msgid "Creator"
 msgstr "Автор"
 
-#. Translators: As in 'Muted room member', a member that cannot send messages.
-#: src/session/room/permissions.rs:71
+#. Translators: As in 'Muted room member', a member that cannot send
+#. messages.
+#: src/session/room/permissions.rs:72
 msgid "Muted"
 msgstr "Вимкнено"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session/room_list/mod.rs:329
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/session/room_list/mod.rs:330
 #, rust-format
 msgid "Could not join room {room_name}"
 msgstr "Не вдалося долучитися до кімнати {room_name}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session/room_list/mod.rs:361
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/session/room_list/mod.rs:362
 #, rust-format
 msgid "Could not request an invite to room {room_name}"
 msgstr "Не вдалося надіслати запит щодо запрошення до кімнати {room_name}"
@@ -3012,13 +3022,13 @@ msgid "Verifications"
 msgstr "Перевірки"
 
 #: src/session/sidebar_data/section/name.rs:83
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:140
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:385
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:144
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:387
 msgid "Invite Requests"
 msgstr "Запити щодо запрошення"
 
 #: src/session/sidebar_data/section/name.rs:84
-#: src/session_view/room_details/invite_subpage/list.rs:262
+#: src/session_view/room_details/invite_subpage/list.rs:263
 msgid "Invited"
 msgstr "Запрошено"
 
@@ -3039,86 +3049,117 @@ msgid "Historical"
 msgstr "Історичні"
 
 #. Translators: Time in 24h format, i.e. "23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:324
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:327
 msgid "Last seen at %H:%M"
 msgstr "Востаннє бачили %H:%M"
 
 #. Translators: Time in 12h format, i.e. "11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:329
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:335
 msgid "Last seen at %I:%M %p"
 msgstr "Востаннє бачили %I:%M %p"
 
-#. Translators: this a time in 24h format, i.e. "Last seen yesterday at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:339
+#. Translators: this a time in 24h format, i.e. "Last seen
+#. yesterday at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:349
 #, no-c-format
 msgid "Last seen yesterday at %H:%M"
 msgstr "Востаннє бачили вчора о %H:%M"
 
-#. Translators: this is a time in 12h format, i.e. "Last seen Yesterday at 11:04
-#. PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:346
+#. Translators: this is a time in 12h format, i.e. "Last
+#. seen Yesterday at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:359
 #, no-c-format
 msgid "Last seen yesterday at %I:%M %p"
 msgstr "Востаннє бачили вчора о %I:%M %p"
 
-#. Translators: this is the name of the week day followed by a time in 24h
-#. format, i.e. "Last seen Monday at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:357
+#. Translators: this is the name of the week day followed by
+#. a time in 24h format, i.e. "Last seen Monday at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:373
 #, no-c-format
 msgid "Last seen %A at %H:%M"
 msgstr "Востаннє бачили %A о %H:%M"
 
-#. Translators: this is the week day name followed by a time in 12h format, i.e.
-#. "Last seen Monday at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:364
+#. Translators: this is the week day name followed by a time
+#. in 12h format, i.e. "Last seen Monday at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:383
 #, no-c-format
 msgid "Last seen %A at %I:%M %p"
 msgstr "Востаннє бачили %A о %I:%M %p"
 
-#. Translators: this is the month and day and the time in 24h format, i.e. "Last
-#. seen February 3 at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:373
+#. Translators: this is the month and day and the time in
+#. 24h format, i.e. "Last seen February 3 at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:395
 #, no-c-format
 msgid "Last seen %B %-e at %H:%M"
 msgstr "Востаннє бачили %-e %B о %H:%M"
 
-#. Translators: this is the month and day and the time in 12h format, i.e. "Last
-#. seen February 3 at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:380
+#. Translators: this is the month and day and the time in
+#. 12h format, i.e. "Last seen February 3 at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:405
 #, no-c-format
 msgid "Last seen %B %-e at %I:%M %p"
 msgstr "Востаннє бачили %-e %B о %I:%M %p"
 
-#. Translators: this is the full date and the time in 24h format, i.e. "Last
-#. seen February 3 2015 at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:388
+#. Translators: this is the full date and the time in 24h
+#. format, i.e. "Last seen February 3 2015 at 23:04".
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:416
 #, no-c-format
 msgid "Last seen %B %-e %Y at %H:%M"
 msgstr "Востаннє бачили %-e %B %Y о %H:%M"
 
-#. Translators: this is the full date and the time in 12h format, i.e. "Last
-#. seen February 3 2015 at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:395
+#. Translators: this is the full date and the time in 12h
+#. format, i.e. "Last seen February 3 2015 at 11:04 PM".
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:426
 #, no-c-format
 msgid "Last seen %B %-e %Y at %I:%M %p"
 msgstr "Востаннє бачили %-e %B %Y о %I:%M %p"
@@ -3151,8 +3192,8 @@ msgstr "Журнал кімнати"
 
 #: src/session_view/content.blp:45 src/session_view/invite_request.blp:13
 #: src/session_view/invite_request.blp:37
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:138
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:383
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:142
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:385
 msgid "Invite Request"
 msgstr "Запит щодо запрошення"
 
@@ -3195,12 +3236,12 @@ msgid "No users matching the search pattern were found"
 msgstr "Не знайдено жодного користувача, який відповідає критерію пошуку"
 
 #: src/session_view/create_direct_chat_dialog/mod.blp:94
-#: src/session_view/explore/mod.blp:118
+#: src/session_view/explore/mod.blp:113
 #: src/session_view/room_details/invite_subpage/mod.blp:114
 msgid "An error occurred while searching for matches"
 msgstr "Під час пошуку відповідників сталася помилка"
 
-#: src/session_view/create_direct_chat_dialog/mod.rs:160
+#: src/session_view/create_direct_chat_dialog/mod.rs:161
 msgid "An error occurred while searching for users"
 msgstr "Під час пошуку користувачів сталася помилка"
 
@@ -3241,8 +3282,8 @@ msgid "Cannot be disabled later"
 msgstr "Не можна вимикати пізніше"
 
 #: src/session_view/create_room_dialog.blp:128
-#: src/session_view/room_details/addresses_subpage/mod.rs:431
-#: src/session_view/room_details/general_page.rs:689
+#: src/session_view/room_details/addresses_subpage/mod.rs:432
+#: src/session_view/room_details/general_page.rs:713
 msgid "Main Address"
 msgstr "Основна адреса"
 
@@ -3290,15 +3331,16 @@ msgstr "Шукати кімнату у відкритому каталозі п�
 msgid "Switch servers"
 msgstr "Перемкнути сервери"
 
-#: src/session_view/explore/mod.blp:70 src/session_view/sidebar/mod.blp:188
+#: src/session_view/explore/mod.blp:70 src/session_view/explore/mod.blp:74
+#: src/session_view/sidebar/mod.blp:188
 msgid "No Rooms"
 msgstr "Немає кімнат"
 
-#: src/session_view/explore/mod.blp:76 src/session_view/sidebar/mod.blp:189
+#: src/session_view/explore/mod.blp:75 src/session_view/sidebar/mod.blp:189
 msgid "No rooms matching the search were found"
 msgstr "Не знайдено жодної кімнати, яка відповідає критерію пошуку"
 
-#: src/session_view/explore/mod.blp:86
+#: src/session_view/explore/mod.blp:81
 msgid "List of Public Rooms"
 msgstr "Список відкритих кімнат"
 
@@ -3330,31 +3372,36 @@ msgstr "Список серверів"
 msgid "Add Server"
 msgstr "Додати сервер"
 
-#: src/session_view/invite.blp:102
+#: src/session_view/invite.blp:103
+#: src/session_view/room_history/event_actions/properties_dialog.blp:85
+msgid "Show Profile"
+msgstr "Показати профіль"
+
+#: src/session_view/invite.blp:114
 msgid "_Decline"
 msgstr "Від_хилити"
 
-#: src/session_view/invite.blp:112 src/session_view/sidebar/mod.blp:38
+#: src/session_view/invite.blp:124 src/session_view/sidebar/mod.blp:38
 msgid "_Accept"
 msgstr "При_йняти"
 
-#. Translators: Do NOT translate the content between '{' and '}', these
-#. are variable names.
-#: src/session_view/invite.rs:189
+#. Translators: Do NOT translate the content between '{'
+#. and '}', these are variable names.
+#: src/session_view/invite.rs:192
 #, rust-format
 msgid "{user_name} ({user_id}) invited you"
 msgstr "Вас запрошено {user_name} ({user_id})"
 
 #. Translators: Do NOT translate the content between '{' and '}', this
 #. is a variable name.
-#: src/session_view/invite.rs:239 src/session_view/sidebar/row.rs:724
+#: src/session_view/invite.rs:257 src/session_view/sidebar/row.rs:721
 #, rust-format
 msgid "Could not accept invitation for {room}"
 msgstr "Не вдалося прийняти запрошення до {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', this
 #. is a variable name.
-#: src/session_view/invite.rs:278 src/session_view/sidebar/row.rs:714
+#: src/session_view/invite.rs:297 src/session_view/sidebar/row.rs:711
 #, rust-format
 msgid "Could not decline invitation for {room}"
 msgstr "Не вдалося відхилити запрошення до {room}"
@@ -3402,11 +3449,11 @@ msgstr "На весь екран"
 msgid "Exit Fullscreen"
 msgstr "Вийти з повноекранного режиму"
 
-#: src/session_view/media_viewer.rs:478
+#: src/session_view/media_viewer.rs:482
 msgid "Image copied to clipboard"
 msgstr "Зображення скопійовано до буфера обміну"
 
-#: src/session_view/media_viewer.rs:518
+#: src/session_view/media_viewer.rs:522
 #: src/session_view/room_history/event_actions/group.rs:63
 msgid "Message link copied to clipboard"
 msgstr "Посилання на повідомлення скопійовано до буфера обміну"
@@ -3454,82 +3501,82 @@ msgstr "Додати загальнодоступну адресу"
 msgid "Register Local Address"
 msgstr "Зареєструвати локальну адресу"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:328
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:329
 #, rust-format
 msgid "Local Addresses on {homeserver}"
 msgstr "Локальні адреси на {homeserver}"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:390
+#: src/session_view/room_details/addresses_subpage/mod.rs:391
 msgid "Remove address"
 msgstr "Вилучити адресу"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:394
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:395
 #, rust-format
 msgid "Remove “{address}”"
 msgstr "Вилучити «{address}»"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:455
+#: src/session_view/room_details/addresses_subpage/mod.rs:456
 msgid "Set as main address"
 msgstr "Встановити як основну адресу"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:461
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:462
 #, rust-format
 msgid "Set “{address}” as main address"
 msgstr "Зробити «{address}» основною адресою"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:504
+#: src/session_view/room_details/addresses_subpage/mod.rs:505
 msgid "Could not remove public address"
 msgstr "Не вдалося вилучити загальнодоступну адресу"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:529
+#: src/session_view/room_details/addresses_subpage/mod.rs:530
 msgid "Could not set main public address"
 msgstr "Не вдалося встановити основну загальнодоступну адресу"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:577
+#: src/session_view/room_details/addresses_subpage/mod.rs:578
 msgid "Could not add public address"
 msgstr "Не вдалося додати загальнодоступну адресу"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:581
+#: src/session_view/room_details/addresses_subpage/mod.rs:582
 msgid "This address is not registered as a local address"
 msgstr "Цю адресу не зареєстровано як локальну адресу"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:584
+#: src/session_view/room_details/addresses_subpage/mod.rs:585
 msgid "This address does not belong to this room"
 msgstr "Ця адреса не належить до цієї кімнати"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:639
+#: src/session_view/room_details/addresses_subpage/mod.rs:640
 msgid "Unregister local address"
 msgstr "Скасувати реєстрацію локальної адреси"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:643
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:644
 #, rust-format
 msgid "Unregister “{address}”"
 msgstr "Скасувати реєстрацію «{address}»"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:679
+#: src/session_view/room_details/addresses_subpage/mod.rs:680
 msgid "Could not unregister local address"
 msgstr "Не вдалося скасувати реєстрацію локальної адреси"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:712
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:713
 #, rust-format
 msgid "Register “{address}”"
 msgstr "Зареєструвати «{address}»"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:749
+#: src/session_view/room_details/addresses_subpage/mod.rs:750
 msgid "Could not register local address"
 msgstr "Не вдалося зареєструвати локальну адресу"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:753
+#: src/session_view/room_details/addresses_subpage/mod.rs:754
 msgid "This address is already registered"
 msgstr "Цю адресу вже зареєстровано"
 
@@ -3557,15 +3604,15 @@ msgstr "Ви справді хочете вилучити аватар для ц
 msgid "Room name saved successfully"
 msgstr "Назву кімнати успішно збережено"
 
-#: src/session_view/room_details/edit_details_subpage.rs:397
+#: src/session_view/room_details/edit_details_subpage.rs:398
 msgid "Could not change room name"
 msgstr "Не вдалося змінити назву кімнати"
 
-#: src/session_view/room_details/edit_details_subpage.rs:435
+#: src/session_view/room_details/edit_details_subpage.rs:436
 msgid "Room description saved successfully"
 msgstr "Опис кімнати успішно збережено"
 
-#: src/session_view/room_details/edit_details_subpage.rs:511
+#: src/session_view/room_details/edit_details_subpage.rs:513
 msgid "Could not change room description"
 msgstr "Не вдалося змінити опис кімнати"
 
@@ -3579,7 +3626,7 @@ msgid "Edit Details"
 msgstr "Редагувати параметри"
 
 #: src/session_view/room_details/general_page.blp:72
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:425
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:427
 msgid "There are no members in this room"
 msgstr "У цій кімнаті немає учасників"
 
@@ -3672,7 +3719,7 @@ msgid "Matrix room ID copied to clipboard"
 msgstr "Ідентифікатор кімнати Matrix скопійовано до буфера обміну"
 
 #: src/session_view/room_details/general_page.blp:240
-#: src/session_view/room_details/permissions/permissions_subpage.blp:159
+#: src/session_view/room_details/permissions/permissions_subpage.blp:165
 msgid "Enable Encryption"
 msgstr "Вмикати шифрування"
 
@@ -3695,79 +3742,79 @@ msgstr "Оновити…"
 msgid "Federation"
 msgstr "Федерація"
 
-#: src/session_view/room_details/general_page.rs:466
-#: src/session_view/room_details/general_page.rs:517
-#: src/session_view/room_details/invite_subpage/list.rs:260
+#: src/session_view/room_details/general_page.rs:488
+#: src/session_view/room_details/general_page.rs:541
+#: src/session_view/room_details/invite_subpage/list.rs:261
 msgid "Member"
 msgstr "Учасник"
 
-#: src/session_view/room_details/general_page.rs:468
-#: src/session_view/room_details/general_page.rs:519
+#: src/session_view/room_details/general_page.rs:490
+#: src/session_view/room_details/general_page.rs:543
 msgid "Members"
 msgstr "Учасники"
 
-#: src/session_view/room_details/general_page.rs:644
+#: src/session_view/room_details/general_page.rs:668
 msgid "Could not change notifications setting"
 msgstr "Не вдалося змінити параметр сповіщень"
 
-#: src/session_view/room_details/general_page.rs:684
-#: src/session_view/room_details/general_page.rs:723
+#: src/session_view/room_details/general_page.rs:708
+#: src/session_view/room_details/general_page.rs:747
 msgid "Copy address"
 msgstr "Копіювати адресу"
 
-#: src/session_view/room_details/general_page.rs:685
-#: src/session_view/room_details/general_page.rs:724
+#: src/session_view/room_details/general_page.rs:709
+#: src/session_view/room_details/general_page.rs:748
 msgid "Address copied to clipboard"
 msgstr "Адресу скопійовано до буфера даних"
 
-#: src/session_view/room_details/general_page.rs:766
+#: src/session_view/room_details/general_page.rs:790
 msgid "Room link copied to clipboard"
 msgstr "Посилання на кімнату скопійовано до буфера обміну"
 
-#: src/session_view/room_details/general_page.rs:825
+#: src/session_view/room_details/general_page.rs:849
 msgid "Could not change guest access"
 msgstr "Не вдалося змінити доступ для гостів"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/general_page.rs:842
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/general_page.rs:866
 #, rust-format
 msgid "Publish in the {homeserver} directory"
 msgstr "Оприлюднити у каталозі {homeserver}"
 
-#: src/session_view/room_details/general_page.rs:917
+#: src/session_view/room_details/general_page.rs:941
 msgid "Could not publish room in directory"
 msgstr "Не вдалося оприлюднити кімнату у каталозі"
 
-#: src/session_view/room_details/general_page.rs:919
+#: src/session_view/room_details/general_page.rs:943
 msgid "Could not unpublish room from directory"
 msgstr "Не вдалося скасувати оприлюднення кімнати у каталозі"
 
-#: src/session_view/room_details/general_page.rs:937
+#: src/session_view/room_details/general_page.rs:961
 #: src/session_view/room_details/history_visibility_subpage.blp:53
 msgid "Anyone, even if they are not in the room"
 msgstr "Будь-хто, навіть якщо їх немає у кімнаті"
 
-#: src/session_view/room_details/general_page.rs:940
+#: src/session_view/room_details/general_page.rs:964
 #: src/session_view/room_details/history_visibility_subpage.blp:59
 msgid "Members only, since this option was selected"
 msgstr "Лише учасники, з моменту позначення цього пункту"
 
-#: src/session_view/room_details/general_page.rs:942
+#: src/session_view/room_details/general_page.rs:966
 #: src/session_view/room_details/history_visibility_subpage.blp:65
 msgid "Members only, since they were invited"
 msgstr "Лише учасники, з моменту запрошення"
 
-#: src/session_view/room_details/general_page.rs:944
+#: src/session_view/room_details/general_page.rs:968
 #: src/session_view/room_details/history_visibility_subpage.blp:71
 msgid "Members only, since they joined the room"
 msgstr "Лише учасники, з моменту долучення до кімнати"
 
-#: src/session_view/room_details/general_page.rs:996
+#: src/session_view/room_details/general_page.rs:1020
 msgid "Enable Encryption?"
 msgstr "Увімкнути шифрування?"
 
-#: src/session_view/room_details/general_page.rs:997
+#: src/session_view/room_details/general_page.rs:1021
 msgid ""
 "Enabling encryption will prevent new members to read the history before they "
 "arrived. This cannot be disabled later."
@@ -3775,30 +3822,30 @@ msgstr ""
 "Вмикання шифрування заважатиме новим учасникам читати журнал до того, як "
 "вони з'явилися у кімнаті. Цю можливість не можна буде вимкнути пізніше."
 
-#: src/session_view/room_details/general_page.rs:1002
-#: src/session_view/sidebar/mod.rs:353 src/session_view/sidebar/mod.rs:359
+#: src/session_view/room_details/general_page.rs:1026
+#: src/session_view/sidebar/mod.rs:355 src/session_view/sidebar/mod.rs:361
 msgid "Enable"
 msgstr "Увімкнути"
 
-#: src/session_view/room_details/general_page.rs:1013
+#: src/session_view/room_details/general_page.rs:1037
 msgid "Could not enable encryption"
 msgstr "Не вдалося увімкнути шифрування"
 
 #. Translators: As in, 'Room federated'.
-#: src/session_view/room_details/general_page.rs:1073
+#: src/session_view/room_details/general_page.rs:1097
 msgid "Federated"
 msgstr "Інтегрований"
 
 #. Translators: As in, 'Room not federated'.
-#: src/session_view/room_details/general_page.rs:1076
+#: src/session_view/room_details/general_page.rs:1100
 msgid "Not federated"
 msgstr "Не федеровано"
 
-#: src/session_view/room_details/general_page.rs:1110
+#: src/session_view/room_details/general_page.rs:1134
 msgid "Room upgraded successfully"
 msgstr "Кімнату успішно оновлено"
 
-#: src/session_view/room_details/general_page.rs:1114
+#: src/session_view/room_details/general_page.rs:1138
 msgid "Could not upgrade room"
 msgstr "Не вдалося оновити кімнату"
 
@@ -3850,12 +3897,12 @@ msgstr "Журнал файлів"
 #: src/session_view/room_details/history_viewer/file_row.rs:143
 #: src/session_view/room_history/message_row/file.blp:24
 #: src/session_view/room_history/message_row/file.blp:28
-#: src/utils/matrix/media_message.rs:231
+#: src/utils/matrix/media_message.rs:232
 msgid "Save File"
 msgstr "Зберегти файл"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session_view/room_details/history_viewer/file_row.rs:74
 #, rust-format
 msgid "Save {filename}"
@@ -3870,7 +3917,7 @@ msgid "Open File"
 msgstr "Відкрити файл"
 
 #: src/session_view/room_details/history_viewer/file_row.rs:157
-#: src/utils/matrix/media_message.rs:250
+#: src/utils/matrix/media_message.rs:251
 msgid "Could not save file"
 msgstr "Не вдалося зберегти файл"
 
@@ -3902,7 +3949,7 @@ msgstr "_Зберегти"
 msgid "Could not change who can read history"
 msgstr "Не вдалося змінити правила читання журналу"
 
-#: src/session_view/room_details/invite_subpage/list.rs:261
+#: src/session_view/room_details/invite_subpage/list.rs:262
 msgid "Banned"
 msgstr "Заблоковано"
 
@@ -3932,14 +3979,14 @@ msgstr "Пошук користувачів"
 
 #. Translators: Do NOT translate the content between '{' and '}', these
 #. are variable names.
-#: src/session_view/room_details/invite_subpage/mod.rs:235
+#: src/session_view/room_details/invite_subpage/mod.rs:236
 #, rust-format
 msgid "Could not invite {user} to {room}"
 msgstr "Не вдалося запросити {user} до {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', these
 #. are variable names. The count is always greater than 1.
-#: src/session_view/room_details/invite_subpage/mod.rs:247
+#: src/session_view/room_details/invite_subpage/mod.rs:248
 #, rust-format
 msgid "Could not invite 1 user to {room}"
 msgid_plural "Could not invite {n} users to {room}"
@@ -3976,14 +4023,16 @@ msgstr "Не вдалося змінити параметр можливості
 msgid "Identity Verified"
 msgstr "Профіль перевірено"
 
-#. Translators: This is plural, as in 'Invited Room Members'.
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:124
+#. Translators: This is plural, as in 'Invited Room
+#. Members'.
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:126
 msgctxt "members"
 msgid "Invited"
 msgstr "Запрошено"
 
-#. Translators: This is plural, as in 'Banned Room Members'.
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:133
+#. Translators: This is plural, as in 'Banned Room
+#. Members'.
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:137
 msgctxt "members"
 msgid "Banned"
 msgstr "Заблоковано"
@@ -4003,60 +4052,60 @@ msgid "Search for room members"
 msgstr "Пошук учасників в кімнаті"
 
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:73
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:339
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:341
 msgid "Could not load the full list of room members"
 msgstr "Не вдалося завантажити повний список учасників кімнати."
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:362
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:364
 msgid "Room Member"
 msgstr "Учасник кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:364
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:366
 msgid "Room Members"
 msgstr "Учасники кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:369
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:371
 msgid "Invited Room Member"
 msgstr "Запрошені учасники кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:371
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:373
 msgid "Invited Room Members"
 msgstr "Запрошені учасники кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:376
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:378
 msgid "Banned Room Member"
 msgstr "Заблоковані учасники кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:378
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:380
 msgid "Banned Room Members"
 msgstr "Заблоковані учасники кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:424
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:426
 #: src/session_view/room_details/permissions/members_subpage.blp:51
 msgid "No Room Members"
 msgstr "Немає учасників кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:429
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:431
 msgid "No Invited Room Members"
 msgstr "Немає запрошених учасників кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:430
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:432
 msgid "There are no invited members in this room"
 msgstr "У цій кімнаті немає запрошених учасників"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:434
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:436
 msgid "No Banned Room Members"
 msgstr "Немає заблокованих учасників кімнати"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:435
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:437
 msgid "There are no banned members in this room"
 msgstr "У цій кімнаті немає заблокованих учасників"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:439
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:441
 msgid "No Invite Requests"
 msgstr "Немає запитів щодо запрошення"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:440
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:442
 msgid "There are no invite requests in this room"
 msgstr "У цій кімнаті немає запитів щодо запрошення"
 
@@ -4092,7 +4141,7 @@ msgstr "Не знайдено жодного учасника кімнати, я
 
 #. Translators: value used to assign room member roles.
 #: src/session_view/room_details/permissions/members_subpage.blp:6
-#: src/session_view/room_details/permissions/permissions_subpage.blp:282
+#: src/session_view/room_details/permissions/permissions_subpage.blp:288
 msgid "Members With Assigned Power Levels"
 msgstr "Учасники із призначеними рівнями повноважень"
 
@@ -4112,13 +4161,15 @@ msgstr ""
 "пошуку"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:44
-msgid "Room Actions"
-msgstr "Дії у кімнаті"
+msgid "Message Actions"
+msgstr "Дії з повідомленнями"
 
 #. Translators: value used to assign room member roles.
 #: src/session_view/room_details/permissions/permissions_subpage.blp:46
-msgid "Power level required to perform different actions in the room"
-msgstr "Рівень повноважень, який потрібен для виконання різних дій у кімнаті"
+msgid "Power level required to perform message-related actions"
+msgstr ""
+"Рівень повноважень, який потрібен для виконання різних дій, які пов'язані із "
+"повідомленнями"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:49
 msgid "Send Messages"
@@ -4136,70 +4187,79 @@ msgstr "Вилучати повідомлення інших учасників"
 msgid "Notify Entire Room"
 msgstr "Сповістити усю кімнату"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:93
-msgid "Change Room Settings"
-msgstr "Змінювати параметри кімнати"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:94
+msgid "Room Settings Actions"
+msgstr "Дії з параметрами кімнати"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:104
-msgid "Change Room Name"
-msgstr "Змінювати назву кімнати"
+#. Translators: value used to assign room member roles.
+#: src/session_view/room_details/permissions/permissions_subpage.blp:96
+msgid "Power level required to change room settings"
+msgstr "Рівень повноважень, який потрібен для зміни параметрів кімнати"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:115
-msgid "Change Room Description"
-msgstr "Зміна опису кімнати"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:99
+msgid "Change Settings"
+msgstr "Зміна параметрів"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:126
-msgid "Change Room Avatar"
-msgstr "Змінювати аватар кімнати"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:110
+msgid "Change Name"
+msgstr "Зміна назви"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:137
+#: src/session_view/room_details/permissions/permissions_subpage.blp:121
+msgid "Change Description"
+msgstr "Зміна опису"
+
+#: src/session_view/room_details/permissions/permissions_subpage.blp:132
+msgid "Change Avatar"
+msgstr "Зміна аватару"
+
+#: src/session_view/room_details/permissions/permissions_subpage.blp:143
 msgid "Change Addresses"
 msgstr "Змінювати адреси"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:148
+#: src/session_view/room_details/permissions/permissions_subpage.blp:154
 msgid "Change Who Can Read History"
 msgstr "Змінювати тих, хто може читати журнал"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:170
+#: src/session_view/room_details/permissions/permissions_subpage.blp:176
 msgid "Change Permissions"
 msgstr "Змінити права доступу"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:181
+#: src/session_view/room_details/permissions/permissions_subpage.blp:187
 msgid "Change Server Access Control List"
 msgstr "Змінити списки керування доступом сервера"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:192
+#: src/session_view/room_details/permissions/permissions_subpage.blp:198
 msgid "Upgrade Room"
 msgstr "Оновити кімнату"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:204
+#: src/session_view/room_details/permissions/permissions_subpage.blp:210
 msgid "Member Actions"
 msgstr "Дії щодо учасників"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:206
+#: src/session_view/room_details/permissions/permissions_subpage.blp:212
 msgid "Power level required to perform different actions on room members"
 msgstr ""
 "Рівень повноважень, який потрібен для виконання різних дій щодо учасників "
 "кімнати"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:247
+#: src/session_view/room_details/permissions/permissions_subpage.blp:253
 msgid "Members Power Levels"
 msgstr "Рівні повноважень учасників"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:249
+#: src/session_view/room_details/permissions/permissions_subpage.blp:255
 msgid "Power levels defined for all members of the room"
 msgstr "Рівні повноважень, які визначено для усіх учасників кімнати"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:253
-#: src/session_view/room_details/permissions/permissions_subpage.blp:267
+#: src/session_view/room_details/permissions/permissions_subpage.blp:259
+#: src/session_view/room_details/permissions/permissions_subpage.blp:273
 msgid "Default Power Level"
 msgstr "Типовий рівень повноважень"
 
-#: src/session_view/room_details/permissions/permissions_subpage.rs:584
+#: src/session_view/room_details/permissions/permissions_subpage.rs:585
 msgid "Could not save permissions"
 msgstr "Не вдалося зберегти права доступу"
 
@@ -4297,23 +4357,29 @@ msgstr "Вихідний виклик."
 msgid "This is the start of the visible history"
 msgstr "Це початок видимого журналу"
 
-#. Translators: This is a date format in the day divider without the
-#. year. For example, "Friday, May 5".
-#. Please use `-` before specifiers that add spaces on single
-#. digits. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/divider_row.rs:102
+#. Translators: This is a date format in the day divider
+#. without the year. For example, "Friday, May 5".
+#. Please use `-` before specifiers that add spaces on
+#. single digits.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/divider_row.rs:105
 msgid "%A, %B %-e"
 msgstr "%A, %-d %B"
 
-#. Translators: This is a date format in the day divider with the
-#. year. For ex. "Friday, May 5, 2023".
-#. Please use `-` before specifiers that add spaces on single
-#. digits. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/divider_row.rs:108
+#. Translators: This is a date format in the day divider
+#. with the year. For ex. "Friday, May 5, 2023".
+#. Please use `-` before specifiers that add spaces on
+#. single digits.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/divider_row.rs:114
 msgid "%A, %B %-e, %Y"
 msgstr "%A, %-e %b %Y"
 
-#: src/session_view/room_history/divider_row.rs:115
+#: src/session_view/room_history/divider_row.rs:121
 msgid "New Messages"
 msgstr "Нові повідомлення"
 
@@ -4356,50 +4422,55 @@ msgstr "В_ластивості"
 msgid "_Discard"
 msgstr "_Відкинути"
 
-#: src/session_view/room_history/event_actions/context_menu.blp:98
+#: src/session_view/room_history/event_actions/context_menu.blp:96
+#| msgid "_Discard"
+msgid "_Discard Edit"
+msgstr "_Відкинути редагування"
+
+#: src/session_view/room_history/event_actions/context_menu.blp:104
 msgid "Rep_ort…"
 msgstr "Пос_каржитися…"
 
-#: src/session_view/room_history/event_actions/context_menu.blp:104
+#: src/session_view/room_history/event_actions/context_menu.blp:110
 msgid "Re_move"
 msgstr "В_илучити"
 
 #: src/session_view/room_history/event_actions/context_menu.rs:83
-#: src/session_view/sidebar/mod.rs:405
+#: src/session_view/sidebar/mod.rs:407
 msgid "Context Menu"
 msgstr "Контекстне меню"
 
-#: src/session_view/room_history/event_actions/group.rs:337
+#: src/session_view/room_history/event_actions/group.rs:355
 msgid "Thumbnail copied to clipboard"
 msgstr "Мініатюру скопійовано до буфера обміну"
 
-#: src/session_view/room_history/event_actions/group.rs:511
+#: src/session_view/room_history/event_actions/group.rs:529
 msgid "Text copied to clipboard"
 msgstr "Текст скопійовано до буфера обміну"
 
-#: src/session_view/room_history/event_actions/group.rs:578
+#: src/session_view/room_history/event_actions/group.rs:596
 msgid "Remove Message?"
 msgstr "Вилучити повідомлення?"
 
-#: src/session_view/room_history/event_actions/group.rs:580
+#: src/session_view/room_history/event_actions/group.rs:598
 msgid "Do you really want to remove this message? This cannot be undone."
 msgstr ""
 "Ви справді хочете вилучити це повідомлення? Наслідки цієї дії не може бути "
 "скасовано."
 
-#: src/session_view/room_history/event_actions/group.rs:594
+#: src/session_view/room_history/event_actions/group.rs:612
 msgid "Could not remove message"
 msgstr "Не вдалося вилучити повідомлення"
 
-#: src/session_view/room_history/event_actions/group.rs:609
+#: src/session_view/room_history/event_actions/group.rs:627
 msgid "Could not toggle reaction"
 msgstr "Не вдалося перемкнути реакцію"
 
-#: src/session_view/room_history/event_actions/group.rs:641
+#: src/session_view/room_history/event_actions/group.rs:659
 msgid "Report Event?"
 msgstr "Поскаржитися на подію?"
 
-#: src/session_view/room_history/event_actions/group.rs:643
+#: src/session_view/room_history/event_actions/group.rs:661
 msgid ""
 "Reporting an event will send its unique ID to the administrator of your "
 "homeserver. The administrator will not be able to see the content of the "
@@ -4410,19 +4481,24 @@ msgstr ""
 "вміст події, якщо його було зашифровано або змінено внаслідок редагування."
 
 #. Translators: This is a verb, as in 'Report Event'.
-#: src/session_view/room_history/event_actions/group.rs:650
+#: src/session_view/room_history/event_actions/group.rs:668
 msgid "Report"
 msgstr "Поскаржитися"
 
-#: src/session_view/room_history/event_actions/group.rs:668
+#: src/session_view/room_history/event_actions/group.rs:686
 msgid "Could not report event"
 msgstr "Не вдалося поскаржитися на подію"
 
-#: src/session_view/room_history/event_actions/group.rs:688
+#: src/session_view/room_history/event_actions/group.rs:706
 msgid "Could not discard message"
 msgstr "Не вдалося відкинути повідомлення"
 
-#: src/session_view/room_history/event_actions/group.rs:717
+#: src/session_view/room_history/event_actions/group.rs:730
+#| msgid "Could not send edit"
+msgid "Could not discard edit"
+msgstr "Не вдалося відкинути зміни"
+
+#: src/session_view/room_history/event_actions/group.rs:759
 msgid "Revoking invite…"
 msgstr "Відкликаємо запрошення…"
 
@@ -4465,10 +4541,6 @@ msgstr "Ідентифікатор кімнати скопійовано до б
 #: src/session_view/room_history/event_actions/properties_dialog.blp:75
 msgid "Sender ID"
 msgstr "Ід. відправника"
-
-#: src/session_view/room_history/event_actions/properties_dialog.blp:85
-msgid "Show Profile"
-msgstr "Показати профіль"
 
 #: src/session_view/room_history/event_actions/properties_dialog.blp:96
 #: src/session_view/room_history/event_actions/properties_dialog.blp:142
@@ -4529,17 +4601,23 @@ msgstr "Надіслано {time}"
 
 #. Translators: this is a date and a time in 12h format.
 #. For example, "May 5 at 01:20 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/member_timestamp/row.rs:109
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/member_timestamp/row.rs:112
 msgid "%B %-e at %I:%M %p"
 msgstr "%B %-e о %I:%M %p"
 
 #. Translators: this is a date and a time in 24h format.
 #. For example, "May 5 at 13:20".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/member_timestamp/row.rs:115
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/member_timestamp/row.rs:121
 msgid "%B %-e at %H:%M"
 msgstr "%B %-e о %H:%M"
 
@@ -4575,7 +4653,7 @@ msgstr "Файл: {filename}"
 msgid "User Location"
 msgstr "Місце перебування користувача"
 
-#: src/session_view/room_history/message_row/location.rs:91
+#: src/session_view/room_history/message_row/location.rs:125
 msgid "Location is invalid and cannot be displayed"
 msgstr "Місце є некоректним, його не може бути показано"
 
@@ -4606,8 +4684,8 @@ msgstr "Змінено"
 msgid "Show Sender Profile"
 msgstr "Показати профіль відправника"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/message_row/reaction/mod.rs:200
 #, rust-format
 msgid "1 member reacted with {reaction_key}"
@@ -4631,12 +4709,12 @@ msgid "In Reply To"
 msgstr "У відповідь на"
 
 #. Translators: This is a verb, as in 'Mention user'.
-#: src/session_view/room_history/message_row/sender_name.rs:186
+#: src/session_view/room_history/message_row/sender_name.rs:187
 msgid "Mention"
 msgstr "Згадка"
 
 #. Translators: this is the fallback title for an expander.
-#: src/session_view/room_history/message_row/text/widgets.rs:465
+#: src/session_view/room_history/message_row/text/widgets.rs:467
 msgid "Details"
 msgstr "Подробиці"
 
@@ -4648,40 +4726,40 @@ msgstr "Клацніть, щоб попередньо переглянути"
 msgid "Hide media preview"
 msgstr "Приховати перегляд мультимедіа"
 
-#: src/session_view/room_history/message_row/visual_media.rs:553
+#: src/session_view/room_history/message_row/visual_media.rs:554
 msgid "Image"
 msgstr "Зображення"
 
-#: src/session_view/room_history/message_row/visual_media.rs:554
+#: src/session_view/room_history/message_row/visual_media.rs:555
 msgid "Sticker"
 msgstr "Наліпка"
 
-#: src/session_view/room_history/message_row/visual_media.rs:555
+#: src/session_view/room_history/message_row/visual_media.rs:556
 msgid "Video"
 msgstr "Відео"
 
-#: src/session_view/room_history/message_row/visual_media.rs:560
+#: src/session_view/room_history/message_row/visual_media.rs:561
 #, rust-format
 msgid "Image: {filename}"
 msgstr "Зображення: {filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:563
+#: src/session_view/room_history/message_row/visual_media.rs:564
 #, rust-format
 msgid "Sticker: {filename}"
 msgstr "Наліпка: {filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:566
+#: src/session_view/room_history/message_row/visual_media.rs:567
 #, rust-format
 msgid "Video: {filename}"
 msgstr "Відео: {filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:740
-#: src/utils/media/image/mod.rs:932
+#: src/session_view/room_history/message_row/visual_media.rs:744
+#: src/utils/media/image/mod.rs:933
 msgid "Could not retrieve media"
 msgstr "Не вдалося отримати мультимедійні дані"
 
-#: src/session_view/room_history/message_row/visual_media.rs:789
-#: src/utils/media/image/mod.rs:934
+#: src/session_view/room_history/message_row/visual_media.rs:794
+#: src/utils/media/image/mod.rs:935
 msgid "An unexpected error occurred"
 msgstr "Сталася неочікувана помилка."
 
@@ -4689,11 +4767,11 @@ msgstr "Сталася неочікувана помилка."
 msgid "_Send"
 msgstr "_Надіслати"
 
-#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:685
+#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:689
 msgid "Public Room Mention Auto-completion"
 msgstr "Автодоповнення згадки відкритої кімнати"
 
-#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:687
+#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:691
 msgid "Room Member Mention Auto-completion"
 msgstr "Автодоповнення згадки учасника кімнати"
 
@@ -4732,93 +4810,94 @@ msgstr "Надіслати повідомлення"
 msgid "You don’t have permission to send messages to this room"
 msgstr "У вас немає права надсилати повідомлення у цій кімнаті"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:372
+#: src/session_view/room_history/message_toolbar/mod.rs:373
 msgid "The conversation continues in a new room"
 msgstr "Спілкування продовжується у новій кімнаті"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:374
+#: src/session_view/room_history/message_toolbar/mod.rs:375
 msgid "The conversation has ended"
 msgstr "Спілкування завершено"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name. In this string, 'Reply' is a noun.
-#: src/session_view/room_history/message_toolbar/mod.rs:540
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. In this string, 'Reply' is a
+#. noun.
+#: src/session_view/room_history/message_toolbar/mod.rs:543
 #, rust-format
 msgid "Reply to {user}"
 msgstr "Відповідь {user}"
 
 #. / Update the displayed related event for the given edit.
 #. Translators: In this string, 'Edit' is a noun.
-#: src/session_view/room_history/message_toolbar/mod.rs:558
+#: src/session_view/room_history/message_toolbar/mod.rs:561
 msgctxt "room-history"
 msgid "Edit"
 msgstr "Редагування"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:735
+#: src/session_view/room_history/message_toolbar/mod.rs:738
 msgid "Could not send reply"
 msgstr "Не вдалося надіслати відповідь"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:751
+#: src/session_view/room_history/message_toolbar/mod.rs:772
 msgid "Could not send edit"
 msgstr "Не вдалося надіслати зміни"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:762
+#: src/session_view/room_history/message_toolbar/mod.rs:783
 msgid "Could not send message"
 msgstr "Не вдалося відіслати повідомлення"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:808
+#: src/session_view/room_history/message_toolbar/mod.rs:830
 msgid "Your Location"
 msgstr "Ваше місце перебування"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/room_history/message_toolbar/mod.rs:868
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/message_toolbar/mod.rs:893
 #, rust-format
 msgid "User Location {geo_uri} at {iso8601_datetime}"
 msgstr "Розташування користувача {geo_uri} {iso8601_datetime}"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:890
+#: src/session_view/room_history/message_toolbar/mod.rs:915
 msgid "Could not send location"
 msgstr "Не вдалося надіслати місце"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:897
+#: src/session_view/room_history/message_toolbar/mod.rs:922
 msgid "The location request has been cancelled"
 msgstr "Запит щодо визначення розташування було скасовано"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:898
+#: src/session_view/room_history/message_toolbar/mod.rs:923
 msgid "The location services are disabled"
 msgstr "Служби визначення розташування вимкнено"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:899
+#: src/session_view/room_history/message_toolbar/mod.rs:924
 msgid "Could not retrieve current location"
 msgstr "Не вдалося отримати дані щодо поточного розташування"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:934
+#: src/session_view/room_history/message_toolbar/mod.rs:959
 msgid "Could not send file"
 msgstr "Не вдалося надіслати файл"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:988
+#: src/session_view/room_history/message_toolbar/mod.rs:1013
 msgid "Select File"
 msgstr "Виберіть файл"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:990
+#: src/session_view/room_history/message_toolbar/mod.rs:1015
 msgid "Select"
 msgstr "Вибрати"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1005
+#: src/session_view/room_history/message_toolbar/mod.rs:1030
 msgid "Could not open file"
 msgstr "Не вдалося відкрити файл"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1031
-#: src/session_view/room_history/message_toolbar/mod.rs:1039
+#: src/session_view/room_history/message_toolbar/mod.rs:1056
+#: src/session_view/room_history/message_toolbar/mod.rs:1064
 msgid "Error reading file"
 msgstr "Помилка при зчитуванні файла"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1100
+#: src/session_view/room_history/message_toolbar/mod.rs:1125
 msgid "Error getting image from clipboard"
 msgstr "Помилка під час отримання зображення з буфера обміну"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1117
+#: src/session_view/room_history/message_toolbar/mod.rs:1142
 msgid "Error getting file from clipboard"
 msgstr "Помилка під час отримання файла з буфера обміну"
 
@@ -4868,35 +4947,35 @@ msgstr "Гортати до кінця"
 msgid "Drop Here to Send"
 msgstr "Скиньте сюди, щоб надіслати"
 
-#: src/session_view/room_history/mod.rs:422
+#: src/session_view/room_history/mod.rs:424
 msgid "Error getting file from drop"
 msgstr "Помилка під час отримання файла зі скидання"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/room_history/mod.rs:1027
-#: src/session_view/sidebar/row.rs:747
+#: src/session_view/room_history/mod.rs:1031
+#: src/session_view/sidebar/row.rs:744
 #, rust-format
 msgid "Could not leave {room}"
 msgstr "Не вдалося полишити {room}."
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a
 #. variable name.
-#: src/session_view/room_history/mod.rs:1050
-#: src/session_view/sidebar/row.rs:736
+#: src/session_view/room_history/mod.rs:1054
+#: src/session_view/sidebar/row.rs:733
 #, rust-format
 msgid "Could not join {room}"
 msgstr "Не вдалося долучитися до {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/room_history/mod.rs:1067
-#: src/session_view/sidebar/row.rs:780
+#: src/session_view/room_history/mod.rs:1071
+#: src/session_view/sidebar/row.rs:777
 #, rust-format
 msgid "Could not forget {room}"
 msgstr "Не вдалося забути про {room}"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_history/mod.rs:1111
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/mod.rs:1116
 #, rust-format
 msgid "There is a pending invite request"
 msgid_plural "There are {n} pending invite requests"
@@ -4905,8 +4984,8 @@ msgstr[1] "Маємо у черзі {n} запити щодо запрошенн
 msgstr[2] "Маємо у черзі {n} запитів щодо запрошення"
 msgstr[3] "Маємо у черзі запит щодо запрошення"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/read_receipts_list/mod.rs:257
 #, rust-format
 msgid "Seen by 1 member"
@@ -4917,8 +4996,8 @@ msgstr[2] "Переглянуто {n} учасниками"
 msgstr[3] "Переглянуто 1 учасником"
 
 #. / Update the tooltip of this list for a single member.
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session_view/room_history/read_receipts_list/mod.rs:271
 #, rust-format
 msgid "Seen by {name}"
@@ -4928,10 +5007,10 @@ msgstr "Переглянуто {name}"
 msgid "This room is encrypted from this point on."
 msgstr "Цю кімнату відтепер зашифровано."
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/state/content.rs:115
 #: src/session_view/room_history/state/content.rs:203
 #, rust-format
@@ -4948,8 +5027,8 @@ msgstr "Отримано повідомлення про непідтримув�
 msgid "{user} joined this room."
 msgstr "{user} долучився/долучилася до цієї кімнати."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/state/content.rs:171
 #, rust-format
 msgid "{user} left the room."
@@ -4997,8 +5076,8 @@ msgstr "{user} відхилено запрошення."
 msgid "{sender} revoked the invitation for {user}."
 msgstr "{sender} відкликано запрошення {user}."
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session_view/room_history/state/content.rs:239
 #, rust-format
 msgid "{user} requested to be invited to this room."
@@ -5072,10 +5151,10 @@ msgstr "Це спілкування розпочато в іншій кімна�
 msgid "The conversation starts here."
 msgstr "Спілкування розпочинається тут."
 
-#. Translators: This is a change in the room, not a change between
-#. rooms. Do NOT translate the content between '{' and '}', this
-#. is a variable name.
-#: src/session_view/room_history/state/group_row.rs:224
+#. Translators: This is a change in the room, not a change
+#. between rooms. Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/state/group_row.rs:225
 #, rust-format
 msgid "1 room change"
 msgid_plural "{n} room changes"
@@ -5088,15 +5167,15 @@ msgstr[3] "{n} зміна кімнати"
 msgid "Open Room Details"
 msgstr "Відкрити відомості щодо кімнати"
 
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/typing_row.rs:135
 #, rust-format
 msgid "{user} is typing…"
 msgstr "{user} вводить повідомлення…"
 
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/typing_row.rs:142
 #, rust-format
 msgid "{n} member is typing…"
@@ -5114,8 +5193,8 @@ msgstr "Не вдалося прийняти перевірку"
 msgid "Could not decline verification"
 msgstr "Не вдалося відхилити перевірку"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/verification_info_bar.rs:166
 #, rust-format
 msgid "{user_name} wants to be verified"
@@ -5205,53 +5284,55 @@ msgstr "Список кімнат"
 msgid "Allows to navigate between rooms"
 msgstr "Дозволяє навігацію між кімнатами"
 
-#: src/session_view/sidebar/mod.rs:353
+#: src/session_view/sidebar/mod.rs:355
 msgid "No crypto identity"
 msgstr "Немає криптопрофілю"
 
-#: src/session_view/sidebar/mod.rs:355
+#: src/session_view/sidebar/mod.rs:357
 msgid "Crypto identity incomplete"
 msgstr "Криптопрофіль є неповним"
 
-#: src/session_view/sidebar/mod.rs:359
+#: src/session_view/sidebar/mod.rs:361
 msgid "Account recovery disabled"
 msgstr "Відновлення облікового запису вимкнено"
 
-#: src/session_view/sidebar/mod.rs:362
+#: src/session_view/sidebar/mod.rs:364
 msgid "Account recovery incomplete"
 msgstr "Відновлення облікового запису є неповним"
 
-#. Translators: A "call room" is a room where an audio or video call
-#. is always active, that users can join and leave at any time.
-#: src/session_view/sidebar/room_row.rs:257
+#. Translators: A "call room" is a room where an audio or video
+#. call is always active, that users can join and leave at any
+#. time.
+#: src/session_view/sidebar/room_row.rs:258
 msgid "Call room"
 msgstr "Кімната виклику"
 
-#: src/session_view/sidebar/room_row.rs:262
+#: src/session_view/sidebar/room_row.rs:263
 msgid "Direct chat"
 msgstr "Безпосереднє спілкування"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers for "call rooms".
-#. A "call room" is a room where an audio or video call is always active,
-#. that users can join and leave at any time.
-#: src/session_view/sidebar/room_row.rs:289
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. for "call rooms". A "call room" is a room where an audio
+#. or video call is always active, that users can join and
+#. leave at any time.
+#: src/session_view/sidebar/room_row.rs:291
 #, rust-format
 msgid "{name} (call room)"
 msgstr "{name} (call room)"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers when a room is a direct chat with
-#. another user.
-#: src/session_view/sidebar/room_row.rs:297
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. when a room is a direct chat with another user.
+#: src/session_view/sidebar/room_row.rs:299
 #, rust-format
 msgid "Direct chat with {name}"
 msgstr "Безпосереднє спілкування з {name}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers when a room has notifications
-#. for unread messages.
-#: src/session_view/sidebar/room_row.rs:309
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. when a room has notifications for unread messages.
+#: src/session_view/sidebar/room_row.rs:311
 #, rust-format
 msgid "1 notification"
 msgid_plural "{count} notifications"
@@ -5261,27 +5342,27 @@ msgstr[2] "{count} сповіщень"
 msgstr[3] "{count} сповіщення"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/sidebar/row.rs:756
+#: src/session_view/sidebar/row.rs:753
 #, rust-format
 msgid "Could not move {room} from {previous_category} to {new_category}"
 msgstr "Не вдалося пересунути {room} з {previous_category} до {new_category}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/sidebar/row.rs:798
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/sidebar/row.rs:795
 #, rust-format
 msgid "Could not mark {room} as direct chat"
 msgstr "Не вдалося позначити {room} як безпосереднє спілкування"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/sidebar/row.rs:803
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/sidebar/row.rs:800
 #, rust-format
 msgid "Could not unmark {room} as direct chat"
 msgstr "Не вдалося зняти з {room} позначення безпосереднього спілкування"
 
-#. Translators: This is an action to join a room and put it in the "Favorites"
-#. section.
+#. Translators: This is an action to join a room and put it
+#. in the "Favorites" section.
 #: src/session_view/sidebar/section_row.rs:124
 msgid "Join Room as Favorite"
 msgstr "Увійти як до улюбленої кімнати"
@@ -5290,8 +5371,8 @@ msgstr "Увійти як до улюбленої кімнати"
 msgid "Join Room"
 msgstr "Увійти до кімнати"
 
-#. Translators: This is an action to join a room and put it in the "Low
-#. Priority" section.
+#. Translators: This is an action to join a room and put it
+#. in the "Low Priority" section.
 #: src/session_view/sidebar/section_row.rs:128
 msgid "Join Room as Low Priority"
 msgstr "Увійти як до низькопріоритетної кімнати"
@@ -5321,8 +5402,8 @@ msgstr "Покинути кімнату"
 msgid "Move to Favorites"
 msgstr "Пересунути до «Улюблених»"
 
-#. Translators: This is an action to rejoin a room and put it in the "Favorites"
-#. section.
+#. Translators: This is an action to rejoin a room and put
+#. it in the "Favorites" section.
 #: src/session_view/sidebar/section_row.rs:153
 msgid "Rejoin Room as Favorite"
 msgstr "Повторно увійти як до улюбленої кімнати"
@@ -5331,8 +5412,8 @@ msgstr "Повторно увійти як до улюбленої кімнат�
 msgid "Rejoin Room"
 msgstr "Повторно увійти до кімнати"
 
-#. Translators: This is an action to rejoin a room and put it in the "Low
-#. Priority" section.
+#. Translators: This is an action to rejoin a room and put
+#. it in the "Low Priority" section.
 #: src/session_view/sidebar/section_row.rs:157
 msgid "Rejoin Room as Low Priority"
 msgstr "Повторно увійти як до низькопріоритетної кімнати"
@@ -5438,8 +5519,8 @@ msgstr "Некоректні реєстраційні дані."
 msgid "Account deactivated."
 msgstr "Обліковий запис вимкнено."
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/user_facing_error.rs:43
 #, rust-format
 msgid "Rate limit exceeded, retry in 1 second."
@@ -5481,7 +5562,7 @@ msgstr "Не вдалося відкрити сховище."
 msgid "Voice Message"
 msgstr "Голосове повідомлення"
 
-#: src/utils/matrix/media_message.rs:125
+#: src/utils/matrix/media_message.rs:126
 #, rust-format
 msgid "Voice Message From {datetime}"
 msgstr "Голосове повідомлення від {datetime}"
@@ -5494,7 +5575,7 @@ msgstr "Не вдалося створити унікальний ідентиф
 msgid "Could not access the session tokens"
 msgstr "Не вдалося отримати доступ до жетонів сеансу"
 
-#: src/utils/media/image/mod.rs:933
+#: src/utils/media/image/mod.rs:934
 msgid "Image format not supported"
 msgstr "Підтримки формату зображення не передбачено"
 

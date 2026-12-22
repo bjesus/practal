@@ -249,17 +249,18 @@ pub struct LegacyMembershipContent {
 }
 
 #[cfg(test)]
+#[allow(deprecated)]
 mod tests {
     use std::time::Duration;
 
     use assert_matches::assert_matches;
     use js_int::{int, uint};
     use ruma_common::{
-        MilliSecondsSinceUnixEpoch, OwnedEventId, OwnedRoomId, OwnedUserId, device_id,
-        owned_device_id, user_id,
+        MilliSecondsSinceUnixEpoch, OwnedEventId, OwnedRoomId, OwnedUserId,
+        canonical_json::assert_to_canonical_json_eq, device_id, owned_device_id, user_id,
     };
     use serde_json::{Value as JsonValue, from_value as from_json_value, json};
-    use strass::assert_let;
+    use strass::{assert_let, assert_variant_eq};
 
     use super::{
         CallMemberEventContent,
@@ -282,9 +283,11 @@ mod tests {
             )),
             device_id: owned_device_id!("ABCDE"),
             expires: Duration::from_secs(3600),
-            foci_active: vec![Focus::Livekit(LivekitFocus {
-                alias: "1".to_owned(),
-                service_url: "https://livekit.com".to_owned(),
+            foci_active: vec![Focus::LegacyLivekit(LivekitFocus {
+                alias: Some("1".to_owned()),
+                url: None,
+                server_name: None,
+                service_url: Some("https://livekit.com".to_owned()),
             })],
             membership_id: "0".to_owned(),
             created_ts: None,
@@ -298,9 +301,11 @@ mod tests {
             ActiveFocus::Livekit(ActiveLivekitFocus {
                 focus_selection: FocusSelection::OldestMembership,
             }),
-            vec![Focus::Livekit(LivekitFocus {
-                alias: "1".to_owned(),
-                service_url: "https://livekit.com".to_owned(),
+            vec![Focus::LegacyLivekit(LivekitFocus {
+                alias: Some("1".to_owned()),
+                url: None,
+                server_name: None,
+                service_url: Some("https://livekit.com".to_owned()),
             })],
             None,
             Duration::from_secs(3600).into(), // Default to 1 hour
@@ -377,9 +382,11 @@ mod tests {
             ActiveFocus::Livekit(ActiveLivekitFocus {
                 focus_selection: FocusSelection::OldestMembership,
             }),
-            vec![Focus::Livekit(LivekitFocus {
-                alias: "room1".to_owned(),
-                service_url: "https://livekit1.com".to_owned(),
+            vec![Focus::LegacyLivekit(LivekitFocus {
+                alias: Some("room1".to_owned()),
+                url: None,
+                server_name: None,
+                service_url: Some("https://livekit1.com".to_owned()),
             })],
             None,
             None,
@@ -418,6 +425,298 @@ mod tests {
     }
 
     #[test]
+    fn deserialize_call_member_event_content_without_livekit_alias() {
+        let call_member_ev = CallMemberEventContent::new(
+            Application::Call(CallApplicationContent::new("123456".to_owned(), CallScope::Room)),
+            owned_device_id!("THIS_DEVICE"),
+            ActiveFocus::Livekit(ActiveLivekitFocus {
+                focus_selection: FocusSelection::OldestMembership,
+            }),
+            vec![Focus::LegacyLivekit(LivekitFocus {
+                alias: None,
+                url: None,
+                server_name: None,
+                service_url: Some("https://livekit1.com".to_owned()),
+            })],
+            None,
+            None,
+        );
+
+        let call_member_ev_json = json!({
+            "application": "m.call",
+            "call_id": "123456",
+            "scope": "m.room",
+            "expires": 14_400_000, // Default to 4 hours
+            "device_id": "THIS_DEVICE",
+            "focus_active":{
+                "type": "livekit",
+                "focus_selection": "oldest_membership"
+            },
+            "foci_preferred": [
+                {
+                    "livekit_service_url": "https://livekit1.com",
+                    "type": "livekit"
+                }
+            ],
+        });
+
+        let ev_content: CallMemberEventContent =
+            serde_json::from_value(call_member_ev_json).unwrap();
+        assert_eq!(
+            serde_json::to_string(&ev_content).unwrap(),
+            serde_json::to_string(&call_member_ev).unwrap()
+        );
+        let empty = CallMemberEventContent::Empty(EmptyMembershipData { leave_reason: None });
+        assert_eq!(
+            serde_json::to_string(&json!({})).unwrap(),
+            serde_json::to_string(&empty).unwrap()
+        );
+    }
+
+    #[test]
+    fn serde_legacy_livekit_focus_service_url_only() {
+        let json = json!({
+            "type": "livekit",
+            "livekit_service_url": "https://livekit-jwt.example.com",
+        });
+
+        let focus = from_json_value::<Focus>(json.clone()).unwrap();
+        assert_let!(Focus::LegacyLivekit(livekit) = &focus);
+        assert_eq!(livekit.alias, None);
+        assert_eq!(livekit.url, None);
+        assert_eq!(livekit.server_name, None);
+        assert_variant_eq!(livekit.service_url, Some("https://livekit-jwt.example.com"));
+
+        assert_to_canonical_json_eq!(focus, json);
+    }
+
+    #[test]
+    fn serde_legacy_livekit_focus_url_only() {
+        let json = json!({
+            "type": "livekit",
+            "url": "wss://livekit.example.com",
+        });
+
+        let focus = from_json_value::<Focus>(json.clone()).unwrap();
+        assert_let!(Focus::LegacyLivekit(livekit) = &focus);
+        assert_eq!(livekit.alias, None);
+        assert_variant_eq!(livekit.url, Some("wss://livekit.example.com"));
+        assert_eq!(livekit.server_name, None);
+        assert_eq!(livekit.service_url, None);
+
+        assert_to_canonical_json_eq!(focus, json);
+    }
+
+    #[test]
+    fn serde_legacy_livekit_focus_all_fields() {
+        let json = json!({
+            "type": "livekit",
+            "url": "wss://livekit.bob.com",
+            "server_name": "bob.com",
+            "livekit_service_url": "https://livekit-jwt.bob.com",
+            "livekit_alias": "room1",
+        });
+
+        let focus = from_json_value::<Focus>(json.clone()).unwrap();
+        assert_let!(Focus::LegacyLivekit(livekit) = &focus);
+        assert_variant_eq!(livekit.alias, Some("room1"));
+        assert_variant_eq!(livekit.url, Some("wss://livekit.bob.com"));
+        assert_variant_eq!(livekit.server_name, Some("bob.com"));
+        assert_variant_eq!(livekit.service_url, Some("https://livekit-jwt.bob.com"));
+
+        assert_to_canonical_json_eq!(focus, json);
+    }
+
+    #[test]
+    fn livekit_focus_new() {
+        let url = "wss://livekit.local/".to_owned();
+        let focus = Focus::livekit(url.clone());
+        assert_eq!(focus.focus_type(), "m.livekit");
+        assert_eq!(focus, Focus::Livekit(LivekitFocus::new(url)));
+    }
+
+    #[test]
+    fn serde_livekit_focus() {
+        let json = json!({
+            "type": "m.livekit",
+            "url": "wss://livekit.example.com",
+        });
+
+        let focus = from_json_value::<Focus>(json.clone()).unwrap();
+        assert_eq!(focus, Focus::livekit("wss://livekit.example.com".to_owned()));
+        assert_let!(Focus::Livekit(livekit) = &focus);
+        assert_variant_eq!(livekit.url, Some("wss://livekit.example.com"));
+        assert_eq!(livekit.server_name, None);
+
+        assert_to_canonical_json_eq!(focus, json);
+    }
+
+    #[test]
+    fn serde_livekit_focus_with_server_name() {
+        let json = json!({
+            "type": "m.livekit",
+            "url": "wss://livekit.bob.com",
+            "server_name": "bob.com",
+        });
+
+        let focus = from_json_value::<Focus>(json.clone()).unwrap();
+        assert_let!(Focus::Livekit(livekit) = &focus);
+        assert_variant_eq!(livekit.url, Some("wss://livekit.bob.com"));
+        assert_variant_eq!(livekit.server_name, Some("bob.com"));
+
+        assert_to_canonical_json_eq!(focus, json);
+    }
+
+    #[test]
+    fn serde_livekit_focus_service_url_only() {
+        let json = json!({
+            "type": "m.livekit",
+            "livekit_service_url": "https://livekit-jwt.example.com",
+        });
+
+        let focus = from_json_value::<Focus>(json.clone()).unwrap();
+        assert_let!(Focus::Livekit(livekit) = &focus);
+        assert_eq!(livekit.url, None);
+        assert_variant_eq!(livekit.service_url, Some("https://livekit-jwt.example.com"));
+        assert_eq!(
+            *livekit,
+            LivekitFocus::with_service_url("https://livekit-jwt.example.com".to_owned())
+        );
+
+        assert_to_canonical_json_eq!(focus, json);
+    }
+
+    #[test]
+    fn serde_livekit_focus_all_fields() {
+        let json = json!({
+            "type": "m.livekit",
+            "url": "wss://livekit.bob.com",
+            "server_name": "bob.com",
+            "livekit_service_url": "https://livekit-jwt.bob.com",
+            "livekit_alias": "room1",
+        });
+
+        let focus = from_json_value::<Focus>(json.clone()).unwrap();
+        assert_let!(Focus::Livekit(livekit) = &focus);
+        assert_variant_eq!(livekit.alias, Some("room1"));
+        assert_variant_eq!(livekit.url, Some("wss://livekit.bob.com"));
+        assert_variant_eq!(livekit.server_name, Some("bob.com"));
+        assert_variant_eq!(livekit.service_url, Some("https://livekit-jwt.bob.com"));
+
+        assert_to_canonical_json_eq!(focus, json);
+    }
+
+    #[test]
+    fn new_livekit_focus_service_url_only() {
+        assert_let!(
+            JsonValue::Object(data) = json!({
+                "livekit_service_url": "https://livekit-jwt.example.com",
+            })
+        );
+
+        let focus = Focus::new("m.livekit", data.clone()).unwrap();
+        assert_let!(Focus::Livekit(livekit) = &focus);
+        assert_variant_eq!(livekit.service_url, Some("https://livekit-jwt.example.com"));
+        assert_eq!(*focus.data(), data);
+    }
+
+    #[test]
+    fn serde_custom_focus() {
+        let focus_type = "local.custom.focus";
+        assert_let!(
+            JsonValue::Object(focus_data) = json!({
+                "foo": "bar",
+                "baz": true,
+            })
+        );
+        let focus = Focus::new(focus_type, focus_data.clone()).unwrap();
+        let json = json!({
+            "type": focus_type,
+            "foo": "bar",
+            "baz": true,
+        });
+
+        assert_eq!(focus.focus_type(), focus_type);
+        assert_eq!(*focus.data().as_ref(), focus_data);
+        assert_to_canonical_json_eq!(focus, json.clone());
+        assert_eq!(from_json_value::<Focus>(json).unwrap(), focus);
+    }
+
+    #[test]
+    fn deserialize_call_member_event_content_with_custom_foci_preferred() {
+        let json = json!({
+            "application": "m.call",
+            "call_id": "123456",
+            "scope": "m.room",
+            "expires": 3_600_000,
+            "device_id": "THIS_DEVICE",
+            "focus_active": {
+                "type": "livekit",
+                "focus_selection": "oldest_membership",
+            },
+            "foci_preferred": [
+                {
+                    "type": "local.custom.focus",
+                    "url": "https://custom.example.com",
+                }
+            ],
+        });
+
+        assert_let!(
+            Ok(CallMemberEventContent::SessionContent(content)) =
+                from_json_value::<CallMemberEventContent>(json)
+        );
+        assert_eq!(content.foci_preferred.len(), 1);
+        assert_eq!(content.foci_preferred[0].focus_type(), "local.custom.focus");
+    }
+
+    #[test]
+    fn deserialize_call_member_event_content_without_foci_preferred() {
+        let json = json!({
+            "application": "m.call",
+            "call_id": "123456",
+            "scope": "m.room",
+            "expires": 3_600_000,
+            "device_id": "THIS_DEVICE",
+            "focus_active": {
+                "type": "livekit",
+                "focus_selection": "multi_sfu",
+            },
+        });
+
+        assert_let!(
+            Ok(CallMemberEventContent::SessionContent(content)) =
+                from_json_value::<CallMemberEventContent>(json)
+        );
+        assert_eq!(content.foci_preferred, []);
+    }
+
+    #[test]
+    fn serde_livekit_legacy_livekit_and_custom_foci() {
+        let json = json!([
+            { "type": "livekit", "livekit_service_url": "https://livekit-jwt.example.com" },
+            { "type": "m.livekit", "livekit_service_url": "https://livekit-jwt.example.com" },
+            { "type": "livekit", "url": "wss://livekit.example.com" },
+            { "type": "m.livekit", "url": "wss://livekit.example.com" },
+            { "type": "local.custom.focus", "foo": "bar" },
+        ]);
+
+        let service_url_focus =
+            LivekitFocus::with_service_url("https://livekit-jwt.example.com".to_owned());
+        let foci = from_json_value::<Vec<Focus>>(json.clone()).unwrap();
+        assert_eq!(foci.len(), 5);
+        assert_eq!(foci[0], Focus::LegacyLivekit(service_url_focus.clone()));
+        assert_eq!(foci[1], Focus::Livekit(service_url_focus));
+        assert_eq!(
+            foci[2],
+            Focus::LegacyLivekit(LivekitFocus::new("wss://livekit.example.com".to_owned()))
+        );
+        assert_eq!(foci[3], Focus::livekit("wss://livekit.example.com".to_owned()));
+        assert_eq!(foci[4].focus_type(), "local.custom.focus");
+        assert_to_canonical_json_eq!(foci, json);
+    }
+
+    #[test]
     #[cfg(feature = "unstable-msc4075")]
     fn deserialize_event_with_call_intent() {
         let call_member_ev = CallMemberEventContent::new(
@@ -430,9 +729,11 @@ mod tests {
             ActiveFocus::Livekit(ActiveLivekitFocus {
                 focus_selection: FocusSelection::OldestMembership,
             }),
-            vec![Focus::Livekit(LivekitFocus {
-                alias: "room1".to_owned(),
-                service_url: "https://livekit1.com".to_owned(),
+            vec![Focus::LegacyLivekit(LivekitFocus {
+                alias: Some("room1".to_owned()),
+                url: None,
+                server_name: None,
+                service_url: Some("https://livekit1.com".to_owned()),
             })],
             None,
             None,
@@ -528,9 +829,11 @@ mod tests {
                 )),
                 device_id: owned_device_id!("THIS_DEVICE"),
                 expires: Duration::from_secs(3600),
-                foci_active: vec![Focus::Livekit(LivekitFocus {
-                    alias: "room1".to_owned(),
-                    service_url: "https://livekit1.com".to_owned(),
+                foci_active: vec![Focus::LegacyLivekit(LivekitFocus {
+                    alias: Some("room1".to_owned()),
+                    url: None,
+                    server_name: None,
+                    service_url: Some("https://livekit1.com".to_owned()),
                 })],
                 membership_id: "0".to_owned(),
                 created_ts: None,
@@ -542,9 +845,11 @@ mod tests {
                 )),
                 device_id: owned_device_id!("OTHER_DEVICE"),
                 expires: Duration::from_secs(3600),
-                foci_active: vec![Focus::Livekit(LivekitFocus {
-                    alias: "room2".to_owned(),
-                    service_url: "https://livekit2.com".to_owned(),
+                foci_active: vec![Focus::LegacyLivekit(LivekitFocus {
+                    alias: Some("room2".to_owned()),
+                    url: None,
+                    server_name: None,
+                    service_url: Some("https://livekit2.com".to_owned()),
                 })],
                 membership_id: "0".to_owned(),
                 created_ts: None,
@@ -649,9 +954,11 @@ mod tests {
                 CallScope::Room,
             )),
             device_id: owned_device_id!("THIS_DEVICE"),
-            foci_preferred: [Focus::Livekit(LivekitFocus {
-                alias: "room1".to_owned(),
-                service_url: "https://livekit1.com".to_owned(),
+            foci_preferred: [Focus::LegacyLivekit(LivekitFocus {
+                alias: Some("room1".to_owned()),
+                url: None,
+                server_name: None,
+                service_url: Some("https://livekit1.com".to_owned()),
             })]
             .to_vec(),
             focus_active: ActiveFocus::Livekit(ActiveLivekitFocus {

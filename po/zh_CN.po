@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fractal master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/World/fractal/issues\n"
-"POT-Creation-Date: 2026-08-12 11:04+0000\n"
-"PO-Revision-Date: 2026-08-15 17:56+0800\n"
+"POT-Creation-Date: 2026-11-30 09:16+0000\n"
+"PO-Revision-Date: 2026-12-01 08:47+0800\n"
 "Last-Translator: lumingzh <lumingzh@qq.com>\n"
 "Language-Team: Chinese (China) <i18n-zh@googlegroups.com>\n"
 "Language: zh_CN\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Gtranslator 50.0\n"
+"X-Generator: Gtranslator 51.0\n"
 "X-DL-Lang: zh_CN\n"
 "X-DL-Module: fractal\n"
 "X-DL-Branch: main\n"
@@ -168,14 +168,16 @@ msgstr "文件"
 msgid "Choose…"
 msgstr "选择…"
 
+#. Translators: 'Room encryption keys' are encryption keys for
+#. all rooms.
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:150
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:151
 #: src/account_settings/encryption_page/mod.blp:150
 msgid "Export Room Encryption Keys"
 msgstr "导出聊天室加密密钥"
 
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:153
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:154
 msgid ""
 "Exporting your room encryption keys allows you to make a backup to be able "
 "to decrypt your messages in end-to-end encrypted rooms on another device or "
@@ -184,24 +186,26 @@ msgstr ""
 "导出聊天室加密密钥允许您在其他设备或其他 Matrix 客户端上解密端对端加密聊天室"
 "中的消息。"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:156
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:157
 msgid ""
 "The backup must be stored in a safe place and must be protected with a "
 "strong passphrase that will be used to encrypt the data."
 msgstr "该备份必须存储在安全地方且必须由用来加密数据的强口令进行保护。"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:159
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:160
 msgid "Export Keys"
 msgstr "导出密钥"
 
+#. Translators: 'Room encryption keys' are encryption keys for
+#. all rooms.
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:162
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:164
 #: src/account_settings/encryption_page/mod.blp:159
 msgid "Import Room Encryption Keys"
 msgstr "导入聊天室加密密钥"
 
 #. Translators: 'Room encryption keys' are encryption keys for all rooms.
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:165
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:167
 msgid ""
 "Importing your room encryption keys allows you to decrypt your messages in "
 "end-to-end encrypted rooms with a previous backup from a Matrix client."
@@ -209,59 +213,59 @@ msgstr ""
 "导入聊天室加密密钥允许您通过来自 Matrix 客户端的上个备份解密端到端加密聊天室"
 "中的消息。"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:168
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:170
 msgid "Enter the passphrase provided when the backup file was created."
 msgstr "输入创建该备份文件时提供的口令。"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:171
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:173
 msgid "Import Keys"
 msgstr "导入密钥"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:184
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:186
 #: src/components/avatar/editable.rs:513
 msgid "Choose"
 msgstr "选择"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:193
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:195
 msgid "fractal-encryption-keys"
 msgstr "fractal-加密密钥"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:199
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:201
 msgid "Save Encryption Keys To…"
 msgstr "保存加密密钥…"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:202
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:204
 msgid "Import Encryption Keys From…"
 msgstr "导入加密密钥…"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:215
-#: src/utils/matrix/media_message.rs:258
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:217
+#: src/utils/matrix/media_message.rs:259
 msgid "Could not access file"
 msgstr "无法访问文件"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:244
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:246
 msgid "Passphrases do not match"
 msgstr "口令不匹配"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:321
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:323
 msgid "Room encryption keys exported successfully"
 msgstr "聊天室加密密钥导出成功"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:327
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:329
 #, rust-format
 msgid "Imported 1 room encryption key"
 msgid_plural "Imported {n} room encryption keys"
 msgstr[0] "已导入 {n} 个聊天室加密密钥"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:341
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:343
 msgid "Could not export the keys"
 msgstr "无法导出该密钥"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:354
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:356
 msgid "The passphrase doesn't match the one used to export the keys."
 msgstr "该口令与导出密钥时使用的口令不匹配。"
 
-#: src/account_settings/encryption_page/import_export_keys_subpage.rs:359
+#: src/account_settings/encryption_page/import_export_keys_subpage.rs:361
 msgid "Could not import the keys"
 msgstr "无法导入该密钥"
 
@@ -287,7 +291,7 @@ msgstr "账户恢复"
 msgid ""
 "Allows to fully recover your account with a recovery key or passphrase, if "
 "you ever lose access to all your sessions"
-msgstr "允许您使用恢复密钥或口令完整的恢复账户，就算你失去对所有会话的访问"
+msgstr "如果您失去对所有会话的访问，允许使用恢复密钥或口令完整的恢复账户"
 
 #: src/account_settings/encryption_page/mod.rs:151
 msgid "No Crypto Identity"
@@ -636,55 +640,55 @@ msgstr "无法加载文件"
 msgid "Could not upload avatar"
 msgstr "无法上传头像"
 
-#: src/account_settings/general_page/mod.rs:389
+#: src/account_settings/general_page/mod.rs:390
 #: src/session_view/room_details/edit_details_subpage.rs:236
 msgid "Could not change avatar"
 msgstr "无法更改头像"
 
-#: src/account_settings/general_page/mod.rs:406
+#: src/account_settings/general_page/mod.rs:407
 #: src/session_view/room_details/edit_details_subpage.rs:261
 msgid "Remove Avatar?"
 msgstr "移除头像吗？"
 
-#: src/account_settings/general_page/mod.rs:407
+#: src/account_settings/general_page/mod.rs:408
 msgid "Do you really want to remove your avatar?"
 msgstr "您确定想要移除您的头像吗？"
 
-#: src/account_settings/general_page/mod.rs:410
+#: src/account_settings/general_page/mod.rs:411
 #: src/components/dialogs/message_dialogs.rs:58
 #: src/components/dialogs/message_dialogs.rs:323
 #: src/components/dialogs/message_dialogs.rs:409
-#: src/components/dialogs/message_dialogs.rs:469
-#: src/components/dialogs/message_dialogs.rs:491
-#: src/components/dialogs/message_dialogs.rs:513
+#: src/components/dialogs/message_dialogs.rs:470
+#: src/components/dialogs/message_dialogs.rs:492
+#: src/components/dialogs/message_dialogs.rs:514
 #: src/identity_verification_view/confirm_qr_code_page.blp:55
 #: src/session_view/room_details/edit_details_subpage.rs:267
-#: src/session_view/room_details/general_page.rs:1021
+#: src/session_view/room_details/general_page.rs:1025
 #: src/session_view/room_details/upgrade_dialog/mod.blp:134
-#: src/session_view/room_history/event_actions/group.rs:584
-#: src/session_view/room_history/event_actions/group.rs:648
+#: src/session_view/room_history/event_actions/group.rs:602
+#: src/session_view/room_history/event_actions/group.rs:666
 #: src/session_view/room_history/message_toolbar/mod.blp:72
 #: src/session_view/room_history/verification_info_bar.rs:177
 msgid "Cancel"
 msgstr "取消"
 
-#: src/account_settings/general_page/mod.rs:411
+#: src/account_settings/general_page/mod.rs:412
 #: src/components/dialogs/message_dialogs.rs:232
 #: src/session_view/room_details/edit_details_subpage.rs:268
-#: src/session_view/room_history/event_actions/group.rs:585
+#: src/session_view/room_history/event_actions/group.rs:603
 msgid "Remove"
 msgstr "移除"
 
-#: src/account_settings/general_page/mod.rs:445
+#: src/account_settings/general_page/mod.rs:447
 #: src/session_view/room_details/edit_details_subpage.rs:293
 msgid "Could not remove avatar"
 msgstr "无法移除头像"
 
-#: src/account_settings/general_page/mod.rs:494
+#: src/account_settings/general_page/mod.rs:496
 msgid "Name changed successfully"
 msgstr "名字已成功更改"
 
-#: src/account_settings/general_page/mod.rs:544
+#: src/account_settings/general_page/mod.rs:548
 msgid "Could not change display name"
 msgstr "无法更改展示名字"
 
@@ -769,12 +773,12 @@ msgid "Could not add notification keyword"
 msgstr "无法添加通知关键词"
 
 #: src/account_settings/safety_page/ignored_users_subpage/ignored_user_row.blp:30
-#: src/components/user_page.rs:746
+#: src/components/user_page.rs:748
 msgid "Stop Ignoring"
 msgstr "停止忽略"
 
 #: src/account_settings/safety_page/ignored_users_subpage/ignored_user_row.rs:85
-#: src/components/user_page.rs:767
+#: src/components/user_page.rs:769
 msgid "Could not stop ignoring user"
 msgstr "无法停止忽略用户"
 
@@ -797,7 +801,7 @@ msgstr "无已忽略用户"
 
 #: src/account_settings/safety_page/ignored_users_subpage/mod.blp:65
 msgid "You can add users to this list from their room member profile"
-msgstr "您可以将用户从其房间成员配置文件中添加到此列表"
+msgstr "您可以将用户从其聊天室成员配置文件中添加到此列表"
 
 #: src/account_settings/safety_page/mod.blp:6
 msgid "Safety"
@@ -823,7 +827,7 @@ msgstr "发送已阅回执"
 msgid ""
 "Allow other members of the rooms you participate in to track which messages "
 "you have seen"
-msgstr "允许房间的其他成员了解您看过什么信息"
+msgstr "允许聊天室的其他成员了解您看过什么消息"
 
 #: src/account_settings/safety_page/mod.blp:31
 msgid "Send Typing Notifications"
@@ -833,7 +837,7 @@ msgstr "发送打字通知"
 msgid ""
 "Allow other members of the rooms you participate in to see when you are "
 "typing a message"
-msgstr "允许房间的其他成员可以看到你正在输入信息"
+msgstr "允许聊天室的其他成员可以看到您正在输入消息"
 
 #: src/account_settings/safety_page/mod.blp:37
 msgid "Media Previews"
@@ -1122,12 +1126,12 @@ msgstr "如果有不属于您的设备成功认证了，您应该重置加密身
 msgid "To proceed, you will also need to reset your account recovery key."
 msgstr "要继续进行，您将需要重置您的账户恢复密钥。"
 
-#: src/components/crypto/identity_setup_view.rs:415
+#: src/components/crypto/identity_setup_view.rs:416
 #: src/identity_verification_view/cancelled_page.rs:196
 msgid "Could not send a new verification request"
 msgstr "无法发送新的验证请求"
 
-#: src/components/crypto/identity_setup_view.rs:467
+#: src/components/crypto/identity_setup_view.rs:468
 msgid "Could not create the crypto identity"
 msgstr "无法创建加密身份"
 
@@ -1146,7 +1150,7 @@ msgid "Recovery Passphrase or Key"
 msgstr "恢复口令或密钥"
 
 #: src/components/crypto/recovery_setup_view.blp:77
-#: src/session_view/sidebar/mod.rs:362
+#: src/session_view/sidebar/mod.rs:364
 msgid "Recover"
 msgstr "恢复"
 
@@ -1200,8 +1204,8 @@ msgid ""
 "Account recovery allows you to recover your crypto identity and to read your "
 "encrypted messages even if you lose access to all your sessions."
 msgstr ""
-"即使无法访问所有您的会话，账户恢复使您能恢复您的加密身份并且读取您之前所有的"
-"加密信息。"
+"即使无法访问您的所有会话，账户恢复使您能恢复加密身份并且读取之前所有的加密消"
+"息。"
 
 #: src/components/crypto/recovery_setup_view.blp:276
 msgid ""
@@ -1285,29 +1289,29 @@ msgstr ""
 "确保您的口令储存在一个安全的地方。您会在您失去了对所有会话的访问的时候需要"
 "它。"
 
-#: src/components/crypto/recovery_setup_view.rs:330
+#: src/components/crypto/recovery_setup_view.rs:331
 msgid "The recovery passphrase or key is invalid"
 msgstr "提供的恢复口令或密钥无效"
 
-#: src/components/crypto/recovery_setup_view.rs:333
+#: src/components/crypto/recovery_setup_view.rs:334
 msgid "Could not access recovery data"
 msgstr "无法访问恢复数据"
 
-#: src/components/crypto/recovery_setup_view.rs:384
+#: src/components/crypto/recovery_setup_view.rs:385
 msgid "Could not reset the crypto identity"
 msgstr "无法重置加密身份"
 
-#: src/components/crypto/recovery_setup_view.rs:437
-#: src/components/crypto/recovery_setup_view.rs:446
-#: src/components/crypto/recovery_setup_view.rs:471
+#: src/components/crypto/recovery_setup_view.rs:439
+#: src/components/crypto/recovery_setup_view.rs:448
+#: src/components/crypto/recovery_setup_view.rs:473
 msgid "Could not reset account recovery"
 msgstr "无法重置账户恢复"
 
-#: src/components/crypto/recovery_setup_view.rs:506
+#: src/components/crypto/recovery_setup_view.rs:508
 msgid "Could not reset account recovery key"
 msgstr "无法重置账户恢复密钥"
 
-#: src/components/crypto/recovery_setup_view.rs:544
+#: src/components/crypto/recovery_setup_view.rs:546
 msgid "Could not enable account recovery"
 msgstr "无法启用账户恢复"
 
@@ -1341,11 +1345,11 @@ msgstr "取消(_C)"
 msgid "C_onfirm"
 msgstr "确认(_O)"
 
-#: src/components/dialogs/auth/mod.rs:313
+#: src/components/dialogs/auth/mod.rs:318
 msgid "The password is invalid."
 msgstr "密码无效。"
 
-#: src/components/dialogs/auth/mod.rs:315 src/login/in_browser_page.rs:130
+#: src/components/dialogs/auth/mod.rs:320 src/login/mod.rs:629
 msgid "An unexpected error occurred."
 msgstr "发生了意外错误。"
 
@@ -1404,15 +1408,15 @@ msgstr "忽略 {user}"
 msgid "All messages or invitations sent by this user will be ignored"
 msgstr "该用户发送的所有消息或邀请都将被忽略"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:132
 #, rust-format
 msgid "Ban {user}?"
 msgstr "封禁 {user}？"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:136
 #, rust-format
 msgid ""
@@ -1423,19 +1427,19 @@ msgstr "您确定想要封禁 {user_id} 吗？他们在被解封之前将无法�
 #. Translators: As in, 'Ban room member'.
 #: src/components/dialogs/message_dialogs.rs:139
 #: src/components/user_page.blp:142
-#: src/session_view/room_details/permissions/permissions_subpage.blp:234
+#: src/session_view/room_details/permissions/permissions_subpage.blp:240
 msgid "Ban"
 msgstr "封禁"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:150
 #, rust-format
 msgid "Revoke Invite for {user}?"
 msgstr "撤消邀请 {user}？"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:157
 #, rust-format
 msgid ""
@@ -1443,8 +1447,8 @@ msgid ""
 "able to join the room on their own."
 msgstr "您确定想要撤消对 {user_id} 的邀请吗？他们仍将可以自行加入该聊天室。"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:164
 #, rust-format
 msgid ""
@@ -1455,19 +1459,19 @@ msgstr ""
 "室。"
 
 #: src/components/dialogs/message_dialogs.rs:168
-#: src/components/user_page.rs:390
+#: src/components/user_page.rs:392
 msgid "Revoke Invite"
 msgstr "撤消邀请"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:175
 #, rust-format
 msgid "Deny Access to {user}?"
 msgstr "拒绝 {user} 的访问吗？"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:181
 #, rust-format
 msgid "Are you sure you want to deny access to {user_id}?"
@@ -1482,8 +1486,8 @@ msgstr "拒绝访问"
 msgid "Kick {user}?"
 msgstr "踢出 {user}？"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:196
 #, rust-format
 msgid ""
@@ -1491,8 +1495,8 @@ msgid ""
 "room again on their own."
 msgstr "您确定想要踢出 {user_id} 吗？他们仍将可以自行再次加入该聊天室。"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content
+#. between '{' and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:203
 #, rust-format
 msgid ""
@@ -1502,20 +1506,20 @@ msgstr "您确定想要踢出 {user_id} 吗？他们在收到邀请前将无法�
 
 #. Translators: As in, 'Kick room member'.
 #: src/components/dialogs/message_dialogs.rs:207
-#: src/components/user_page.rs:393
-#: src/session_view/room_details/permissions/permissions_subpage.blp:222
+#: src/components/user_page.rs:395
+#: src/session_view/room_details/permissions/permissions_subpage.blp:228
 msgid "Kick"
 msgstr "踢出"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:218
 #, rust-format
 msgid "Remove Messages Sent by {user}?"
 msgstr "移除由 {user} 发送的消息吗？"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:224
 #, rust-format
 msgid ""
@@ -1528,15 +1532,15 @@ msgstr[0] ""
 "这将移除所有从该主服务器接收的消息。您确定想要移除由 {user_id} 发送的 {n} 条"
 "消息吗？该操作无法撤消。"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:238
 #, rust-format
 msgid "No Messages Sent by {user}"
 msgstr "{user} 无发送的消息"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:244
 #, rust-format
 msgid ""
@@ -1547,12 +1551,12 @@ msgstr ""
 "早来加载更多历史。"
 
 #: src/components/dialogs/message_dialogs.rs:272
-#: src/session_view/room_history/event_actions/group.rs:630
+#: src/session_view/room_history/event_actions/group.rs:648
 msgid "Reason (optional)"
 msgstr "原因（可选）"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/components/dialogs/message_dialogs.rs:296
 #, rust-format
 msgid "Remove the latest message sent by the user"
@@ -1585,47 +1589,48 @@ msgid ""
 "new messages to this room."
 msgstr "您确定想要禁言这些成员吗？他们将不能向此聊天室发送新消息。"
 
-#. Translators: In this string, 'Mute' is a verb, as in 'Mute room member'.
-#: src/components/dialogs/message_dialogs.rs:411
+#. Translators: In this string, 'Mute' is a verb, as in 'Mute room
+#. member'.
+#: src/components/dialogs/message_dialogs.rs:412
 msgid "Mute"
 msgstr "禁言"
 
 #. Translators: Do NOT translate the content between '{' and '}',
 #. this is a variable name.
-#: src/components/dialogs/message_dialogs.rs:440
+#: src/components/dialogs/message_dialogs.rs:441
 #, rust-format
 msgid "Promote {user}?"
 msgstr "晋升 {user} 吗？"
 
-#: src/components/dialogs/message_dialogs.rs:444
+#: src/components/dialogs/message_dialogs.rs:445
 msgid "Promote Members?"
 msgstr "晋升成员吗？"
 
 #. Translators: Do NOT translate the content between '{' and '}',
 #. this is a variable name. The count cannot be zero.
-#: src/components/dialogs/message_dialogs.rs:453
+#: src/components/dialogs/message_dialogs.rs:454
 #, rust-format
 msgid ""
 "If you promote {user_id} to the same level as yours, you will not be able to "
 "demote them in the future."
 msgstr "如果您将 {user_id} 晋升至与您相同的级别，未来您将不能再降级他们。"
 
-#: src/components/dialogs/message_dialogs.rs:458
+#: src/components/dialogs/message_dialogs.rs:459
 msgid ""
 "If you promote these members to the same level as yours, you will not be "
 "able to demote them in the future."
 msgstr "如果您将这些成员晋升至与您相同的级别，未来您将不能再降级他们。"
 
-#: src/components/dialogs/message_dialogs.rs:470
+#: src/components/dialogs/message_dialogs.rs:471
 msgid "Promote"
 msgstr "晋升"
 
 #. / Show a dialog to confirm the demotion of our own user.
-#: src/components/dialogs/message_dialogs.rs:479
+#: src/components/dialogs/message_dialogs.rs:480
 msgid "Demote Yourself?"
 msgstr "降级自己吗？"
 
-#: src/components/dialogs/message_dialogs.rs:481
+#: src/components/dialogs/message_dialogs.rs:482
 msgid ""
 "Are you sure you want to lower your power level? You will need to ask "
 "another member with a higher power level to undo this."
@@ -1633,27 +1638,27 @@ msgstr ""
 "您确定想要降低自己的权力级别吗？您将需要寻求另一个拥有更高权力级别的成员帮助"
 "以撤消此操作。"
 
-#: src/components/dialogs/message_dialogs.rs:492
+#: src/components/dialogs/message_dialogs.rs:493
 msgid "Demote"
 msgstr "降级"
 
-#: src/components/dialogs/message_dialogs.rs:503
+#: src/components/dialogs/message_dialogs.rs:504
 msgid "Save Changes?"
 msgstr "保存更改？"
 
-#: src/components/dialogs/message_dialogs.rs:505
+#: src/components/dialogs/message_dialogs.rs:506
 msgid ""
 "This page contains unsaved changes. Changes which are not saved will be lost."
 msgstr "该页包含未保存的修改。未保存的更改将丢失。"
 
-#: src/components/dialogs/message_dialogs.rs:514
+#: src/components/dialogs/message_dialogs.rs:515
 msgid "Discard"
 msgstr "丢弃"
 
-#: src/components/dialogs/message_dialogs.rs:515
+#: src/components/dialogs/message_dialogs.rs:516
 #: src/session_view/room_details/edit_details_subpage.blp:98
 #: src/session_view/room_details/history_viewer/file_row.rs:144
-#: src/utils/matrix/media_message.rs:233
+#: src/utils/matrix/media_message.rs:234
 msgid "Save"
 msgstr "保存"
 
@@ -1662,7 +1667,7 @@ msgstr "保存"
 msgid "Join a Room"
 msgstr "加入聊天室"
 
-#: src/components/dialogs/room_preview.blp:19 src/login/greeter.blp:17
+#: src/components/dialogs/room_preview.blp:19 src/login/greeter.blp:16
 #: src/login/greeter.blp:20 src/session_view/media_viewer.blp:76
 #: src/session_view/media_viewer.blp:79
 #: src/session_view/room_details/edit_details_subpage.blp:15
@@ -1678,21 +1683,21 @@ msgstr "输入地址或链接来查找聊天室"
 
 #. Translators: This is a verb, as in 'Look up Room'.
 #: src/components/dialogs/room_preview.blp:90
-#: src/components/dialogs/room_preview.rs:257
+#: src/components/dialogs/room_preview.rs:258
 msgid "Look Up"
 msgstr "查找"
 
 #. Translators: This is a verb, as in 'View Room'.
-#: src/components/dialogs/room_preview.rs:254
-#: src/components/dialogs/room_preview.rs:362
+#: src/components/dialogs/room_preview.rs:255
+#: src/components/dialogs/room_preview.rs:363
 #: src/session_view/explore/public_room_row.rs:182
-#: src/session_view/room_history/message_toolbar/mod.rs:382
+#: src/session_view/room_history/message_toolbar/mod.rs:383
 #: src/session_view/room_history/mod.blp:82
 #: src/session_view/room_history/state/creation.blp:20
 msgid "View"
 msgstr "查看"
 
-#: src/components/dialogs/room_preview.rs:317
+#: src/components/dialogs/room_preview.rs:318
 msgid ""
 "The room details cannot be previewed. It can be because the room is not "
 "known by the homeserver or because its details are private. You can still "
@@ -1701,23 +1706,23 @@ msgstr ""
 "该聊天室详情无法预览。可能是因为该聊天室不被主服务器所知或其详情为隐私。您仍"
 "然可以尝试加入它。"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/components/dialogs/room_preview.rs:340
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/components/dialogs/room_preview.rs:341
 #: src/session_view/explore/public_room_row.rs:161
 #, rust-format
 msgid "1 member"
 msgid_plural "{n} members"
 msgstr[0] "{n} 个成员"
 
-#: src/components/dialogs/room_preview.rs:364
+#: src/components/dialogs/room_preview.rs:365
 #: src/session_view/explore/public_room_row.rs:187
 msgid "Request an Invite"
 msgstr "请求邀请"
 
-#: src/components/dialogs/room_preview.rs:366
+#: src/components/dialogs/room_preview.rs:367
 #: src/session_view/explore/public_room_row.rs:195
-#: src/session_view/room_history/message_toolbar/mod.rs:384
+#: src/session_view/room_history/message_toolbar/mod.rs:385
 msgid "Join"
 msgstr "加入"
 
@@ -1733,11 +1738,11 @@ msgstr "暂停"
 msgid "Play"
 msgstr "播放"
 
-#: src/components/media/audio_player/mod.rs:387
+#: src/components/media/audio_player/mod.rs:388
 msgid "Error reading audio file"
 msgstr "读取音频文件时出错"
 
-#: src/components/media/audio_player/mod.rs:475
+#: src/components/media/audio_player/mod.rs:477
 msgid "Could not retrieve audio file"
 msgstr "无法找回音频文件"
 
@@ -1776,7 +1781,7 @@ msgstr "没有互联网连接"
 
 #: src/components/pill/at_room.rs:32
 msgid "Notify the whole room"
-msgstr "通知整个房间"
+msgstr "通知整个聊天室"
 
 #. Translators: As in 'Custom role'.
 #: src/components/power_level_selection/popover.blp:127
@@ -1819,7 +1824,7 @@ msgstr "权力等级"
 #: src/components/user_page.blp:128 src/session_view/invite.blp:14
 #: src/session_view/invite.blp:39
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:145
-#: src/session_view/room_details/permissions/permissions_subpage.blp:210
+#: src/session_view/room_details/permissions/permissions_subpage.blp:216
 msgid "Invite"
 msgstr "邀请"
 
@@ -1839,7 +1844,7 @@ msgstr "安全"
 #: src/components/user_page.blp:199
 #: src/identity_verification_view/accept_request_page.blp:66
 #: src/session_view/room_history/verification_info_bar.rs:172
-#: src/session_view/sidebar/mod.rs:355
+#: src/session_view/sidebar/mod.rs:357
 msgid "Verify"
 msgstr "验证"
 
@@ -1852,7 +1857,7 @@ msgid "Create Direct Chat"
 msgstr "创建直接聊天"
 
 #: src/components/user_page.rs:305
-#: src/session_view/create_direct_chat_dialog/mod.rs:202
+#: src/session_view/create_direct_chat_dialog/mod.rs:203
 msgid "Could not create a new Direct Chat"
 msgstr "无法创建新的直接聊天"
 
@@ -1862,100 +1867,104 @@ msgid "In {room_name}"
 msgstr "在 {room_name} 中"
 
 #. Translators: As in, 'The room member was invited'.
-#. Translators: This is singular, as in 'Invited Room Member'.
+#. Translators: This is singular, as in 'Invited Room
+#. Member'.
 #: src/components/user_page.rs:347
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:121
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:122
 msgctxt "member"
 msgid "Invited"
 msgstr "已邀请"
 
 #. Translators: As in, 'The room member was banned'.
-#. Translators: This is singular, as in 'Banned Room Member'.
+#. Translators: This is singular, as in 'Banned Room
+#. Member'.
 #: src/components/user_page.rs:351
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:130
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:133
 msgctxt "member"
 msgid "Banned"
 msgstr "已封禁"
 
-#. Translators: As in, 'The room member requested an invite'.
-#: src/components/user_page.rs:355
+#. Translators: As in, 'The room member requested an
+#. invite'.
+#: src/components/user_page.rs:356
 msgctxt "member"
 msgid "Requested an Invite"
 msgstr "已请求邀请"
 
-#. Translators: As in, 'The room member has an unknown role'.
-#: src/components/user_page.rs:359
+#. Translators: As in, 'The room member has an unknown
+#. role'.
+#: src/components/user_page.rs:361
 msgctxt "member"
 msgid "Unknown"
 msgstr "未知"
 
-#: src/components/user_page.rs:391
+#: src/components/user_page.rs:393
 msgid "Deny Request"
 msgstr "拒绝请求"
 
-#: src/components/user_page.rs:499
+#: src/components/user_page.rs:501
 msgid "Could not change the role"
 msgstr "无法更改角色"
 
-#: src/components/user_page.rs:520
+#: src/components/user_page.rs:522
 msgid "Could not invite user"
 msgstr "无法邀请用户"
 
-#: src/components/user_page.rs:554
-#: src/session_view/room_history/event_actions/group.rs:722
+#: src/components/user_page.rs:556
+#: src/session_view/room_history/event_actions/group.rs:764
 msgid "Could not revoke invite of user"
 msgstr "无法撤消邀请用户"
 
-#: src/components/user_page.rs:555
+#: src/components/user_page.rs:557
 msgid "Could not deny access to user"
 msgstr "无法拒绝用户访问"
 
-#: src/components/user_page.rs:556
+#: src/components/user_page.rs:558
 msgid "Could not kick user"
 msgstr "无法踢出用户"
 
-#: src/components/user_page.rs:602
+#: src/components/user_page.rs:604
 msgid "Could not ban user"
 msgstr "无法封禁用户"
 
-#: src/components/user_page.rs:633
+#: src/components/user_page.rs:635
 msgid "Could not unban user"
 msgstr "无法解封用户"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/components/user_page.rs:681
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/components/user_page.rs:683
 #, rust-format
 msgid "Could not remove 1 message sent by the user"
 msgid_plural "Could not remove {n} messages sent by the user"
 msgstr[0] "无法移除由该用户发送的 {n} 条消息"
 
-#: src/components/user_page.rs:697
+#: src/components/user_page.rs:699
 msgid "Identity verified"
 msgstr "身份已验证"
 
-#: src/components/user_page.rs:704
+#: src/components/user_page.rs:706
 msgid "Identity not verified"
 msgstr "身份未验证"
 
-#: src/components/user_page.rs:719
+#: src/components/user_page.rs:721
 msgid "Could not start user verification"
 msgstr "无法开始用户验证"
 
-#: src/components/user_page.rs:744
+#: src/components/user_page.rs:746
 msgid "Ignored"
 msgstr "已忽略"
 
-#: src/components/user_page.rs:749
+#: src/components/user_page.rs:751
 msgid "Not Ignored"
 msgstr "未忽略"
 
-#: src/components/user_page.rs:750
+#: src/components/user_page.rs:752
 msgid "Ignore"
 msgstr "忽略"
 
-#: src/components/user_page.rs:770 src/session_view/invite.rs:290
-#: src/session_view/sidebar/row.rs:770
+#: src/components/user_page.rs:772 src/session_view/invite.rs:309
+#: src/session_view/sidebar/row.rs:767
 msgid "Could not ignore user"
 msgstr "无法忽略用户"
 
@@ -2065,8 +2074,8 @@ msgstr "发送新请求"
 msgid "The verification was cancelled from the other session."
 msgstr "该验证已从其他会话取消。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/identity_verification_view/cancelled_page.rs:146
 #, rust-format
 msgid "The verification was cancelled by {user}."
@@ -2134,8 +2143,8 @@ msgstr "验证会话"
 msgid "Scan this QR code from the other session."
 msgstr "从其他会话扫描该二维码。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/choose_method_page.rs:190
 #, rust-format
 msgid "Ask {user} to scan this QR code from their session."
@@ -2178,8 +2187,8 @@ msgstr "新会话已准备好发送和接收安全消息。"
 msgid "Verification Complete"
 msgstr "验证已完成"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/identity_verification_view/completed_page.rs:131
 #, rust-format
 msgid ""
@@ -2199,8 +2208,8 @@ msgstr "确认"
 msgid "Does the other session show a confirmation?"
 msgstr "其他会话显示确认了吗？"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/confirm_qr_code_page.rs:135
 #, rust-format
 msgid "Does {user} see a confirmation on their session?"
@@ -2266,16 +2275,16 @@ msgid ""
 msgstr ""
 "已收到一份登录请求，但由另一个客户端提供的验证方式没有被 Fractal 支持的。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/no_supported_methods_page.rs:151
 #, rust-format
 msgid ""
 "None of the methods offered by {user}’s client are supported by Fractal."
 msgstr "由 {user} 的客户端提供的验证方式没有被 Fractal 支持的。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/no_supported_methods_page.rs:158
 #, rust-format
 msgid ""
@@ -2299,8 +2308,8 @@ msgid ""
 "verification from the other session."
 msgstr "您已成功扫描该二维码。您可能需要从其他会话确认该验证。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/identity_verification_view/qr_code_scanned_page.rs:124
 #, rust-format
 msgid ""
@@ -2366,8 +2375,8 @@ msgstr "显示可用其他设备扫描的二维码"
 msgid "Scan the QR code displayed by the other session."
 msgstr "扫描其他会话显示的二维码。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/scan_qr_code_page.rs:163
 #, rust-format
 msgid "Scan the QR code shown on the device of {user}."
@@ -2399,15 +2408,15 @@ msgstr "获取另一个设备"
 msgid "Accept the verification request from another session or device."
 msgstr "接受来自另一个会话或设备的验证请求。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/wait_for_other_page.rs:134
 #, rust-format
 msgid "Waiting for {user}"
 msgstr "正在等待 {user}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/identity_verification_view/wait_for_other_page.rs:140
 #, rust-format
 msgid "Ask {user} to accept the verification request."
@@ -2444,52 +2453,43 @@ msgstr "登录(_L)"
 msgid "_Create Account"
 msgstr "创建账户(_C)"
 
-#: src/login/homeserver_page.blp:103 src/login/method_page.blp:129
+#: src/login/homeserver_page.blp:105 src/login/method_page.blp:132
 msgid "Next"
 msgstr "下一步"
 
 #. Translators: As in 'Advanced Settings'.
-#: src/login/homeserver_page.blp:118
+#: src/login/homeserver_page.blp:121
 msgid "Advanced…"
 msgstr "高级…"
 
-#: src/login/homeserver_page.rs:102
+#: src/login/homeserver_page.rs:123
 msgid "Domain Name"
 msgstr "域名"
 
-#: src/login/homeserver_page.rs:104
+#: src/login/homeserver_page.rs:125
 msgid "The domain of your Matrix homeserver, for example gnome.org"
 msgstr "您的 Matrix 主服务器域名，比如 gnome.org"
 
-#: src/login/homeserver_page.rs:107 src/login/method_page.blp:69
+#: src/login/homeserver_page.rs:128 src/login/method_page.blp:69
 msgid "Homeserver URL"
 msgstr "主服务器网址"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/login/homeserver_page.rs:111
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/login/homeserver_page.rs:132
 #, rust-format
 msgid "The URL of your Matrix homeserver, for example {address}"
 msgstr "您的 Matrix 主服务器网址，比如 {address}"
-
-#: src/login/homeserver_page.rs:254 src/login/mod.rs:324 src/login/mod.rs:348
-#: src/login/mod.rs:397
-msgid "Could not set up login"
-msgstr "无法部署登录"
 
 #: src/login/in_browser_page.blp:55
 msgid "Click on the button below and follow the steps in the browser"
 msgstr "请点击下面的按钮并遵循浏览器中的步骤"
 
-#: src/login/in_browser_page.rs:103
-msgid "Could not open URL"
-msgstr "无法打开 URL"
-
-#: src/login/local_server.rs:35
+#: src/login/local_server.rs:33
 msgid "Authorization Completed"
 msgstr "授权已完成"
 
-#: src/login/local_server.rs:40
+#: src/login/local_server.rs:38
 msgid ""
 "The authorization step is complete. You can close this page and go back to "
 "Fractal."
@@ -2499,42 +2499,51 @@ msgstr "授权步骤已完成。您可以关闭此页面并返回 Fractal 了。
 msgid "Log In"
 msgstr "登录"
 
-#: src/login/method_page.blp:94
+#: src/login/method_page.blp:95
 msgid "Matrix Username"
 msgstr "Matrix 用户名"
 
-#: src/login/method_page.blp:109
+#: src/login/method_page.blp:111
 msgid "Password"
 msgstr "密码"
 
-#: src/login/method_page.blp:122
+#: src/login/method_page.blp:125
 msgid "Login via SSO"
 msgstr "通过 SSO 登录"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/login/method_page.rs:90
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/login/method_page.rs:96
 #, rust-format
 msgid "Log in to {domain_name}"
 msgstr "登录至 {domain_name}"
 
-#: src/login/method_page.rs:97
+#: src/login/method_page.rs:103
 msgid "Log in"
 msgstr "登录"
 
-#: src/login/mod.blp:22 src/login/mod.blp:54
+#: src/login/mod.blp:16 src/login/mod.blp:48
 msgid "Login Complete"
 msgstr "登录完成"
 
-#: src/login/mod.blp:75
+#: src/login/mod.blp:69
 msgid "This session is ready to send and receive secure messages"
 msgstr "该会话已准备好发送和接收安全消息"
 
-#: src/login/mod.blp:84
+#: src/login/mod.blp:78
 msgid "Start Chatting"
 msgstr "开始聊天"
 
-#: src/login/mod.rs:467
+#: src/login/mod.rs:386 src/login/mod.rs:543 src/login/mod.rs:554
+#: src/login/mod.rs:644 src/login/mod.rs:669
+msgid "Could not set up login"
+msgstr "无法部署登录"
+
+#: src/login/mod.rs:595 src/login/mod.rs:604
+msgid "Could not open URL"
+msgstr "无法打开 URL"
+
+#: src/login/mod.rs:738
 msgid "Could not store session"
 msgstr "无法存储会话"
 
@@ -2546,36 +2555,36 @@ msgstr "会话设置"
 msgid "Fetching Account Data…"
 msgstr "正在获取账户数据…"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/secret/linux.rs:175
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/secret/linux.rs:249
 #, rust-format
 msgid "Fractal: Matrix credentials for {user_id}"
 msgstr "Fractal：用于 {user_id} 的 Matrix 证书"
 
-#: src/secret/linux.rs:529
+#: src/secret/linux.rs:515
 msgid "The secret storage file is corrupted."
 msgstr "该保密存储文件已损坏。"
 
-#: src/secret/linux.rs:532
+#: src/secret/linux.rs:518
 msgid "Could not access the secret storage file location."
 msgstr "无法访问保密存储文件位置。"
 
-#: src/secret/linux.rs:535
+#: src/secret/linux.rs:521
 msgid "An unexpected error occurred when accessing the secret storage file."
 msgstr "访问保密存储文件时发生意外错误。"
 
-#: src/secret/linux.rs:538
+#: src/secret/linux.rs:524
 msgid "The secret storage file has been changed by another process."
 msgstr "保密存储文件已被其他进程修改。"
 
-#: src/secret/linux.rs:541
+#: src/secret/linux.rs:527
 msgid ""
 "The request to the Flatpak Secret Portal was cancelled. Make sure to accept "
 "any prompt asking to access it."
 msgstr "对 Flatpak 保密门户的请求已取消。请确保接受任何即时询问来访问它。"
 
-#: src/secret/linux.rs:544
+#: src/secret/linux.rs:530
 msgid ""
 "The Flatpak Secret Portal is not available. Make sure xdg-desktop-portal is "
 "installed, and it is at least at version 1.5.0."
@@ -2583,62 +2592,62 @@ msgstr ""
 "Flatpak 保密门户不可用。请确保 xdg-desktop-portal 已安装，且其版本至少为 "
 "1.5.0。"
 
-#: src/secret/linux.rs:547
+#: src/secret/linux.rs:533
 msgid ""
 "An unexpected error occurred when interacting with the D-Bus Secret Portal "
 "backend."
 msgstr "与 D-Bus 保密服务门户后端交互时发生意外错误。"
 
-#: src/secret/linux.rs:550
+#: src/secret/linux.rs:536
 msgid "The Flatpak Secret Portal provided a key that is too weak to be secure."
 msgstr "Flatpak 保密门户提供了一个太弱而不安全的密钥。"
 
-#: src/secret/linux.rs:552 src/secret/linux.rs:569
+#: src/secret/linux.rs:538 src/secret/linux.rs:555
 msgid "The collection or item is locked."
 msgstr "该集合或项目已锁定。"
 
-#: src/secret/linux.rs:564
+#: src/secret/linux.rs:550
 msgid "The item was deleted."
 msgstr "该项目已删除。"
 
-#: src/secret/linux.rs:567 src/secret/linux.rs:582
+#: src/secret/linux.rs:553 src/secret/linux.rs:568
 msgid ""
 "An unexpected error occurred when interacting with the D-Bus Secret Service."
 msgstr "与 D-Bus 保密服务交互时发生意外错误。"
 
-#: src/secret/linux.rs:571
+#: src/secret/linux.rs:557
 msgid "The D-Bus Secret Service session does not exist."
 msgstr "D-Bus 保密服务会话不存在。"
 
-#: src/secret/linux.rs:573
+#: src/secret/linux.rs:559
 msgid "The collection or item does not exist."
 msgstr "该集合或项目不存在。"
 
-#: src/secret/linux.rs:576
+#: src/secret/linux.rs:562
 msgid ""
 "The request to the D-Bus Secret Service was cancelled. Make sure to accept "
 "any prompt asking to access it."
 msgstr "对 D-Bus 保密服务的请求已取消。请确保接受任何即时询问来访问它。"
 
-#: src/secret/linux.rs:579
+#: src/secret/linux.rs:565
 msgid ""
 "Could not access the default collection. Make sure a keyring was created and "
 "set as default."
 msgstr "无法访问默认集合。请确保已创建一个密钥串并设为默认。"
 
-#: src/session/mod.rs:837
+#: src/session/mod.rs:835
 msgid "Could not log the session out"
 msgstr "无法登出该会话"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session/notifications/mod.rs:338
 #, rust-format
 msgid "{user} sent a verification request"
 msgstr "{user} 发送了一个验证请求"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session/notifications/mod.rs:400
 #, rust-format
 msgid "Verify your new session “{name}”"
@@ -2679,8 +2688,8 @@ msgstr "{user} 发送了一张贴纸。"
 msgid "{user}: {message}"
 msgstr "{user}：{message}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}', this
+#. is a variable name.
 #: src/session/notifications/mod.rs:579
 #, rust-format
 msgid "{user} invited you"
@@ -2690,8 +2699,8 @@ msgstr "{user} 邀请了您"
 msgid "Incoming video call. Use another client to answer."
 msgstr "收到视频通话。使用另一个客户端应答。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session/notifications/mod.rs:613
 #: src/session_view/room_history/call_row.rs:127
 #, rust-format
@@ -2702,8 +2711,8 @@ msgstr "来自 {user} 的视频通话。使用另一个客户端应答。"
 msgid "Incoming call. Use another client to answer."
 msgstr "收到语音通话。使用另一个客户端应答。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session/notifications/mod.rs:621
 #: src/session_view/room_history/call_row.rs:141
 #, rust-format
@@ -2718,15 +2727,15 @@ msgstr "仅邀请的用户，且用户可请求邀请"
 msgid "Only invited users"
 msgstr "仅邀请的用户"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session/room/join_rule.rs:275
 #, rust-format
 msgid "Members of {room}, and users can request an invite"
 msgstr "{room} 的成员，且用户可请求邀请"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session/room/join_rule.rs:282
 #, rust-format
 msgid "Members of {room}"
@@ -2737,25 +2746,27 @@ msgid "Any registered user"
 msgstr "任何注册的用户"
 
 #: src/session/room/join_rule.rs:288
-#: src/session_view/room_details/general_page.rs:966
+#: src/session_view/room_details/general_page.rs:970
 msgid "Unsupported rule"
 msgstr "不支持的规则"
 
-#. Translators: This is the name of a room that is empty but had another
-#. user before. Do NOT translate the content between
-#. '{' and '}', this is a variable name.
-#: src/session/room/mod.rs:392
+#. Translators: This is the name of a room that is empty
+#. but had another user before. Do NOT translate the
+#. content between '{' and '}', this is a variable name.
+#: src/session/room/mod.rs:393
 #, rust-format
 msgid "Empty Room (was {user})"
 msgstr "空聊天室（曾有成员 {user}）"
 
-#. Translators: This is the name of a room without other users.
-#: src/session/room/mod.rs:395
+#. Translators: This is the name of a room without other
+#. users.
+#: src/session/room/mod.rs:397
 msgid "Empty Room"
 msgstr "空聊天室"
 
-#. Translators: This is displayed when the room name is unknown yet.
-#: src/session/room/mod.rs:405
+#. Translators: This is displayed when the room name is unknown
+#. yet.
+#: src/session/room/mod.rs:408
 msgid "Unknown"
 msgstr "未知"
 
@@ -2782,21 +2793,22 @@ msgstr "管理员"
 msgid "Creator"
 msgstr "创建者"
 
-#. Translators: As in 'Muted room member', a member that cannot send messages.
-#: src/session/room/permissions.rs:71
+#. Translators: As in 'Muted room member', a member that cannot send
+#. messages.
+#: src/session/room/permissions.rs:72
 msgid "Muted"
 msgstr "已禁言"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session/room_list/mod.rs:329
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/session/room_list/mod.rs:330
 #, rust-format
 msgid "Could not join room {room_name}"
 msgstr "无法加入聊天室 {room_name}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session/room_list/mod.rs:361
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#: src/session/room_list/mod.rs:362
 #, rust-format
 msgid "Could not request an invite to room {room_name}"
 msgstr "无法请求加入聊天室 {room_name} 的邀请"
@@ -2814,13 +2826,13 @@ msgid "Verifications"
 msgstr "验证"
 
 #: src/session/sidebar_data/section/name.rs:83
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:140
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:385
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:144
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:387
 msgid "Invite Requests"
 msgstr "邀请请求"
 
 #: src/session/sidebar_data/section/name.rs:84
-#: src/session_view/room_details/invite_subpage/list.rs:262
+#: src/session_view/room_details/invite_subpage/list.rs:263
 msgid "Invited"
 msgstr "已邀请"
 
@@ -2841,86 +2853,117 @@ msgid "Historical"
 msgstr "过去的"
 
 #. Translators: Time in 24h format, i.e. "23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:324
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:327
 msgid "Last seen at %H:%M"
 msgstr "上次见于 %H:%M"
 
 #. Translators: Time in 12h format, i.e. "11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:329
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:335
 msgid "Last seen at %I:%M %p"
 msgstr "上次见于 %I:%M %p"
 
-#. Translators: this a time in 24h format, i.e. "Last seen yesterday at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:339
+#. Translators: this a time in 24h format, i.e. "Last seen
+#. yesterday at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:349
 #, no-c-format
 msgid "Last seen yesterday at %H:%M"
 msgstr "上次见于昨天 %H:%M"
 
-#. Translators: this is a time in 12h format, i.e. "Last seen Yesterday at 11:04
-#. PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:346
+#. Translators: this is a time in 12h format, i.e. "Last
+#. seen Yesterday at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:359
 #, no-c-format
 msgid "Last seen yesterday at %I:%M %p"
 msgstr "上次见于昨天 %I:%M %p"
 
-#. Translators: this is the name of the week day followed by a time in 24h
-#. format, i.e. "Last seen Monday at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:357
+#. Translators: this is the name of the week day followed by
+#. a time in 24h format, i.e. "Last seen Monday at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:373
 #, no-c-format
 msgid "Last seen %A at %H:%M"
 msgstr "上次见于%A %H:%M"
 
-#. Translators: this is the week day name followed by a time in 12h format, i.e.
-#. "Last seen Monday at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:364
+#. Translators: this is the week day name followed by a time
+#. in 12h format, i.e. "Last seen Monday at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:383
 #, no-c-format
 msgid "Last seen %A at %I:%M %p"
 msgstr "上次见于%A %I:%M %p"
 
-#. Translators: this is the month and day and the time in 24h format, i.e. "Last
-#. seen February 3 at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:373
+#. Translators: this is the month and day and the time in
+#. 24h format, i.e. "Last seen February 3 at 23:04".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:395
 #, no-c-format
 msgid "Last seen %B %-e at %H:%M"
 msgstr "上次见于 %m 月 %d 日 %H:%M"
 
-#. Translators: this is the month and day and the time in 12h format, i.e. "Last
-#. seen February 3 at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:380
+#. Translators: this is the month and day and the time in
+#. 12h format, i.e. "Last seen February 3 at 11:04 PM".
+#. Do not change the time format as it will follow the
+#. system settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:405
 #, no-c-format
 msgid "Last seen %B %-e at %I:%M %p"
 msgstr "上次见于 %m 月 %d 日 %I:%M %p"
 
-#. Translators: this is the full date and the time in 24h format, i.e. "Last
-#. seen February 3 2015 at 23:04".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:388
+#. Translators: this is the full date and the time in 24h
+#. format, i.e. "Last seen February 3 2015 at 23:04".
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:416
 #, no-c-format
 msgid "Last seen %B %-e %Y at %H:%M"
 msgstr "上次见于 %Y 年 %m 月 %d 日 %H:%M"
 
-#. Translators: this is the full date and the time in 12h format, i.e. "Last
-#. seen February 3 2015 at 11:04 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session/user_sessions_list/user_session.rs:395
+#. Translators: this is the full date and the time in 12h
+#. format, i.e. "Last seen February 3 2015 at 11:04 PM".
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session/user_sessions_list/user_session.rs:426
 #, no-c-format
 msgid "Last seen %B %-e %Y at %I:%M %p"
 msgstr "上次见于 %Y 年 %m 月 %d 日 %I:%M %p"
@@ -2951,8 +2994,8 @@ msgstr "聊天室历史"
 
 #: src/session_view/content.blp:45 src/session_view/invite_request.blp:13
 #: src/session_view/invite_request.blp:37
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:138
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:383
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:142
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:385
 msgid "Invite Request"
 msgstr "邀请请求"
 
@@ -3000,7 +3043,7 @@ msgstr "未发现匹配搜索方案的用户"
 msgid "An error occurred while searching for matches"
 msgstr "搜索匹配项时发生错误"
 
-#: src/session_view/create_direct_chat_dialog/mod.rs:160
+#: src/session_view/create_direct_chat_dialog/mod.rs:161
 msgid "An error occurred while searching for users"
 msgstr "搜索用户时发生了错误"
 
@@ -3041,8 +3084,8 @@ msgid "Cannot be disabled later"
 msgstr "无法在之后禁用"
 
 #: src/session_view/create_room_dialog.blp:128
-#: src/session_view/room_details/addresses_subpage/mod.rs:431
-#: src/session_view/room_details/general_page.rs:709
+#: src/session_view/room_details/addresses_subpage/mod.rs:432
+#: src/session_view/room_details/general_page.rs:713
 msgid "Main Address"
 msgstr "主地址"
 
@@ -3131,31 +3174,36 @@ msgstr "服务器列表"
 msgid "Add Server"
 msgstr "添加服务器"
 
-#: src/session_view/invite.blp:102
+#: src/session_view/invite.blp:103
+#: src/session_view/room_history/event_actions/properties_dialog.blp:85
+msgid "Show Profile"
+msgstr "显示用户配置"
+
+#: src/session_view/invite.blp:114
 msgid "_Decline"
 msgstr "拒绝(_D)"
 
-#: src/session_view/invite.blp:112 src/session_view/sidebar/mod.blp:38
+#: src/session_view/invite.blp:124 src/session_view/sidebar/mod.blp:38
 msgid "_Accept"
 msgstr "接受(_A)"
 
-#. Translators: Do NOT translate the content between '{' and '}', these
-#. are variable names.
-#: src/session_view/invite.rs:189
+#. Translators: Do NOT translate the content between '{'
+#. and '}', these are variable names.
+#: src/session_view/invite.rs:192
 #, rust-format
 msgid "{user_name} ({user_id}) invited you"
 msgstr "{user_name}（{user_id}）已邀请您"
 
 #. Translators: Do NOT translate the content between '{' and '}', this
 #. is a variable name.
-#: src/session_view/invite.rs:239 src/session_view/sidebar/row.rs:724
+#: src/session_view/invite.rs:257 src/session_view/sidebar/row.rs:721
 #, rust-format
 msgid "Could not accept invitation for {room}"
 msgstr "无法接受 {room} 的邀请"
 
 #. Translators: Do NOT translate the content between '{' and '}', this
 #. is a variable name.
-#: src/session_view/invite.rs:278 src/session_view/sidebar/row.rs:714
+#: src/session_view/invite.rs:297 src/session_view/sidebar/row.rs:711
 #, rust-format
 msgid "Could not decline invitation for {room}"
 msgstr "无法拒绝 {room} 的邀请"
@@ -3203,11 +3251,11 @@ msgstr "全屏"
 msgid "Exit Fullscreen"
 msgstr "退出全屏"
 
-#: src/session_view/media_viewer.rs:478
+#: src/session_view/media_viewer.rs:482
 msgid "Image copied to clipboard"
 msgstr "图像已复制到剪贴板"
 
-#: src/session_view/media_viewer.rs:518
+#: src/session_view/media_viewer.rs:522
 #: src/session_view/room_history/event_actions/group.rs:63
 msgid "Message link copied to clipboard"
 msgstr "消息链接已复制到剪贴板"
@@ -3252,82 +3300,82 @@ msgstr "添加公开地址"
 msgid "Register Local Address"
 msgstr "注册本地地址"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:328
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:329
 #, rust-format
 msgid "Local Addresses on {homeserver}"
 msgstr "在 {homeserver} 上的本地地址"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:390
+#: src/session_view/room_details/addresses_subpage/mod.rs:391
 msgid "Remove address"
 msgstr "移除地址"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:394
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:395
 #, rust-format
 msgid "Remove “{address}”"
 msgstr "移除“{address}”"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:455
+#: src/session_view/room_details/addresses_subpage/mod.rs:456
 msgid "Set as main address"
 msgstr "设为主地址"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:461
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:462
 #, rust-format
 msgid "Set “{address}” as main address"
 msgstr "将“{address}”设为主地址"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:504
+#: src/session_view/room_details/addresses_subpage/mod.rs:505
 msgid "Could not remove public address"
 msgstr "无法移除公开地址"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:529
+#: src/session_view/room_details/addresses_subpage/mod.rs:530
 msgid "Could not set main public address"
 msgstr "无法设置主公开地址"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:577
+#: src/session_view/room_details/addresses_subpage/mod.rs:578
 msgid "Could not add public address"
 msgstr "无法添加公开地址"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:581
+#: src/session_view/room_details/addresses_subpage/mod.rs:582
 msgid "This address is not registered as a local address"
 msgstr "该地址未注册为本地地址"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:584
+#: src/session_view/room_details/addresses_subpage/mod.rs:585
 msgid "This address does not belong to this room"
 msgstr "该地址不属于该聊天室"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:639
+#: src/session_view/room_details/addresses_subpage/mod.rs:640
 msgid "Unregister local address"
 msgstr "注销本地地址"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:643
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:644
 #, rust-format
 msgid "Unregister “{address}”"
 msgstr "注销“{address}”"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:679
+#: src/session_view/room_details/addresses_subpage/mod.rs:680
 msgid "Could not unregister local address"
 msgstr "无法注销本地地址"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/addresses_subpage/mod.rs:712
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/addresses_subpage/mod.rs:713
 #, rust-format
 msgid "Register “{address}”"
 msgstr "注册“{address}”"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:749
+#: src/session_view/room_details/addresses_subpage/mod.rs:750
 msgid "Could not register local address"
 msgstr "无法注册本地地址"
 
-#: src/session_view/room_details/addresses_subpage/mod.rs:753
+#: src/session_view/room_details/addresses_subpage/mod.rs:754
 msgid "This address is already registered"
 msgstr "该地址已被注册"
 
@@ -3355,15 +3403,15 @@ msgstr "您确定想要移除该聊天室的头像吗？"
 msgid "Room name saved successfully"
 msgstr "聊天室名字已成功保存"
 
-#: src/session_view/room_details/edit_details_subpage.rs:397
+#: src/session_view/room_details/edit_details_subpage.rs:398
 msgid "Could not change room name"
 msgstr "无法更改聊天室名字"
 
-#: src/session_view/room_details/edit_details_subpage.rs:435
+#: src/session_view/room_details/edit_details_subpage.rs:436
 msgid "Room description saved successfully"
 msgstr "聊天室说明已成功保存"
 
-#: src/session_view/room_details/edit_details_subpage.rs:511
+#: src/session_view/room_details/edit_details_subpage.rs:513
 msgid "Could not change room description"
 msgstr "无法更改聊天室说明"
 
@@ -3377,7 +3425,7 @@ msgid "Edit Details"
 msgstr "编辑详情"
 
 #: src/session_view/room_details/general_page.blp:72
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:425
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:427
 msgid "There are no members in this room"
 msgstr "该聊天室没有成员"
 
@@ -3470,7 +3518,7 @@ msgid "Matrix room ID copied to clipboard"
 msgstr "Matrix 聊天室标识已复制到剪贴板"
 
 #: src/session_view/room_details/general_page.blp:240
-#: src/session_view/room_details/permissions/permissions_subpage.blp:159
+#: src/session_view/room_details/permissions/permissions_subpage.blp:165
 msgid "Enable Encryption"
 msgstr "启用加密"
 
@@ -3493,108 +3541,108 @@ msgstr "升级…"
 msgid "Federation"
 msgstr "联合"
 
-#: src/session_view/room_details/general_page.rs:486
-#: src/session_view/room_details/general_page.rs:537
-#: src/session_view/room_details/invite_subpage/list.rs:260
+#: src/session_view/room_details/general_page.rs:488
+#: src/session_view/room_details/general_page.rs:541
+#: src/session_view/room_details/invite_subpage/list.rs:261
 msgid "Member"
 msgstr "成员"
 
-#: src/session_view/room_details/general_page.rs:488
-#: src/session_view/room_details/general_page.rs:539
+#: src/session_view/room_details/general_page.rs:490
+#: src/session_view/room_details/general_page.rs:543
 msgid "Members"
 msgstr "成员"
 
-#: src/session_view/room_details/general_page.rs:664
+#: src/session_view/room_details/general_page.rs:668
 msgid "Could not change notifications setting"
 msgstr "无法更改通知设置"
 
-#: src/session_view/room_details/general_page.rs:704
-#: src/session_view/room_details/general_page.rs:743
+#: src/session_view/room_details/general_page.rs:708
+#: src/session_view/room_details/general_page.rs:747
 msgid "Copy address"
 msgstr "复制地址"
 
-#: src/session_view/room_details/general_page.rs:705
-#: src/session_view/room_details/general_page.rs:744
+#: src/session_view/room_details/general_page.rs:709
+#: src/session_view/room_details/general_page.rs:748
 msgid "Address copied to clipboard"
 msgstr "地址已复制到剪贴板"
 
-#: src/session_view/room_details/general_page.rs:786
+#: src/session_view/room_details/general_page.rs:790
 msgid "Room link copied to clipboard"
 msgstr "聊天室链接已复制到剪贴板"
 
-#: src/session_view/room_details/general_page.rs:845
+#: src/session_view/room_details/general_page.rs:849
 msgid "Could not change guest access"
 msgstr "无法更改访客访问权限"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_details/general_page.rs:862
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_details/general_page.rs:866
 #, rust-format
 msgid "Publish in the {homeserver} directory"
 msgstr "公布在 {homeserver} 目录"
 
-#: src/session_view/room_details/general_page.rs:937
+#: src/session_view/room_details/general_page.rs:941
 msgid "Could not publish room in directory"
 msgstr "无法在目录公布聊天室"
 
-#: src/session_view/room_details/general_page.rs:939
+#: src/session_view/room_details/general_page.rs:943
 msgid "Could not unpublish room from directory"
 msgstr "无法从目录撤下聊天室"
 
-#: src/session_view/room_details/general_page.rs:957
+#: src/session_view/room_details/general_page.rs:961
 #: src/session_view/room_details/history_visibility_subpage.blp:53
 msgid "Anyone, even if they are not in the room"
 msgstr "任何人，即使他们未加入聊天室"
 
-#: src/session_view/room_details/general_page.rs:960
+#: src/session_view/room_details/general_page.rs:964
 #: src/session_view/room_details/history_visibility_subpage.blp:59
 msgid "Members only, since this option was selected"
 msgstr "仅成员，在选择该选项之后"
 
-#: src/session_view/room_details/general_page.rs:962
+#: src/session_view/room_details/general_page.rs:966
 #: src/session_view/room_details/history_visibility_subpage.blp:65
 msgid "Members only, since they were invited"
 msgstr "仅成员，在他们被邀请之后"
 
-#: src/session_view/room_details/general_page.rs:964
+#: src/session_view/room_details/general_page.rs:968
 #: src/session_view/room_details/history_visibility_subpage.blp:71
 msgid "Members only, since they joined the room"
 msgstr "仅成员，在他们加入聊天室后"
 
-#: src/session_view/room_details/general_page.rs:1016
+#: src/session_view/room_details/general_page.rs:1020
 msgid "Enable Encryption?"
 msgstr "启用加密吗？"
 
-#: src/session_view/room_details/general_page.rs:1017
+#: src/session_view/room_details/general_page.rs:1021
 msgid ""
 "Enabling encryption will prevent new members to read the history before they "
 "arrived. This cannot be disabled later."
 msgstr "启用加密将阻止新成员在到达聊天室前查阅聊天历史。该选项无法在随后禁用。"
 
-#: src/session_view/room_details/general_page.rs:1022
-#: src/session_view/sidebar/mod.rs:353 src/session_view/sidebar/mod.rs:359
+#: src/session_view/room_details/general_page.rs:1026
+#: src/session_view/sidebar/mod.rs:355 src/session_view/sidebar/mod.rs:361
 msgid "Enable"
 msgstr "启用"
 
-#: src/session_view/room_details/general_page.rs:1033
+#: src/session_view/room_details/general_page.rs:1037
 msgid "Could not enable encryption"
 msgstr "无法启用加密"
 
 #. Translators: As in, 'Room federated'.
-#: src/session_view/room_details/general_page.rs:1093
+#: src/session_view/room_details/general_page.rs:1097
 msgid "Federated"
 msgstr "联合的"
 
 #. Translators: As in, 'Room not federated'.
-#: src/session_view/room_details/general_page.rs:1096
+#: src/session_view/room_details/general_page.rs:1100
 msgid "Not federated"
 msgstr "未联合"
 
-#: src/session_view/room_details/general_page.rs:1130
+#: src/session_view/room_details/general_page.rs:1134
 msgid "Room upgraded successfully"
 msgstr "聊天室已成功升级"
 
-#: src/session_view/room_details/general_page.rs:1134
+#: src/session_view/room_details/general_page.rs:1138
 msgid "Could not upgrade room"
 msgstr "无法升级聊天室"
 
@@ -3646,12 +3694,12 @@ msgstr "文件历史"
 #: src/session_view/room_details/history_viewer/file_row.rs:143
 #: src/session_view/room_history/message_row/file.blp:24
 #: src/session_view/room_history/message_row/file.blp:28
-#: src/utils/matrix/media_message.rs:231
+#: src/utils/matrix/media_message.rs:232
 msgid "Save File"
 msgstr "保存文件"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/session_view/room_details/history_viewer/file_row.rs:74
 #, rust-format
 msgid "Save {filename}"
@@ -3666,7 +3714,7 @@ msgid "Open File"
 msgstr "打开文件"
 
 #: src/session_view/room_details/history_viewer/file_row.rs:157
-#: src/utils/matrix/media_message.rs:250
+#: src/utils/matrix/media_message.rs:251
 msgid "Could not save file"
 msgstr "无法保存文件"
 
@@ -3698,7 +3746,7 @@ msgstr "保存(_S)"
 msgid "Could not change who can read history"
 msgstr "无法更改历史查阅权限"
 
-#: src/session_view/room_details/invite_subpage/list.rs:261
+#: src/session_view/room_details/invite_subpage/list.rs:262
 msgid "Banned"
 msgstr "已封禁"
 
@@ -3728,14 +3776,14 @@ msgstr "正在搜索用户"
 
 #. Translators: Do NOT translate the content between '{' and '}', these
 #. are variable names.
-#: src/session_view/room_details/invite_subpage/mod.rs:235
+#: src/session_view/room_details/invite_subpage/mod.rs:236
 #, rust-format
 msgid "Could not invite {user} to {room}"
 msgstr "无法邀请 {user} 到 {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', these
 #. are variable names. The count is always greater than 1.
-#: src/session_view/room_details/invite_subpage/mod.rs:247
+#: src/session_view/room_details/invite_subpage/mod.rs:248
 #, rust-format
 msgid "Could not invite 1 user to {room}"
 msgid_plural "Could not invite {n} users to {room}"
@@ -3768,14 +3816,16 @@ msgstr "无法更改加入权限"
 msgid "Identity Verified"
 msgstr "身份已验证"
 
-#. Translators: This is plural, as in 'Invited Room Members'.
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:124
+#. Translators: This is plural, as in 'Invited Room
+#. Members'.
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:126
 msgctxt "members"
 msgid "Invited"
 msgstr "已邀请"
 
-#. Translators: This is plural, as in 'Banned Room Members'.
-#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:133
+#. Translators: This is plural, as in 'Banned Room
+#. Members'.
+#: src/session_view/room_details/members_page/members_list_view/membership_subpage_row.rs:137
 msgctxt "members"
 msgid "Banned"
 msgstr "已封禁"
@@ -3795,60 +3845,60 @@ msgid "Search for room members"
 msgstr "搜索聊天室成员"
 
 #: src/session_view/room_details/members_page/members_list_view/mod.blp:73
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:339
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:341
 msgid "Could not load the full list of room members"
 msgstr "无法加载完整的聊天室成员列表"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:362
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:364
 msgid "Room Member"
 msgstr "聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:364
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:366
 msgid "Room Members"
 msgstr "聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:369
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:371
 msgid "Invited Room Member"
 msgstr "邀请的聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:371
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:373
 msgid "Invited Room Members"
 msgstr "邀请的聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:376
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:378
 msgid "Banned Room Member"
 msgstr "封禁的聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:378
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:380
 msgid "Banned Room Members"
 msgstr "封禁的聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:424
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:426
 #: src/session_view/room_details/permissions/members_subpage.blp:51
 msgid "No Room Members"
 msgstr "无聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:429
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:431
 msgid "No Invited Room Members"
 msgstr "无邀请的聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:430
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:432
 msgid "There are no invited members in this room"
 msgstr "该聊天室没有被邀请的成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:434
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:436
 msgid "No Banned Room Members"
 msgstr "无封禁的聊天室成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:435
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:437
 msgid "There are no banned members in this room"
 msgstr "该聊天室没有被封禁的成员"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:439
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:441
 msgid "No Invite Requests"
 msgstr "无邀请请求"
 
-#: src/session_view/room_details/members_page/members_list_view/mod.rs:440
+#: src/session_view/room_details/members_page/members_list_view/mod.rs:442
 msgid "There are no invite requests in this room"
 msgstr "此聊天室中没有邀请请求"
 
@@ -3884,7 +3934,7 @@ msgstr "未发现匹配搜索的聊天室成员"
 
 #. Translators: value used to assign room member roles.
 #: src/session_view/room_details/permissions/members_subpage.blp:6
-#: src/session_view/room_details/permissions/permissions_subpage.blp:282
+#: src/session_view/room_details/permissions/permissions_subpage.blp:288
 msgid "Members With Assigned Power Levels"
 msgstr "已分配权力等级的成员"
 
@@ -3902,13 +3952,13 @@ msgid ""
 msgstr "没有匹配搜索的已分配权力级别的聊天室成员"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:44
-msgid "Room Actions"
-msgstr "聊天室动作"
+msgid "Message Actions"
+msgstr "消息操作"
 
 #. Translators: value used to assign room member roles.
 #: src/session_view/room_details/permissions/permissions_subpage.blp:46
-msgid "Power level required to perform different actions in the room"
-msgstr "执行不同的动作需要不同的权限等级"
+msgid "Power level required to perform message-related actions"
+msgstr "执行消息相关操作需要的权力等级"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:49
 msgid "Send Messages"
@@ -3920,74 +3970,83 @@ msgstr "移除自己的消息"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:71
 msgid "Remove Messages of Other Members"
-msgstr "移除来自别的成员的信息"
+msgstr "移除其他成员的消息"
 
 #: src/session_view/room_details/permissions/permissions_subpage.blp:82
 msgid "Notify Entire Room"
-msgstr "通知整个房间"
+msgstr "通知整个聊天室"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:93
-msgid "Change Room Settings"
-msgstr "更改聊天室设置"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:94
+msgid "Room Settings Actions"
+msgstr "聊天室设置操作"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:104
-msgid "Change Room Name"
-msgstr "更改聊天室名字"
+#. Translators: value used to assign room member roles.
+#: src/session_view/room_details/permissions/permissions_subpage.blp:96
+msgid "Power level required to change room settings"
+msgstr "更改聊天室设置需要的权力等级"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:115
-msgid "Change Room Description"
-msgstr "更改聊天室说明"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:99
+msgid "Change Settings"
+msgstr "更改设置"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:126
-msgid "Change Room Avatar"
-msgstr "更改聊天室头像"
+#: src/session_view/room_details/permissions/permissions_subpage.blp:110
+msgid "Change Name"
+msgstr "更改名字"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:137
+#: src/session_view/room_details/permissions/permissions_subpage.blp:121
+msgid "Change Description"
+msgstr "更改说明"
+
+#: src/session_view/room_details/permissions/permissions_subpage.blp:132
+msgid "Change Avatar"
+msgstr "更改头像"
+
+#: src/session_view/room_details/permissions/permissions_subpage.blp:143
 msgid "Change Addresses"
 msgstr "更改地址"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:148
+#: src/session_view/room_details/permissions/permissions_subpage.blp:154
 msgid "Change Who Can Read History"
 msgstr "更改历史查阅权限"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:170
+#: src/session_view/room_details/permissions/permissions_subpage.blp:176
 msgid "Change Permissions"
 msgstr "更改权限"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:181
+#: src/session_view/room_details/permissions/permissions_subpage.blp:187
 msgid "Change Server Access Control List"
 msgstr "更改服务器访问控制列表"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:192
+#: src/session_view/room_details/permissions/permissions_subpage.blp:198
 msgid "Upgrade Room"
 msgstr "升级聊天室"
 
-#: src/session_view/room_details/permissions/permissions_subpage.blp:204
+#: src/session_view/room_details/permissions/permissions_subpage.blp:210
 msgid "Member Actions"
-msgstr "成员活动"
+msgstr "成员操作"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:206
+#: src/session_view/room_details/permissions/permissions_subpage.blp:212
 msgid "Power level required to perform different actions on room members"
-msgstr "对房间成员执行不同的动作需要不同的权限等级"
+msgstr "对聊天室成员执行不同的操作需要的权力等级"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:247
+#: src/session_view/room_details/permissions/permissions_subpage.blp:253
 msgid "Members Power Levels"
 msgstr "成员权力等级"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:249
+#: src/session_view/room_details/permissions/permissions_subpage.blp:255
 msgid "Power levels defined for all members of the room"
-msgstr "为所有房间成员定义权限等级"
+msgstr "为所有聊天室成员定义权力等级"
 
 #. Translators: value used to assign room member roles.
-#: src/session_view/room_details/permissions/permissions_subpage.blp:253
-#: src/session_view/room_details/permissions/permissions_subpage.blp:267
+#: src/session_view/room_details/permissions/permissions_subpage.blp:259
+#: src/session_view/room_details/permissions/permissions_subpage.blp:273
 msgid "Default Power Level"
 msgstr "默认权力等级"
 
-#: src/session_view/room_details/permissions/permissions_subpage.rs:584
+#: src/session_view/room_details/permissions/permissions_subpage.rs:585
 msgid "Could not save permissions"
 msgstr "无法保存权限"
 
@@ -4081,23 +4140,29 @@ msgstr "发出语音通话。"
 msgid "This is the start of the visible history"
 msgstr "这是可见历史记录的开始"
 
-#. Translators: This is a date format in the day divider without the
-#. year. For example, "Friday, May 5".
-#. Please use `-` before specifiers that add spaces on single
-#. digits. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/divider_row.rs:102
+#. Translators: This is a date format in the day divider
+#. without the year. For example, "Friday, May 5".
+#. Please use `-` before specifiers that add spaces on
+#. single digits.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/divider_row.rs:105
 msgid "%A, %B %-e"
 msgstr "%m 月 %d 日，%A"
 
-#. Translators: This is a date format in the day divider with the
-#. year. For ex. "Friday, May 5, 2023".
-#. Please use `-` before specifiers that add spaces on single
-#. digits. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/divider_row.rs:108
+#. Translators: This is a date format in the day divider
+#. with the year. For ex. "Friday, May 5, 2023".
+#. Please use `-` before specifiers that add spaces on
+#. single digits.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/divider_row.rs:114
 msgid "%A, %B %-e, %Y"
 msgstr "%Y 年 %m 月 %d 日，%A"
 
-#: src/session_view/room_history/divider_row.rs:115
+#: src/session_view/room_history/divider_row.rs:121
 msgid "New Messages"
 msgstr "新消息"
 
@@ -4140,48 +4205,52 @@ msgstr "属性(_P)"
 msgid "_Discard"
 msgstr "丢弃(_D)"
 
-#: src/session_view/room_history/event_actions/context_menu.blp:98
+#: src/session_view/room_history/event_actions/context_menu.blp:96
+msgid "_Discard Edit"
+msgstr "丢弃编辑(_D)"
+
+#: src/session_view/room_history/event_actions/context_menu.blp:104
 msgid "Rep_ort…"
 msgstr "举报(_O)…"
 
-#: src/session_view/room_history/event_actions/context_menu.blp:104
+#: src/session_view/room_history/event_actions/context_menu.blp:110
 msgid "Re_move"
 msgstr "移除(_M)"
 
 #: src/session_view/room_history/event_actions/context_menu.rs:83
-#: src/session_view/sidebar/mod.rs:405
+#: src/session_view/sidebar/mod.rs:407
 msgid "Context Menu"
 msgstr "上下文菜单"
 
-#: src/session_view/room_history/event_actions/group.rs:337
+#: src/session_view/room_history/event_actions/group.rs:355
 msgid "Thumbnail copied to clipboard"
 msgstr "缩略图已复制到剪贴板"
 
-#: src/session_view/room_history/event_actions/group.rs:511
+#: src/session_view/room_history/event_actions/group.rs:529
 msgid "Text copied to clipboard"
 msgstr "文字已复制到剪贴板"
 
-#: src/session_view/room_history/event_actions/group.rs:578
+#: src/session_view/room_history/event_actions/group.rs:596
 msgid "Remove Message?"
 msgstr "移除消息吗？"
 
-#: src/session_view/room_history/event_actions/group.rs:580
+#: src/session_view/room_history/event_actions/group.rs:598
 msgid "Do you really want to remove this message? This cannot be undone."
 msgstr "您确定想要移除该消息吗？该操作无法撤消。"
 
-#: src/session_view/room_history/event_actions/group.rs:594
+#: src/session_view/room_history/event_actions/group.rs:612
 msgid "Could not remove message"
 msgstr "无法移除消息"
 
-#: src/session_view/room_history/event_actions/group.rs:609
+#: src/session_view/room_history/event_actions/group.rs:627
 msgid "Could not toggle reaction"
 msgstr "无法切换回应"
 
-#: src/session_view/room_history/event_actions/group.rs:641
+#: src/session_view/room_history/event_actions/group.rs:659
 msgid "Report Event?"
 msgstr "举报事件？"
 
-#: src/session_view/room_history/event_actions/group.rs:643
+#: src/session_view/room_history/event_actions/group.rs:661
 msgid ""
 "Reporting an event will send its unique ID to the administrator of your "
 "homeserver. The administrator will not be able to see the content of the "
@@ -4191,19 +4260,23 @@ msgstr ""
 "编校，管理员将无法看到它。"
 
 #. Translators: This is a verb, as in 'Report Event'.
-#: src/session_view/room_history/event_actions/group.rs:650
+#: src/session_view/room_history/event_actions/group.rs:668
 msgid "Report"
 msgstr "举报"
 
-#: src/session_view/room_history/event_actions/group.rs:668
+#: src/session_view/room_history/event_actions/group.rs:686
 msgid "Could not report event"
 msgstr "无法举报该事件"
 
-#: src/session_view/room_history/event_actions/group.rs:688
+#: src/session_view/room_history/event_actions/group.rs:706
 msgid "Could not discard message"
 msgstr "无法取消发送消息"
 
-#: src/session_view/room_history/event_actions/group.rs:717
+#: src/session_view/room_history/event_actions/group.rs:730
+msgid "Could not discard edit"
+msgstr "无法丢弃编辑"
+
+#: src/session_view/room_history/event_actions/group.rs:759
 msgid "Revoking invite…"
 msgstr "正在撤消邀请…"
 
@@ -4246,10 +4319,6 @@ msgstr "聊天室标识已复制到剪贴板"
 #: src/session_view/room_history/event_actions/properties_dialog.blp:75
 msgid "Sender ID"
 msgstr "发送者标识"
-
-#: src/session_view/room_history/event_actions/properties_dialog.blp:85
-msgid "Show Profile"
-msgstr "显示用户配置"
 
 #: src/session_view/room_history/event_actions/properties_dialog.blp:96
 #: src/session_view/room_history/event_actions/properties_dialog.blp:142
@@ -4310,17 +4379,23 @@ msgstr "在 {time} 发送"
 
 #. Translators: this is a date and a time in 12h format.
 #. For example, "May 5 at 01:20 PM".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/member_timestamp/row.rs:109
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/member_timestamp/row.rs:112
 msgid "%B %-e at %I:%M %p"
 msgstr "%m 月 %d 日 %I:%M %p"
 
 #. Translators: this is a date and a time in 24h format.
 #. For example, "May 5 at 13:20".
-#. Do not change the time format as it will follow the system settings.
-#. See `man strftime` or the documentation of g_date_time_format for the available specifiers: <https://docs.gtk.org/glib/method.DateTime.format.html>
-#: src/session_view/room_history/member_timestamp/row.rs:115
+#. Do not change the time format as it will follow the system
+#. settings.
+#. See `man strftime` or the documentation of
+#. g_date_time_format for the available specifiers:
+#. <https://docs.gtk.org/glib/method.DateTime.format.html>
+#: src/session_view/room_history/member_timestamp/row.rs:121
 msgid "%B %-e at %H:%M"
 msgstr "%m 月 %d 日 %H:%M"
 
@@ -4354,7 +4429,7 @@ msgstr "文件：{filename}"
 msgid "User Location"
 msgstr "用户位置"
 
-#: src/session_view/room_history/message_row/location.rs:91
+#: src/session_view/room_history/message_row/location.rs:125
 msgid "Location is invalid and cannot be displayed"
 msgstr "位置无效且无法显示"
 
@@ -4385,8 +4460,8 @@ msgstr "已编辑"
 msgid "Show Sender Profile"
 msgstr "显示发送人配置信息"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/message_row/reaction/mod.rs:200
 #, rust-format
 msgid "1 member reacted with {reaction_key}"
@@ -4407,12 +4482,12 @@ msgid "In Reply To"
 msgstr "在回复中"
 
 #. Translators: This is a verb, as in 'Mention user'.
-#: src/session_view/room_history/message_row/sender_name.rs:186
+#: src/session_view/room_history/message_row/sender_name.rs:187
 msgid "Mention"
 msgstr "提到"
 
 #. Translators: this is the fallback title for an expander.
-#: src/session_view/room_history/message_row/text/widgets.rs:465
+#: src/session_view/room_history/message_row/text/widgets.rs:467
 msgid "Details"
 msgstr "详情"
 
@@ -4424,40 +4499,40 @@ msgstr "点击以显示预览"
 msgid "Hide media preview"
 msgstr "隐藏媒体预览"
 
-#: src/session_view/room_history/message_row/visual_media.rs:553
+#: src/session_view/room_history/message_row/visual_media.rs:554
 msgid "Image"
 msgstr "图像"
 
-#: src/session_view/room_history/message_row/visual_media.rs:554
+#: src/session_view/room_history/message_row/visual_media.rs:555
 msgid "Sticker"
 msgstr "贴纸"
 
-#: src/session_view/room_history/message_row/visual_media.rs:555
+#: src/session_view/room_history/message_row/visual_media.rs:556
 msgid "Video"
 msgstr "视频"
 
-#: src/session_view/room_history/message_row/visual_media.rs:560
+#: src/session_view/room_history/message_row/visual_media.rs:561
 #, rust-format
 msgid "Image: {filename}"
 msgstr "图像：{filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:563
+#: src/session_view/room_history/message_row/visual_media.rs:564
 #, rust-format
 msgid "Sticker: {filename}"
 msgstr "贴纸：{filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:566
+#: src/session_view/room_history/message_row/visual_media.rs:567
 #, rust-format
 msgid "Video: {filename}"
 msgstr "视频：{filename}"
 
-#: src/session_view/room_history/message_row/visual_media.rs:740
-#: src/utils/media/image/mod.rs:932
+#: src/session_view/room_history/message_row/visual_media.rs:744
+#: src/utils/media/image/mod.rs:933
 msgid "Could not retrieve media"
 msgstr "无法找回媒体文件"
 
-#: src/session_view/room_history/message_row/visual_media.rs:789
-#: src/utils/media/image/mod.rs:934
+#: src/session_view/room_history/message_row/visual_media.rs:794
+#: src/utils/media/image/mod.rs:935
 msgid "An unexpected error occurred"
 msgstr "发生了意外错误"
 
@@ -4465,11 +4540,11 @@ msgstr "发生了意外错误"
 msgid "_Send"
 msgstr "发送(_S)"
 
-#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:685
+#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:689
 msgid "Public Room Mention Auto-completion"
 msgstr "公开聊天室提到自动补全"
 
-#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:687
+#: src/session_view/room_history/message_toolbar/completion/completion_popover.rs:691
 msgid "Room Member Mention Auto-completion"
 msgstr "聊天室成员提到自动补全"
 
@@ -4508,93 +4583,94 @@ msgstr "发送消息"
 msgid "You don’t have permission to send messages to this room"
 msgstr "您没有向该聊天室发送消息的权限"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:372
+#: src/session_view/room_history/message_toolbar/mod.rs:373
 msgid "The conversation continues in a new room"
 msgstr "该会话在新聊天室继续"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:374
+#: src/session_view/room_history/message_toolbar/mod.rs:375
 msgid "The conversation has ended"
 msgstr "该会话已结束"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name. In this string, 'Reply' is a noun.
-#: src/session_view/room_history/message_toolbar/mod.rs:540
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. In this string, 'Reply' is a
+#. noun.
+#: src/session_view/room_history/message_toolbar/mod.rs:543
 #, rust-format
 msgid "Reply to {user}"
 msgstr "对 {user} 的回复"
 
 #. / Update the displayed related event for the given edit.
 #. Translators: In this string, 'Edit' is a noun.
-#: src/session_view/room_history/message_toolbar/mod.rs:558
+#: src/session_view/room_history/message_toolbar/mod.rs:561
 msgctxt "room-history"
 msgid "Edit"
 msgstr "编辑"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:735
+#: src/session_view/room_history/message_toolbar/mod.rs:738
 msgid "Could not send reply"
 msgstr "无法发送回复"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:751
+#: src/session_view/room_history/message_toolbar/mod.rs:772
 msgid "Could not send edit"
 msgstr "无法发送编辑"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:762
+#: src/session_view/room_history/message_toolbar/mod.rs:783
 msgid "Could not send message"
 msgstr "无法发送消息"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:808
+#: src/session_view/room_history/message_toolbar/mod.rs:830
 msgid "Your Location"
 msgstr "您的位置"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/room_history/message_toolbar/mod.rs:868
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/message_toolbar/mod.rs:893
 #, rust-format
 msgid "User Location {geo_uri} at {iso8601_datetime}"
 msgstr "用户定位 {geo_uri} 于 {iso8601_datetime}"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:890
+#: src/session_view/room_history/message_toolbar/mod.rs:915
 msgid "Could not send location"
 msgstr "无法发送位置"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:897
+#: src/session_view/room_history/message_toolbar/mod.rs:922
 msgid "The location request has been cancelled"
 msgstr "定位请求已取消"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:898
+#: src/session_view/room_history/message_toolbar/mod.rs:923
 msgid "The location services are disabled"
 msgstr "定位请求已取消"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:899
+#: src/session_view/room_history/message_toolbar/mod.rs:924
 msgid "Could not retrieve current location"
 msgstr "无法检索当前位置"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:934
+#: src/session_view/room_history/message_toolbar/mod.rs:959
 msgid "Could not send file"
 msgstr "无法发送文件"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:988
+#: src/session_view/room_history/message_toolbar/mod.rs:1013
 msgid "Select File"
 msgstr "选择文件"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:990
+#: src/session_view/room_history/message_toolbar/mod.rs:1015
 msgid "Select"
 msgstr "选择"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1005
+#: src/session_view/room_history/message_toolbar/mod.rs:1030
 msgid "Could not open file"
 msgstr "无法打开文件"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1031
-#: src/session_view/room_history/message_toolbar/mod.rs:1039
+#: src/session_view/room_history/message_toolbar/mod.rs:1056
+#: src/session_view/room_history/message_toolbar/mod.rs:1064
 msgid "Error reading file"
 msgstr "读取文件时出错"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1100
+#: src/session_view/room_history/message_toolbar/mod.rs:1125
 msgid "Error getting image from clipboard"
 msgstr "从剪贴板获取图像时出错"
 
-#: src/session_view/room_history/message_toolbar/mod.rs:1117
+#: src/session_view/room_history/message_toolbar/mod.rs:1142
 msgid "Error getting file from clipboard"
 msgstr "从剪贴板获取文件时出错"
 
@@ -4642,42 +4718,42 @@ msgstr "滚动到底部"
 msgid "Drop Here to Send"
 msgstr "拖到这里发送"
 
-#: src/session_view/room_history/mod.rs:422
+#: src/session_view/room_history/mod.rs:424
 msgid "Error getting file from drop"
 msgstr "从拖放获取文件时出错"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/room_history/mod.rs:1027
-#: src/session_view/sidebar/row.rs:747
+#: src/session_view/room_history/mod.rs:1031
+#: src/session_view/sidebar/row.rs:744
 #, rust-format
 msgid "Could not leave {room}"
 msgstr "无法离开 {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a
 #. variable name.
-#: src/session_view/room_history/mod.rs:1050
-#: src/session_view/sidebar/row.rs:736
+#: src/session_view/room_history/mod.rs:1054
+#: src/session_view/sidebar/row.rs:733
 #, rust-format
 msgid "Could not join {room}"
 msgstr "无法加入 {room}"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/room_history/mod.rs:1067
-#: src/session_view/sidebar/row.rs:780
+#: src/session_view/room_history/mod.rs:1071
+#: src/session_view/sidebar/row.rs:777
 #, rust-format
 msgid "Could not forget {room}"
 msgstr "无法忘记 {room}"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
-#: src/session_view/room_history/mod.rs:1111
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/mod.rs:1116
 #, rust-format
 msgid "There is a pending invite request"
 msgid_plural "There are {n} pending invite requests"
 msgstr[0] "有 {n} 项待定的邀请请求"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/read_receipts_list/mod.rs:257
 #, rust-format
 msgid "Seen by 1 member"
@@ -4685,8 +4761,8 @@ msgid_plural "Seen by {n} members"
 msgstr[0] "{n} 个成员已阅"
 
 #. / Update the tooltip of this list for a single member.
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and '}',
+#. this is a variable name.
 #: src/session_view/room_history/read_receipts_list/mod.rs:271
 #, rust-format
 msgid "Seen by {name}"
@@ -4696,10 +4772,10 @@ msgstr "{name} 已阅"
 msgid "This room is encrypted from this point on."
 msgstr "该聊天室从这一刻开始被加密。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/state/content.rs:115
 #: src/session_view/room_history/state/content.rs:203
 #, rust-format
@@ -4716,8 +4792,8 @@ msgstr "接收了不受支持的状态事件。"
 msgid "{user} joined this room."
 msgstr "{user} 加入了该聊天室。"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/state/content.rs:171
 #, rust-format
 msgid "{user} left the room."
@@ -4765,8 +4841,8 @@ msgstr "{user} 拒绝了该邀请。"
 msgid "{sender} revoked the invitation for {user}."
 msgstr "{sender} 撤销了对 {user} 的邀请。"
 
-#. Translators: Do NOT translate the content between '{' and '}', this
-#. is a variable name.
+#. Translators: Do NOT translate the content between '{'
+#. and '}', this is a variable name.
 #: src/session_view/room_history/state/content.rs:239
 #, rust-format
 msgid "{user} requested to be invited to this room."
@@ -4840,10 +4916,10 @@ msgstr "该会话在另一个聊天室开始。"
 msgid "The conversation starts here."
 msgstr "该会话在这里开始。"
 
-#. Translators: This is a change in the room, not a change between
-#. rooms. Do NOT translate the content between '{' and '}', this
-#. is a variable name.
-#: src/session_view/room_history/state/group_row.rs:224
+#. Translators: This is a change in the room, not a change
+#. between rooms. Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/room_history/state/group_row.rs:225
 #, rust-format
 msgid "1 room change"
 msgid_plural "{n} room changes"
@@ -4853,15 +4929,15 @@ msgstr[0] "{n} 项聊天室更改"
 msgid "Open Room Details"
 msgstr "打开聊天室详情"
 
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/typing_row.rs:135
 #, rust-format
 msgid "{user} is typing…"
 msgstr "{user} 正在输入…"
 
-#. Translators: Do NOT translate the content between '{' and '}', these are
-#. variable names.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', these are variable names.
 #: src/session_view/room_history/typing_row.rs:142
 #, rust-format
 msgid "{n} member is typing…"
@@ -4876,8 +4952,8 @@ msgstr "无法接受验证"
 msgid "Could not decline verification"
 msgstr "无法拒绝验证"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
 #: src/session_view/room_history/verification_info_bar.rs:166
 #, rust-format
 msgid "{user_name} wants to be verified"
@@ -4967,80 +5043,82 @@ msgstr "聊天室列表"
 msgid "Allows to navigate between rooms"
 msgstr "允许在聊天室间导览"
 
-#: src/session_view/sidebar/mod.rs:353
+#: src/session_view/sidebar/mod.rs:355
 msgid "No crypto identity"
 msgstr "没有加密身份"
 
-#: src/session_view/sidebar/mod.rs:355
+#: src/session_view/sidebar/mod.rs:357
 msgid "Crypto identity incomplete"
 msgstr "加密身份不完整"
 
-#: src/session_view/sidebar/mod.rs:359
+#: src/session_view/sidebar/mod.rs:361
 msgid "Account recovery disabled"
 msgstr "账户恢复已禁用"
 
-#: src/session_view/sidebar/mod.rs:362
+#: src/session_view/sidebar/mod.rs:364
 msgid "Account recovery incomplete"
 msgstr "账户恢复不完全"
 
-#. Translators: A "call room" is a room where an audio or video call
-#. is always active, that users can join and leave at any time.
-#: src/session_view/sidebar/room_row.rs:257
+#. Translators: A "call room" is a room where an audio or video
+#. call is always active, that users can join and leave at any
+#. time.
+#: src/session_view/sidebar/room_row.rs:258
 msgid "Call room"
 msgstr "呼叫聊天室"
 
-#: src/session_view/sidebar/room_row.rs:262
+#: src/session_view/sidebar/room_row.rs:263
 msgid "Direct chat"
 msgstr "直接聊天"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers for "call rooms".
-#. A "call room" is a room where an audio or video call is always active,
-#. that users can join and leave at any time.
-#: src/session_view/sidebar/room_row.rs:289
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. for "call rooms". A "call room" is a room where an audio
+#. or video call is always active, that users can join and
+#. leave at any time.
+#: src/session_view/sidebar/room_row.rs:291
 #, rust-format
 msgid "{name} (call room)"
 msgstr "{name}（呼叫聊天室）"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers when a room is a direct chat with
-#. another user.
-#: src/session_view/sidebar/room_row.rs:297
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. when a room is a direct chat with another user.
+#: src/session_view/sidebar/room_row.rs:299
 #, rust-format
 msgid "Direct chat with {name}"
 msgstr "与 {name} 的直接聊天"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name. Presented to screen readers when a room has notifications
-#. for unread messages.
-#: src/session_view/sidebar/room_row.rs:309
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name. Presented to screen readers
+#. when a room has notifications for unread messages.
+#: src/session_view/sidebar/room_row.rs:311
 #, rust-format
 msgid "1 notification"
 msgid_plural "{count} notifications"
 msgstr[0] "{count} 条通知"
 
 #. Translators: Do NOT translate the content between '{' and '}', this is a variable name.
-#: src/session_view/sidebar/row.rs:756
+#: src/session_view/sidebar/row.rs:753
 #, rust-format
 msgid "Could not move {room} from {previous_category} to {new_category}"
 msgstr "无法将 {room} 从 {previous_category} 移至 {new_category}"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/sidebar/row.rs:798
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/sidebar/row.rs:795
 #, rust-format
 msgid "Could not mark {room} as direct chat"
 msgstr "无法将 {room} 标记为直接聊天"
 
-#. Translators: Do NOT translate the content between '{' and '}', this is a
-#. variable name.
-#: src/session_view/sidebar/row.rs:803
+#. Translators: Do NOT translate the content between '{' and
+#. '}', this is a variable name.
+#: src/session_view/sidebar/row.rs:800
 #, rust-format
 msgid "Could not unmark {room} as direct chat"
 msgstr "无法取消将 {room} 标记为直接聊天"
 
-#. Translators: This is an action to join a room and put it in the "Favorites"
-#. section.
+#. Translators: This is an action to join a room and put it
+#. in the "Favorites" section.
 #: src/session_view/sidebar/section_row.rs:124
 msgid "Join Room as Favorite"
 msgstr "加入聊天室并设为最爱"
@@ -5049,8 +5127,8 @@ msgstr "加入聊天室并设为最爱"
 msgid "Join Room"
 msgstr "加入聊天室"
 
-#. Translators: This is an action to join a room and put it in the "Low
-#. Priority" section.
+#. Translators: This is an action to join a room and put it
+#. in the "Low Priority" section.
 #: src/session_view/sidebar/section_row.rs:128
 msgid "Join Room as Low Priority"
 msgstr "加入聊天室并设为低优先级"
@@ -5080,8 +5158,8 @@ msgstr "离开聊天室"
 msgid "Move to Favorites"
 msgstr "移至最爱"
 
-#. Translators: This is an action to rejoin a room and put it in the "Favorites"
-#. section.
+#. Translators: This is an action to rejoin a room and put
+#. it in the "Favorites" section.
 #: src/session_view/sidebar/section_row.rs:153
 msgid "Rejoin Room as Favorite"
 msgstr "重新加入聊天室并设为最爱"
@@ -5090,8 +5168,8 @@ msgstr "重新加入聊天室并设为最爱"
 msgid "Rejoin Room"
 msgstr "重新加入聊天室"
 
-#. Translators: This is an action to rejoin a room and put it in the "Low
-#. Priority" section.
+#. Translators: This is an action to rejoin a room and put
+#. it in the "Low Priority" section.
 #: src/session_view/sidebar/section_row.rs:157
 msgid "Rejoin Room as Low Priority"
 msgstr "重新加入聊天室并设为低优先级"
@@ -5197,8 +5275,8 @@ msgstr "无效认证。"
 msgid "Account deactivated."
 msgstr "账户已被停用。"
 
-#. Translators: Do NOT translate the content between '{' and '}',
-#. this is a variable name.
+#. Translators: Do NOT translate the content between
+#. '{' and '}', this is a variable name.
 #: src/user_facing_error.rs:43
 #, rust-format
 msgid "Rate limit exceeded, retry in 1 second."
@@ -5237,7 +5315,7 @@ msgstr "无法打开存储。"
 msgid "Voice Message"
 msgstr "语音消息"
 
-#: src/utils/matrix/media_message.rs:125
+#: src/utils/matrix/media_message.rs:126
 #, rust-format
 msgid "Voice Message From {datetime}"
 msgstr "语音消息 {datetime}"
@@ -5250,7 +5328,7 @@ msgstr "无法生成唯一会话标识"
 msgid "Could not access the session tokens"
 msgstr "无法访问会话令牌"
 
-#: src/utils/media/image/mod.rs:933
+#: src/utils/media/image/mod.rs:934
 msgid "Image format not supported"
 msgstr "不支持该图像格式"
 

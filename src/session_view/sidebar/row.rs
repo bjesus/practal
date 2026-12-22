@@ -614,7 +614,6 @@ pub(super) fn build_room_action_group(widget: &gtk::Widget, room: &Room) -> gio:
             | RoomCategory::Normal
             | RoomCategory::LowPriority
             | RoomCategory::Archived
-            | RoomCategory::Left
     ) {
         let (action_name, is_direct) = if room.is_direct() {
             ("unset-direct-chat", false)

@@ -63,6 +63,18 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15.0.20" type="stable" date="2026-12-22">
+      <description>
+        <p><em>Practal fork release.</em></p>
+        <p>Sync with upstream Fractal 15.beta.1 and fix three security and crash issues:</p>
+        <ul>
+          <li>Fix a zero-click crash in the linkifier when parsing multibyte Matrix IDs containing markup-escaped characters</li>
+          <li>Validate and escape Pango color attributes in HTML messages to prevent markup injection and crashes</li>
+          <li>Escape display names, room names, and domain names in Pango markup labels and disable markup parsing on copyable rows</li>
+          <li>Merge upstream Fractal 15.beta.1 improvements and dependency security updates (matrix-sdk 0.21, ruma 0.18)</li>
+        </ul>
+      </description>
+    </release>
     <release version="14.3.19" type="stable" date="2026-12-19">
       <description>
         <p><em>Practal fork release.</em></p>
