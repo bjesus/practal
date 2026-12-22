@@ -124,7 +124,7 @@ impl CompletedPage {
                 "The new session is now ready to send and receive secure messages.",
             ));
         } else {
-            let name = verification.user().display_name();
+            let name = verification.user().display_name().escape_markup();
             imp.title.set_markup(&gettext("Verification Complete"));
             // Translators: Do NOT translate the content between '{' and '}', this is a
             // variable name.

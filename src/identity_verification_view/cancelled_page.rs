@@ -139,7 +139,7 @@ impl CancelledPage {
                 if verification.is_self_verification() {
                     gettext("The verification was cancelled from the other session.")
                 } else {
-                    let name = verification.user().display_name();
+                    let name = verification.user().display_name().escape_markup();
                     gettext_f(
                         // Translators: Do NOT translate the content between '{' and '}', this is a
                         // variable name.

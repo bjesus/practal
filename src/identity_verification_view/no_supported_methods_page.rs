@@ -143,7 +143,7 @@ impl NoSupportedMethodsPage {
                 )
             }
         } else {
-            let name = verification.user().display_name();
+            let name = verification.user().display_name().escape_markup();
             if was_accepted {
                 gettext_f(
                     // Translators: Do NOT translate the content between '{' and '}', this is a

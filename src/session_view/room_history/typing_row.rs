@@ -127,7 +127,8 @@ mod imp {
                     .item(0)
                     .and_downcast::<Member>()
                     .expect("typing list has a member")
-                    .disambiguated_name();
+                    .disambiguated_name()
+                    .escape_markup();
 
                 gettext_f(
                     // Translators: Do NOT translate the content between '{' and '}', these are

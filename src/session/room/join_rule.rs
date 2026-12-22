@@ -14,7 +14,7 @@ use ruma::{
 use tracing::error;
 
 use super::{Membership, Room};
-use crate::{components::PillSource, gettext_f, spawn_tokio, utils::BoundObject};
+use crate::{components::PillSource, gettext_f, prelude::*, spawn_tokio, utils::BoundObject};
 
 /// Simplified join rules.
 #[derive(Debug, Default, Hash, Eq, PartialEq, Clone, Copy, glib::Enum)]
@@ -265,7 +265,7 @@ mod imp {
                     let room_name = self
                         .membership_room
                         .obj()
-                        .map(|r| r.display_name())
+                        .map(|r| r.display_name().escape_markup())
                         .unwrap_or_default();
 
                     if can_knock {

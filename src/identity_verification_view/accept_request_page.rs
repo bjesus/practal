@@ -131,7 +131,7 @@ impl AcceptRequestPage {
             imp.instructions
                 .set_label(&gettext("Verify the new session from the current session."));
         } else {
-            let name = verification.user().display_name();
+            let name = verification.user().display_name().escape_markup();
             imp.title.set_markup(&gettext("Verification Request"));
             imp.instructions
                 // Translators: Do NOT translate the content between '{' and '}', this is a

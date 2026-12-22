@@ -166,7 +166,10 @@ mod imp {
                     "{user_name} wants to be verified",
                     &[(
                         "user_name",
-                        &format!("<b>{}</b>", verification.user().display_name()),
+                        &format!(
+                            "<b>{}</b>",
+                            verification.user().display_name().escape_markup()
+                        ),
                     )],
                 ));
                 self.accept_btn.set_label(&gettext("Verify"));

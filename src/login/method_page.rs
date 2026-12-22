@@ -7,6 +7,7 @@ use url::Url;
 use crate::{
     components::{LoadingButton, OfflineBanner},
     gettext_f,
+    prelude::*,
     utils::{Broadcaster, TemplateCallbacks},
 };
 
@@ -96,7 +97,10 @@ mod imp {
                     "Log in to {domain_name}",
                     &[(
                         "domain_name",
-                        &format!("<span segment=\"word\">{domain_name}</span>"),
+                        &format!(
+                            "<span segment=\"word\">{}</span>",
+                            domain_name.escape_markup()
+                        ),
                     )],
                 )
             } else {

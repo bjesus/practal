@@ -155,7 +155,7 @@ impl ScanQrCodePage {
             imp.instructions
                 .set_label(&gettext("Scan the QR code displayed by the other session."));
         } else {
-            let name = verification.user().display_name();
+            let name = verification.user().display_name().escape_markup();
             imp.title.set_markup(&gettext("Verification Request"));
             imp.instructions.set_markup(&gettext_f(
                 // Translators: Do NOT translate the content between '{' and '}', this is a
