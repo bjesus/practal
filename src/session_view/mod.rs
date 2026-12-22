@@ -1,4 +1,5 @@
 use adw::{prelude::*, subclass::prelude::*};
+use gettextrs::gettext;
 use gtk::{gdk, glib, glib::clone};
 use ruma::{OwnedEventId, OwnedUserId, RoomId, RoomOrAliasId};
 use tracing::{error, warn};
@@ -27,8 +28,10 @@ use crate::{
     prelude::*,
     session::{
         IdentityVerification, Room, RoomCategory, RoomList, Session, SidebarIconItem,
-        SidebarIconItemType, SidebarItemList, SidebarListModel, VerificationKey,
+        SidebarIconItemType, SidebarItemList, SidebarListModel, TargetRoomCategory,
+        VerificationKey,
     },
+    toast,
     utils::matrix::{MatrixEventIdUri, MatrixIdUri, MatrixRoomIdUri, VisualMediaMessage},
 };
 
@@ -99,6 +102,19 @@ mod imp {
                 gdk::Key::Escape,
                 gdk::ModifierType::empty(),
                 "session.close-room",
+            );
+
+            klass.install_action_async(
+                "session.toggle-archive-room",
+                None,
+                |obj, _, _| async move {
+                    obj.imp().toggle_archive_selected_room().await;
+                },
+            );
+            klass.add_binding_action(
+                gdk::Key::e,
+                gdk::ModifierType::CONTROL_MASK,
+                "session.toggle-archive-room",
             );
 
             klass.install_action(
@@ -222,8 +238,9 @@ mod imp {
                     }
 
                     if state.contains(gdk::ModifierType::ALT_MASK)
-                        && !state
-                            .intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SUPER_MASK)
+                        && !state.intersects(
+                            gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SUPER_MASK,
+                        )
                     {
                         let digit = match key {
                             gdk::Key::_1 | gdk::Key::KP_1 => Some(0),
@@ -565,6 +582,49 @@ mod imp {
         fn toggle_room_search(&self) {
             let room_search = self.sidebar.room_search_bar();
             room_search.set_search_mode(!room_search.is_search_mode());
+        }
+
+        /// Archive or unarchive the currently selected room.
+        async fn toggle_archive_selected_room(&self) {
+            let Some(session) = self.session.upgrade() else {
+                return;
+            };
+            if !session.settings().beeper_archive_enabled() {
+                return;
+            }
+            let Some(room) = self.selected_room() else {
+                return;
+            };
+
+            let previous_category = room.category();
+            let target_category = match previous_category {
+                RoomCategory::Favorite | RoomCategory::Normal | RoomCategory::LowPriority => {
+                    TargetRoomCategory::Archived
+                }
+                RoomCategory::Archived => TargetRoomCategory::Normal,
+                _ => return,
+            };
+
+            if room.change_category(target_category).await.is_err() {
+                toast!(
+                    self.obj(),
+                    gettext(
+                        // Translators: Do NOT translate the content between '{' and '}',
+                        // this is a variable name.
+                        "Could not move {room} from {previous_category} to {new_category}",
+                    ),
+                    @room,
+                    previous_category = previous_category.to_string(),
+                    new_category = RoomCategory::from(target_category).to_string(),
+                );
+                return;
+            }
+
+            if target_category == TargetRoomCategory::Archived
+                && self.selected_room().as_ref() == Some(&room)
+            {
+                self.select_item(None);
+            }
         }
 
         /// Returns the ancestor window containing this widget.
