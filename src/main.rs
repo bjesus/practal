@@ -30,7 +30,11 @@ mod window;
 use std::sync::LazyLock;
 
 use gettextrs::*;
-use gtk::{IconTheme, gdk::Display, gio};
+use gtk::{
+    IconTheme,
+    gdk::{Display, prelude::DisplayExtManual},
+    gio,
+};
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
 
 use self::{application::*, config::*, i18n::*, utils::OneshotNotifier, window::Window};
@@ -66,6 +70,7 @@ fn main() {
     gtk::glib::set_application_name("Practal");
 
     gtk::init().expect("Could not start GTK4");
+    configure_im_module();
     gst::init().expect("Could not initialize gst");
 
     #[cfg(target_os = "linux")]
@@ -81,4 +86,85 @@ fn main() {
 
     let app = Application::new();
     app.run();
+}
+
+/// Configure the input method module to use.
+///
+/// Since GTK 4.20, the Wayland IM context no longer falls back to the simple
+/// context. Compositors like Sway expose the text-input protocol even when no
+/// input method daemon is running, so compose sequences and dead keys are
+/// silently dropped. Force the simple context when no input method is
+/// configured or running; it handles compose sequences, dead keys,
+/// `~/.XCompose` and Ctrl+Shift+U.
+fn configure_im_module() {
+    let Some(display) = Display::default() else {
+        return;
+    };
+
+    // Only the Wayland backend is affected.
+    if !display.backend().is_wayland() {
+        return;
+    }
+
+    // Respect an explicitly configured input method.
+    if ["GTK_IM_MODULE", "QT_IM_MODULE", "XMODIFIERS"]
+        .iter()
+        .any(|var| std::env::var_os(var).is_some_and(|value| !value.is_empty()))
+    {
+        return;
+    }
+
+    let Some(settings) = gtk::Settings::default() else {
+        return;
+    };
+    if settings
+        .gtk_im_module()
+        .is_some_and(|module| !module.is_empty())
+    {
+        return;
+    }
+
+    if input_method_is_running() {
+        return;
+    }
+
+    settings.set_gtk_im_module(Some("simple"));
+}
+
+/// Whether an input method daemon (IBus, Fcitx or Maliit) is currently running.
+fn input_method_is_running() -> bool {
+    if let Ok(connection) = gio::bus_get_sync(gio::BusType::Session, None::<&gio::Cancellable>)
+        && let Ok(reply) = connection.call_sync(
+            Some("org.freedesktop.DBus"),
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus",
+            "ListNames",
+            None,
+            None,
+            gio::DBusCallFlags::NONE,
+            1000,
+            None::<&gio::Cancellable>,
+        )
+        && let Some((names,)) = reply.get::<(Vec<String>,)>()
+        && names.iter().any(|name| is_input_method_bus_name(name))
+    {
+        return true;
+    }
+
+    let Ok(entries) = std::fs::read_dir("/proc") else {
+        return false;
+    };
+    entries.flatten().any(|entry| {
+        let Ok(comm) = std::fs::read_to_string(entry.path().join("comm")) else {
+            return false;
+        };
+        let comm = comm.trim().to_ascii_lowercase();
+        comm.contains("ibus") || comm.contains("fcitx") || comm.contains("maliit")
+    })
+}
+
+/// Whether the given D-Bus name belongs to an input method daemon.
+fn is_input_method_bus_name(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    name.starts_with("org.freedesktop.ibus") || name.contains("fcitx") || name.contains("maliit")
 }
