@@ -63,6 +63,15 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15.0.22" type="stable" date="2026-12-24">
+      <description>
+        <p>Fix typing special characters on Wayland:</p>
+        <ul>
+          <li>Restore Compose key sequences and dead keys when no input method daemon is running</li>
+          <li>Support custom <code>~/.XCompose</code> sequences and Ctrl+Shift+U Unicode input again on compositors like Sway</li>
+        </ul>
+      </description>
+    </release>
     <release version="15.0.21" type="stable" date="2026-12-22">
       <description>
         <p>Add keyboard shortcut for archiving chats:</p>
