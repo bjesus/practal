@@ -63,6 +63,16 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15.0.23" type="stable" date="2026-12-24">
+      <description>
+        <p>Add zoom and pan to images in the media viewer:</p>
+        <ul>
+          <li>Zoom with scroll or pinch gestures</li>
+          <li>Drag to pan while zoomed in, keeping the image within the viewer bounds</li>
+          <li>Disable swipe-to-navigate while zoomed so dragging pans the image instead</li>
+        </ul>
+      </description>
+    </release>
     <release version="15.0.22" type="stable" date="2026-12-24">
       <description>
         <p>Fix typing special characters on Wayland:</p>
