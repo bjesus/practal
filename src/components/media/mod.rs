@@ -4,7 +4,9 @@ mod content_viewer;
 mod location_viewer;
 mod video_player;
 mod video_player_renderer;
+mod zoomable_picture;
 
+use self::zoomable_picture::ZoomablePicture;
 pub(crate) use self::{
     animated_image_paintable::AnimatedImagePaintable,
     audio_player::*,

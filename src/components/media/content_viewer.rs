@@ -3,7 +3,9 @@ use geo_uri::GeoUri;
 use gettextrs::gettext;
 use gtk::{gdk, gio, glib};
 
-use super::{AnimatedImagePaintable, AudioPlayer, AudioPlayerSource, LocationViewer};
+use super::{
+    AnimatedImagePaintable, AudioPlayer, AudioPlayerSource, LocationViewer, ZoomablePicture,
+};
 use crate::{
     MEDIA_FILE_NOTIFIER,
     components::ContextMenuBin,
@@ -70,6 +72,9 @@ mod imp {
         /// Whether to play the media content automatically.
         #[property(get, construct_only)]
         autoplay: Cell<bool>,
+        /// Whether the currently displayed image is zoomed in.
+        #[property(get, explicit_notify)]
+        zoomed: Cell<bool>,
         /// The current media file.
         file: RefCell<Option<File>>,
         paintable_animation_ref: RefCell<Option<CountedRef>>,
@@ -130,6 +135,16 @@ mod imp {
             self.clear();
         }
 
+        /// Set whether the currently displayed image is zoomed in.
+        pub(super) fn set_zoomed(&self, zoomed: bool) {
+            if self.zoomed.get() == zoomed {
+                return;
+            }
+
+            self.zoomed.set(zoomed);
+            self.obj().notify_zoomed();
+        }
+
         /// View the given image as bytes.
         ///
         /// If you have an image file, you can also use
@@ -138,19 +153,31 @@ mod imp {
             self.set_visible_child("loading");
             self.clear();
 
-            let picture = if let Some(picture) = self.media_child::<gtk::Picture>() {
+            let picture = if let Some(picture) = self.media_child::<ZoomablePicture>() {
                 picture
             } else {
-                let picture = gtk::Picture::builder()
-                    .content_fit(gtk::ContentFit::Contain)
-                    .hexpand(true)
-                    .vexpand(true)
-                    .build();
+                let picture = ZoomablePicture::new();
+                picture.set_hexpand(true);
+                picture.set_vexpand(true);
+
+                let obj = self.obj();
+                picture.connect_notify_local(
+                    Some("zoomed"),
+                    glib::clone!(
+                        #[weak]
+                        obj,
+                        move |picture, _| {
+                            obj.imp().set_zoomed(picture.zoomed());
+                        }
+                    ),
+                );
+
                 self.viewer.set_child(Some(&picture));
                 picture
             };
 
-            picture.set_paintable(Some(image));
+            picture.set_paintable(image);
+            picture.reset_zoom();
             self.update_animated_paintable_state();
             self.set_visible_child("viewer");
         }
@@ -254,7 +281,7 @@ mod imp {
             self.paintable_animation_ref.take();
 
             let Some(paintable) = self
-                .media_child::<gtk::Picture>()
+                .media_child::<ZoomablePicture>()
                 .and_then(|p| p.paintable())
                 .and_downcast::<AnimatedImagePaintable>()
             else {
@@ -272,6 +299,11 @@ mod imp {
             if let Some(video) = self.media_child::<gtk::Video>() {
                 video.set_file(None::<&gio::File>);
             }
+
+            if let Some(picture) = self.media_child::<ZoomablePicture>() {
+                picture.reset_zoom();
+            }
+            self.set_zoomed(false);
 
             self.paintable_animation_ref.take();
             self.file.take();
@@ -303,6 +335,7 @@ impl MediaContentViewer {
     /// Show the loading screen.
     pub(crate) fn show_loading(&self) {
         self.imp().set_visible_child("loading");
+        self.imp().set_zoomed(false);
     }
 
     /// Show the fallback message for the given content type.
@@ -334,7 +367,7 @@ impl MediaContentViewer {
     pub(crate) fn texture(&self) -> Option<gdk::Texture> {
         let paintable = self
             .imp()
-            .media_child::<gtk::Picture>()
+            .media_child::<ZoomablePicture>()
             .and_then(|p| p.paintable())?;
 
         if let Some(paintable) = paintable.downcast_ref::<AnimatedImagePaintable>() {

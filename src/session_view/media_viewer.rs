@@ -142,6 +142,21 @@ mod imp {
 
             self.init_swipe_tracker();
 
+            // Do not let a swipe close the viewer while the image is zoomed,
+            // so dragging pans the image instead.
+            self.media.connect_notify_local(
+                Some("zoomed"),
+                clone!(
+                    #[weak(rename_to = imp)]
+                    self,
+                    move |media, _| {
+                        if let Some(swipe_tracker) = imp.swipe_tracker.get() {
+                            swipe_tracker.set_enabled(!media.zoomed());
+                        }
+                    }
+                ),
+            );
+
             // Bind `fullscreened` to the window property of the same name.
             obj.connect_root_notify(|obj| {
                 if let Some(window) = obj.root().and_downcast::<gtk::Window>() {
