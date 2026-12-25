@@ -1,7 +1,7 @@
 project(
     'practal',
     'rust',
-    version: '15.0.23',
+    version: '15.0.24',
     license: 'GPL-3.0-or-later',
     meson_version: '>= 1.4',
 )
@@ -13,7 +13,7 @@ i18n = import('i18n')
 base_id = 'io.github.bjesus.Practal'
 application_id = base_id
 
-major_version = '15.0.23'
+major_version = '15.0.24'
 pre_release_version = ''
 
 version = major_version

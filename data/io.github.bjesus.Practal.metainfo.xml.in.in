@@ -63,6 +63,15 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15.0.24" type="stable" date="2026-12-25">
+      <description>
+        <p>Add a Copy code button to OTP notifications:</p>
+        <ul>
+          <li>Detect 4–8 digit verification codes in incoming text and notice messages</li>
+          <li>Add a Copy code button to the notification to copy the code directly to the clipboard</li>
+        </ul>
+      </description>
+    </release>
     <release version="15.0.23" type="stable" date="2026-12-24">
       <description>
         <p>Add zoom and pan to images in the media viewer:</p>
