@@ -113,8 +113,8 @@
                 {
                     "type": "git",
                     "url": "https://github.com/bjesus/practal.git",
-                    "tag": "v15.0.23",
-                    "commit": "d3d77def59166dbdf322666b94cda698c772fcb2"
+                    "tag": "v15.0.24",
+                    "commit": "0a9eedccdd53c679f4f1f1f31c41fb981a77c924"
                 },
                 "practal-cargo-sources.json",
                 {
