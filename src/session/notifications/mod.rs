@@ -23,13 +23,14 @@ pub(crate) use self::notifications_settings::{
 };
 use super::{IdentityVerification, Session, VerificationKey};
 use crate::{
-    Application, Window, gettext_f,
+    Application, COPY_TEXT_APP_ACTION_NAME, Window, gettext_f,
     intent::SessionIntent,
     prelude::*,
     spawn_tokio,
     utils::{
         OneshotNotifier,
         matrix::{AnySyncOrStrippedTimelineEvent, MatrixEventIdUri, MatrixIdUri, MatrixRoomIdUri},
+        notifications::extract_otp_code,
     },
 };
 
@@ -118,6 +119,7 @@ impl Notifications {
         session_id: &str,
         intent: &SessionIntent,
         icon: Option<&gdk::Texture>,
+        otp_code: Option<&str>,
     ) {
         let notification = gio::Notification::new(title);
         notification.set_category(Some("im.received"));
@@ -139,6 +141,14 @@ impl Notifications {
         let action = intent.app_action_name();
         let target_value = intent.to_variant_with_session_id(session_id.to_owned());
         notification.set_default_action_and_target_value(action, Some(&target_value));
+
+        if let Some(code) = otp_code {
+            notification.add_button_with_target_value(
+                &gettext("Copy code"),
+                COPY_TEXT_APP_ACTION_NAME,
+                Some(&code.to_variant()),
+            );
+        }
 
         if let Some(notification_icon) = icon {
             notification.set_icon(notification_icon);
@@ -243,21 +253,24 @@ impl Notifications {
             },
         );
 
-        let (body, is_invite) =
+        let (body, is_invite, otp_code) =
             // These are ordered by the likelihood of an event being of the type to reduce checking
             // in the common case.
             if let Some(body) =
                 message_notification_body(&event, &sender_name, !is_direct)
             {
-                (body, false)
+                let otp_code = message_notification_text(&event)
+                    .as_deref()
+                    .and_then(extract_otp_code);
+                (body, false, otp_code)
             } else if let Some(body) =
                 incoming_call_notification_body(&event, &sender_name, is_direct)
             {
-                (body, false)
+                (body, false, None)
             } else if let Some(body) =
                 own_invite_notification_body(&event, &sender_name, session.user_id())
             {
-                (body, true)
+                (body, true, None)
             } else {
                 debug!("Received notification for event of unexpected type {event:?}",);
                 return;
@@ -296,6 +309,7 @@ impl Notifications {
             session_id,
             &SessionIntent::ShowMatrixId(matrix_uri),
             icon.as_ref(),
+            otp_code.as_deref(),
         );
 
         self.imp()
@@ -349,6 +363,7 @@ impl Notifications {
             session_id,
             &SessionIntent::ShowIdentityVerification(verification.key()),
             icon.as_ref(),
+            None,
         );
 
         self.imp()
@@ -409,6 +424,7 @@ impl Notifications {
             &body,
             session_id,
             &SessionIntent::ShowIdentityVerification(verification.key()),
+            None,
             None,
         );
 
@@ -519,6 +535,30 @@ pub(crate) fn message_notification_body(
             "{user} sent a sticker.",
             &[("user", sender_name)],
         )),
+        _ => None,
+    }
+}
+
+/// Extract the sanitized raw text body from a text/notice message event.
+fn message_notification_text(event: &AnySyncOrStrippedTimelineEvent) -> Option<String> {
+    let AnySyncOrStrippedTimelineEvent::Sync(sync_event) = event else {
+        return None;
+    };
+    let AnySyncTimelineEvent::MessageLike(message_event) = &**sync_event else {
+        return None;
+    };
+
+    match message_event.original_content()? {
+        AnyMessageLikeEventContent::RoomMessage(mut message) => {
+            message.sanitize(HtmlSanitizerMode::Compat, RemoveReplyFallback::Yes);
+
+            match message.msgtype {
+                MessageType::Notice(content) => Some(content.body),
+                MessageType::ServerNotice(content) => Some(content.body),
+                MessageType::Text(content) => Some(content.body),
+                _ => None,
+            }
+        }
         _ => None,
     }
 }

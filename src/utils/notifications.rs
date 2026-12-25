@@ -1,4 +1,7 @@
+use std::sync::LazyLock;
+
 use gtk::{gdk, glib, graphene, gsk, pango, prelude::*};
+use regex::Regex;
 
 /// The notification icon size, according to GNOME Shell's code.
 const NOTIFICATION_ICON_SIZE: i32 = 48;
@@ -201,9 +204,103 @@ fn djb_hash(string: &str) -> u32 {
     hash
 }
 
+/// Normalize a matched OTP code candidate by removing internal spaces or
+/// dashes.
+fn normalize_otp_code(raw: &str) -> Option<String> {
+    let digits: String = raw.chars().filter(char::is_ascii_digit).collect();
+    if (4..=8).contains(&digits.len()) {
+        Some(digits)
+    } else {
+        None
+    }
+}
+
+/// Regex matching an OTP keyword followed by a numeric code.
+static OTP_AFTER_KEYWORD_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?ix)
+        \b(?:
+            (?:verification|security|login|sign-?in|auth(?:entication)?|confirmation|access|activation|reset|one[- ]time|2fa|mfa)\s+(?:code|pass(?:word|code))
+            | passcode
+            | otp
+            | code
+            | pin
+            | token
+            | kod
+        )\b
+        (?:\s+(?:is|was))?
+        [\s:\-=]+
+        (?:G-)?
+        (\d{3,4}[\s-]\d{3,4}|\d{4,8})
+        ",
+    )
+    .unwrap()
+});
+
+/// Regex matching a numeric code followed by an OTP keyword phrase
+/// (e.g. "123456 is your Google verification code").
+static OTP_BEFORE_KEYWORD_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?ix)
+        \b(?:G-)?
+        (\d{3,4}[\s-]\d{3,4}|\d{4,8})
+        \s+is\s+(?:your|the)\s+(?:\S+\s+){0,3}
+        (?:
+            (?:verification|security|login|sign-?in|auth(?:entication)?|confirmation|access|activation|reset|one[- ]time|2fa|mfa)\s+(?:code|pass(?:word|code))
+            | passcode
+            | otp
+            | code
+            | pin
+            | token
+            | kod
+        )\b
+        ",
+    )
+    .unwrap()
+});
+
+/// Extract a numeric one-time password (OTP) code from a message body, if any.
+///
+/// Matches 4-to-8-digit codes associated with common OTP keywords (e.g.
+/// "Your verification code is 123456", "G-123456 is your Google verification
+/// code", "OTP: 123-456"). Internal spaces or dashes are stripped from the
+/// returned code.
+pub(crate) fn extract_otp_code(text: &str) -> Option<String> {
+    let valid_match = |m: regex::Match<'_>| {
+        let before = text[..m.start()].chars().next_back();
+        let after_str = &text[m.end()..];
+        let mut after_chars = after_str.chars();
+        let after = after_chars.next();
+        let after_next = after_chars.next();
+
+        let valid_before = before.is_none_or(|c| !c.is_ascii_alphanumeric() && c != '.');
+        let valid_after = match after {
+            None => true,
+            Some(c) if c.is_ascii_alphanumeric() || c == ':' => false,
+            Some('.' | '-') => after_next.is_none_or(|nc| !nc.is_ascii_digit()),
+            Some(_) => true,
+        };
+
+        valid_before && valid_after
+    };
+
+    for regex in [&*OTP_AFTER_KEYWORD_REGEX, &*OTP_BEFORE_KEYWORD_REGEX] {
+        for captures in regex.captures_iter(text) {
+            if let Some(m) = captures.get(1)
+                && valid_match(m)
+                && let Some(code) = normalize_otp_code(m.as_str())
+            {
+                return Some(code);
+            }
+        }
+    }
+
+    None
+}
+
 #[cfg(test)]
 mod tests {
-    use super::djb_hash;
+    use super::{djb_hash, extract_otp_code};
 
     #[test]
     fn compute_djb_hash() {
@@ -218,5 +315,56 @@ mod tests {
         assert_eq!(djb_hash("bA"), 5_863_208);
         assert_eq!(djb_hash("cb"), 5_863_274);
         assert_eq!(djb_hash("bC"), 5_863_210);
+    }
+
+    #[test]
+    fn extract_otp_codes() {
+        assert_eq!(
+            extract_otp_code("Your verification code is 123456"),
+            Some("123456".to_owned())
+        );
+        assert_eq!(
+            extract_otp_code("Your login code: 482910."),
+            Some("482910".to_owned())
+        );
+        assert_eq!(
+            extract_otp_code("Use code 9876 to verify your account."),
+            Some("9876".to_owned())
+        );
+        assert_eq!(
+            extract_otp_code("Your one-time password is 123-456"),
+            Some("123456".to_owned())
+        );
+        assert_eq!(extract_otp_code("OTP: 123 456"), Some("123456".to_owned()));
+        assert_eq!(
+            extract_otp_code("G-654321 is your Google verification code."),
+            Some("654321".to_owned())
+        );
+        assert_eq!(
+            extract_otp_code("847291 is your WhatsApp code"),
+            Some("847291".to_owned())
+        );
+        assert_eq!(
+            extract_otp_code("2FA code = 12345678"),
+            Some("12345678".to_owned())
+        );
+        assert_eq!(
+            extract_otp_code("Din kod är: 4321"),
+            None // "är" is not in the filler words; Swedish "kod: 4321" matches:
+        );
+        assert_eq!(extract_otp_code("Din kod: 4321"), Some("4321".to_owned()));
+        assert_eq!(
+            extract_otp_code("Security code: 551122\nDo not share this code."),
+            Some("551122".to_owned())
+        );
+
+        // Non-OTP messages should not match.
+        assert_eq!(extract_otp_code("Meet me at 2026"), None);
+        assert_eq!(extract_otp_code("Your order number is 123456"), None);
+        assert_eq!(extract_otp_code("Code review at 14:30"), None);
+        assert_eq!(extract_otp_code("Call me at 070-1234567"), None);
+        assert_eq!(extract_otp_code("Your code is 123456789"), None);
+        assert_eq!(extract_otp_code("The code is 12.3456"), None);
+        assert_eq!(extract_otp_code("Hey, how are you?"), None);
     }
 }

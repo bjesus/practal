@@ -2,7 +2,7 @@ use std::{borrow::Cow, cell::RefCell, fmt, rc::Rc};
 
 use adw::{prelude::*, subclass::prelude::*};
 use gettextrs::gettext;
-use gtk::{gio, glib, glib::clone};
+use gtk::{gdk, gio, glib, glib::clone};
 use tracing::{debug, error, info, warn};
 
 use crate::{
@@ -19,6 +19,11 @@ use crate::{
 
 /// The key for the current session setting.
 pub(crate) const SETTINGS_KEY_CURRENT_SESSION: &str = "current-session";
+/// The application action name for copying text to the clipboard.
+pub(crate) const COPY_TEXT_APP_ACTION_NAME: &str = "app.copy-text";
+/// The action name without the `app.` prefix for copying text to the
+/// clipboard.
+const COPY_TEXT_ACTION_NAME: &str = "copy-text";
 /// The name of the application.
 pub(crate) const APP_NAME: &str = "Practal";
 /// The URL of the homepage of the application.
@@ -224,6 +229,26 @@ mod imp {
                         };
 
                         obj.imp().process_session_intent(session_id, intent);
+                    })
+                    .build(),
+                // Copy text to the clipboard. This is triggered by notification
+                // action buttons such as "Copy code".
+                gio::ActionEntry::builder(COPY_TEXT_ACTION_NAME)
+                    .parameter_type(Some(glib::VariantTy::STRING))
+                    .activate(|_, _, variant| {
+                        let Some(text) = variant.and_then(|v| v.str()) else {
+                            error!(
+                                "Activated `{COPY_TEXT_APP_ACTION_NAME}` action without a string payload"
+                            );
+                            return;
+                        };
+
+                        if let Some(display) = gdk::Display::default() {
+                            display.clipboard().set_text(text);
+                            debug!("Copied text from notification action to clipboard");
+                        } else {
+                            warn!("Could not copy text to clipboard: no default display");
+                        }
                     })
                     .build(),
             ]);

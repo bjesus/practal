@@ -9,9 +9,15 @@ produce a binary with the wrong application ID (for example
 `io.github.bjesus.Practal.Devel`), which crashes at startup because its GSettings
 schema is not installed.
 
-Use the existing Stable Meson build directory:
+Use the existing Stable Meson build directory. For fast local rebuilds (avoiding
+single-threaded thin-LTO and full DWARF generation from `[profile.release]` in
+`Cargo.toml`, while keeping `mold` from `.cargo/config.toml`), pass the profile
+overrides via environment variables:
 
 ```sh
+CARGO_PROFILE_RELEASE_DEBUG=line-tables-only \
+CARGO_PROFILE_RELEASE_LTO=off \
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
 meson compile -C _build
 meson install -C _build --no-rebuild
 ./_install/bin/practal
@@ -19,6 +25,12 @@ meson install -C _build --no-rebuild
 
 `meson install` is required so the updated GResources (blueprints, styles) and
 schemas are installed to `_install`; `meson compile` alone does not update them.
+
+Avoid running bare `cargo build` or `cargo test` commands unless necessary: they
+create a separate `target/` directory alongside `_build/cargo-target/`, which
+quickly accumulates tens of GB of duplicate dependencies and stale
+`incremental/` caches. If disk usage grows large, remove unused debug caches
+(`rm -rf target/debug _build/cargo-target/debug`).
 
 Keep `_build` configured with the default/Stable profile:
 

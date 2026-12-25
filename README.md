@@ -25,6 +25,7 @@ Compared to upstream Fractal, Practal adds:
 * **In-Chat Search**: Search messages within a room (`Ctrl+F`) with live background history pagination and next/previous match navigation.
 * **Chat Bubbles**: Optional chat bubble layout (your messages on the right, others on the left inside tinted bubbles).
 * **Jump to reply**: Clicking on a message reply jumps back to the original message.
+* **OTP Copy Code Button**: Notifications for messages containing a one-time verification code show a **Copy code** button to copy it to the clipboard.
 * **Quick Chat Switching**: Press `Alt+1`–`Alt+9` to jump to the first 9 chats in the sidebar (including pinned favorites), with subtle number badges shown while holding `Alt`.
 * **Forwarded message indicator**: A little indicator showing a message was forwarded.
 * **Open attachment**: A button to open an attachment without saving it.
