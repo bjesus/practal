@@ -108,7 +108,8 @@ mod imp {
         tile_dimensions: Cell<Option<(i32, i32)>>,
         /// Album context `(items, index)` when this tile belongs to a media
         /// album, used to enable previous/next navigation in the media viewer.
-        album_context: RefCell<Option<(Vec<(Option<ruma::OwnedEventId>, VisualMediaMessage)>, usize)>>,
+        album_context:
+            RefCell<Option<(Vec<(Option<ruma::OwnedEventId>, VisualMediaMessage)>, usize)>>,
     }
 
     #[glib::object_subclass]
@@ -729,9 +730,7 @@ mod imp {
                 } else {
                     gtk::ContentFit::ScaleDown
                 };
-                let child = gtk::Picture::builder()
-                    .content_fit(content_fit)
-                    .build();
+                let child = gtk::Picture::builder().content_fit(content_fit).build();
                 child.set_paintable(Some(&paintable));
                 self.set_media_child(Some(&child));
             }
@@ -870,9 +869,12 @@ mod imp {
                     .session_view()
                     .show_media_album(&*self.obj(), &room, items, index);
             } else {
-                window
-                    .session_view()
-                    .show_media_viewer(&*self.obj(), &room, media_message, event_id);
+                window.session_view().show_media_viewer(
+                    &*self.obj(),
+                    &room,
+                    media_message,
+                    event_id,
+                );
             }
         }
         /// Configure fixed tile dimensions for displaying this media inside an

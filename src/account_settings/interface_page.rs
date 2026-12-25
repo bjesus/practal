@@ -88,7 +88,11 @@ mod imp {
                     .build();
 
                 let beeper_archive_binding = session_settings
-                    .bind_property("beeper-archive-enabled", &*self.beeper_archive_row, "active")
+                    .bind_property(
+                        "beeper-archive-enabled",
+                        &*self.beeper_archive_row,
+                        "active",
+                    )
                     .bidirectional()
                     .sync_create()
                     .build();

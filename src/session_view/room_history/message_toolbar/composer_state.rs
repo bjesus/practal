@@ -181,7 +181,12 @@ mod imp {
             let adapter_menu = adapter.menu_model();
             let extra_menu = gio::Menu::new();
             let child_handlers = self.spelling_child_menu_handlers.clone();
-            mirror_menu_with_languages(&adapter_menu, &extra_menu, &languages_menu, &child_handlers);
+            mirror_menu_with_languages(
+                &adapter_menu,
+                &extra_menu,
+                &languages_menu,
+                &child_handlers,
+            );
             let handler = adapter_menu.connect_items_changed(clone!(
                 #[weak]
                 extra_menu,
@@ -924,7 +929,10 @@ fn build_spellcheck_languages_menu() -> (gio::Menu, gio::SimpleActionGroup) {
         });
 
         action_group.add_action(&action);
-        menu.append(Some(&name), Some(&format!("practal-spelling.{action_name}")));
+        menu.append(
+            Some(&name),
+            Some(&format!("practal-spelling.{action_name}")),
+        );
     }
 
     (menu, action_group)
@@ -986,7 +994,12 @@ fn mirror_menu_with_languages(
                 item.set_submenu(Some(languages_menu));
             } else if menu_contains_language_action(&linked) {
                 let mirrored_child = gio::Menu::new();
-                mirror_menu_with_languages(&linked, &mirrored_child, languages_menu, child_handlers);
+                mirror_menu_with_languages(
+                    &linked,
+                    &mirrored_child,
+                    languages_menu,
+                    child_handlers,
+                );
                 let languages_menu = languages_menu.clone();
                 let nested_handlers: Rc<RefCell<Vec<(gio::MenuModel, glib::SignalHandlerId)>>> =
                     Rc::default();

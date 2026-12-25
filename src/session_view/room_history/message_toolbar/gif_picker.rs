@@ -324,7 +324,8 @@ mod imp {
             self.error_label.add_css_class("dimmed");
             self.error_label.set_margin_start(16);
             self.error_label.set_margin_end(16);
-            self.results_stack.add_named(&self.error_label, Some("empty"));
+            self.results_stack
+                .add_named(&self.error_label, Some("empty"));
 
             self.left_col.set_orientation(gtk::Orientation::Vertical);
             self.left_col.set_spacing(6);
@@ -428,10 +429,7 @@ mod imp {
                 return;
             }
             for picture in &*self.pictures.borrow() {
-                if let Some(anim) = picture
-                    .paintable()
-                    .and_downcast::<AnimatedImagePaintable>()
-                {
+                if let Some(anim) = picture.paintable().and_downcast::<AnimatedImagePaintable>() {
                     refs.push(anim.animation_ref());
                 }
             }
@@ -501,7 +499,9 @@ mod imp {
             } else {
                 let encoded: String =
                     url::form_urlencoded::byte_serialize(trimmed.as_bytes()).collect();
-                format!("{KLIPY_BASE_URL}/{api_key}/{endpoint}/search?q={encoded}&per_page=24&page=1")
+                format!(
+                    "{KLIPY_BASE_URL}/{api_key}/{endpoint}/search?q={encoded}&per_page=24&page=1"
+                )
             };
 
             spawn!(clone!(
@@ -651,7 +651,8 @@ mod imp {
                             let allocated_w = picture.width().max(TILE_COLUMN_WIDTH);
                             let exact_h = ((allocated_w as f64 * ih as f64) / iw as f64)
                                 .round()
-                                .clamp(48.0, 280.0) as i32;
+                                .clamp(48.0, 280.0)
+                                as i32;
                             picture.set_height_request(exact_h);
                         }
                         picture.set_paintable(Some(&paintable));
@@ -687,11 +688,12 @@ impl GifPicker {
         self.connect_closure(
             "gif-selected",
             true,
-            glib::closure_local!(
-                move |obj: Self, url: String, filename: String, is_sticker: bool| {
-                    f(&obj, &url, &filename, is_sticker);
-                }
-            ),
+            glib::closure_local!(move |obj: Self,
+                                       url: String,
+                                       filename: String,
+                                       is_sticker: bool| {
+                f(&obj, &url, &filename, is_sticker);
+            }),
         )
     }
 }

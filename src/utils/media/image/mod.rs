@@ -254,9 +254,7 @@ impl ImageInfoLoader {
             return (info, None);
         }
 
-        let (thumbnail, blurhash) = frame
-            .generate_thumbnail_and_blurhash(scale_factor)
-            .unzip();
+        let (thumbnail, blurhash) = frame.generate_thumbnail_and_blurhash(scale_factor).unzip();
         info.blurhash = blurhash.map(|blurhash| blurhash.0);
 
         (info, thumbnail)
@@ -335,10 +333,7 @@ impl Frame {
     ///
     /// We use the thumbnail to compute the blurhash, which should be less
     /// expensive than using the original frame.
-    fn generate_thumbnail_and_blurhash(
-        self,
-        scale_factor: i32,
-    ) -> Option<(Thumbnail, Blurhash)> {
+    fn generate_thumbnail_and_blurhash(self, scale_factor: i32) -> Option<(Thumbnail, Blurhash)> {
         let texture = match self {
             Self::Glycin(frame) => frame.texture(),
             Self::Texture(texture) => texture,
@@ -411,10 +406,7 @@ impl TextureThumbnailer {
     /// dimensions.
     ///
     /// Returns `None` if the dimensions of the texture are unknown.
-    fn downscale_texture_if_needed(
-        self,
-        max_dimensions: FrameDimensions,
-    ) -> Option<gdk::Texture> {
+    fn downscale_texture_if_needed(self, max_dimensions: FrameDimensions) -> Option<gdk::Texture> {
         let dimensions = FrameDimensions::with_texture(&self.0)?;
 
         let texture = if let Some(target_dimensions) = dimensions.downscale_for(max_dimensions) {
