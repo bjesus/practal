@@ -21,6 +21,7 @@ Compared to upstream Fractal, Practal adds:
 * **Media Albums**: Consecutive photos and videos from the same sender are grouped into a responsive gallery grid with Previous/Next and Left/Right arrow navigation in the media viewer. Images also support zooming by scrolling or using pinch-to-zoom touch gestures. 
 * **Voice Messages**: Record voice messages with a live scrolling waveform, preview and seek inline, and send them as Matrix voice messages with duration and waveform metadata.
 * **GIF & Sticker Picker (Klipy)**: Search and send trending or queried GIFs and stickers directly from the message toolbar using a free Klipy API key configured in **Interface** settings.
+* **Wider support**: Polls, Spoilers, Pinned messages and more are all fully supported.
 * **Pinned Favorites & Tabbed Sidebar**: Pin favorite rooms as a compact icon bar at the top of the sidebar (with unread indicator rings), and switch between **Rooms** and **Low Priority** via bottom tabs with preserved scroll position.
 * **In-Chat Search**: Search messages within a room (`Ctrl+F`) with live background history pagination and next/previous match navigation.
 * **Chat Bubbles**: Optional chat bubble layout (your messages on the right, others on the left inside tinted bubbles).
