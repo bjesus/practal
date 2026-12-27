@@ -55,3 +55,11 @@ cp --reflink=auto _build/src/practal target/release/practal
 
 Avoid `cargo build --release` directly unless `src/config.rs` is known to be the
 Stable configuration and resources have been installed with `meson install`.
+
+## Releases
+
+When cutting a release (after creating the `Release vX.Y.Z` commit and tag),
+always follow up by updating `flathub/io.github.bjesus.Practal.json` with the
+new `tag` and full `commit` hash of the release commit, and commit it as
+`Update Flathub manifest for vX.Y.Z`.
+
