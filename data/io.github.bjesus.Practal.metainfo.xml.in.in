@@ -63,6 +63,18 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15.0.25" type="stable" date="2026-12-27">
+      <description>
+        <p>Security hardening, polls, spoilers and polish:</p>
+        <ul>
+          <li>Harden media handling: no network access from GStreamer, sandboxed video thumbnails, no auto-play of videos, safer file opening and strict link scheme allowlists</li>
+          <li>Add polls, pinned messages and inline spoilers</li>
+          <li>Photo albums use more of the available width and reactions are centered</li>
+          <li>Fix code-only message bubbles being displayed too narrow</li>
+          <li>Reduce memory use and move blocking work off the main thread</li>
+        </ul>
+      </description>
+    </release>
     <release version="15.0.24" type="stable" date="2026-12-25">
       <description>
         <p>Add a Copy code button to OTP notifications:</p>
