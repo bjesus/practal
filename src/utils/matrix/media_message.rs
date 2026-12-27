@@ -19,7 +19,7 @@ use crate::{
     prelude::*,
     toast,
     utils::{
-        File,
+        File, is_dangerous_file_to_open,
         media::{
             FrameDimensions, MediaFileError,
             audio::normalize_waveform,
@@ -228,6 +228,18 @@ impl MediaMessage {
             }
         };
 
+        if is_dangerous_file_to_open(&filename, &data) {
+            toast!(
+                parent,
+                gettext(
+                    "Executable or active files cannot be opened directly — save the file instead"
+                )
+            );
+            Self::save_bytes_to_file(filename, data, parent).await;
+
+            return;
+        }
+
         let file = match save_data_to_named_tmp_file(filename, data).await {
             Ok(file) => file,
             Err(error) => {
@@ -268,6 +280,11 @@ impl MediaMessage {
             }
         };
 
+        Self::save_bytes_to_file(filename, data, parent).await;
+    }
+
+    /// Prompt the user to save already-downloaded bytes to a file.
+    async fn save_bytes_to_file(filename: String, data: Vec<u8>, parent: &impl IsA<gtk::Widget>) {
         let dialog = gtk::FileDialog::builder()
             .title(gettext("Save File"))
             .modal(true)

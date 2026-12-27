@@ -20,7 +20,8 @@ pub enum RoomCategory {
     Normal,
     /// The room is joined and has the `m.lowpriority` tag.
     LowPriority,
-    /// The room is joined and archived (e.g. via Beeper `com.beeper.inbox.done`).
+    /// The room is joined and archived (e.g. via Beeper
+    /// `com.beeper.inbox.done`).
     Archived,
     /// The room was left by the user, or they were kicked or banned.
     Left,

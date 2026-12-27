@@ -1,5 +1,7 @@
 use adw::{prelude::*, subclass::prelude::*};
 use gtk::{gdk, glib, glib::clone};
+use matrix_sdk_ui::timeline::{MsgLikeKind, TimelineItemContent};
+use ruma::events::room::message::MessageType;
 use tracing::error;
 
 mod audio;
@@ -11,6 +13,7 @@ mod info;
 mod location;
 mod media_group;
 mod message_state_stack;
+mod poll;
 mod reaction;
 mod reaction_list;
 mod reply;
@@ -18,6 +21,7 @@ mod sender_name;
 mod text;
 mod visual_media;
 
+pub(super) use self::text::MessageText;
 pub use self::{
     content::{ContentFormat, MessageContent},
     media_group::MediaGroupRow,
@@ -268,6 +272,7 @@ mod imp {
                     obj.remove_css_class("own");
                 }
                 self.content.add_css_class("bubble");
+                self.update_bubble_content_classes(event);
 
                 self.grid.set_halign(align);
                 self.content.set_hexpand(false);
@@ -279,6 +284,8 @@ mod imp {
                 obj.remove_css_class("chat-bubble");
                 obj.remove_css_class("own");
                 self.content.remove_css_class("bubble");
+                self.content.remove_css_class("media-bubble");
+                self.content.remove_css_class("sticker-bubble");
 
                 self.grid.set_halign(gtk::Align::Fill);
                 self.content.set_hexpand(true);
@@ -291,6 +298,43 @@ mod imp {
             self.update_header();
         }
 
+        /// Update specialized bubble classes for media and sticker messages.
+        fn update_bubble_content_classes(&self, event: Event) {
+            let is_plain_content = event.reply_to_id().is_none() && !event.is_forwarded();
+            let (is_sticker, is_media) = if is_plain_content {
+                match event.content() {
+                    TimelineItemContent::MsgLike(msg_like) => match msg_like.kind {
+                        MsgLikeKind::Sticker(_) => (true, false),
+                        MsgLikeKind::Message(msg) => (
+                            false,
+                            matches!(
+                                msg.msgtype(),
+                                MessageType::Image(_)
+                                    | MessageType::Video(_)
+                                    | MessageType::Location(_)
+                            ),
+                        ),
+                        _ => (false, false),
+                    },
+                    _ => (false, false),
+                }
+            } else {
+                (false, false)
+            };
+
+            if is_sticker {
+                self.content.add_css_class("sticker-bubble");
+            } else {
+                self.content.remove_css_class("sticker-bubble");
+            }
+
+            if is_media {
+                self.content.add_css_class("media-bubble");
+            } else {
+                self.content.remove_css_class("media-bubble");
+            }
+        }
+
         /// Update the content for the current event.
         fn update_content(&self) {
             let Some(event) = self.event.obj() else {
@@ -298,6 +342,9 @@ mod imp {
             };
 
             self.content.update_for_event(&event);
+            if self.content.has_css_class("bubble") {
+                self.update_bubble_content_classes(event);
+            }
         }
 
         /// Get the texture displayed by this widget, if any.

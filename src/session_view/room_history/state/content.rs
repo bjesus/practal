@@ -3,7 +3,7 @@ use gettextrs::gettext;
 use gtk::{glib, glib::clone, pango};
 use matrix_sdk_ui::timeline::{
     AnyOtherStateEventContentChange, MemberProfileChange, MembershipChange, OtherState,
-    RoomMembershipChange, TimelineItemContent,
+    RoomMembershipChange, RoomPinnedEventsChange, TimelineItemContent,
 };
 use ruma::{
     UserId,
@@ -98,6 +98,29 @@ mod imp {
                 }
                 AnyOtherStateEventContentChange::RoomEncryption(_) => {
                     WidgetType::Text(gettext("This room is encrypted from this point on."))
+                }
+                AnyOtherStateEventContentChange::RoomPinnedEvents(content) => {
+                    let text = match RoomPinnedEventsChange::from(content) {
+                        RoomPinnedEventsChange::Added => gettext_f(
+                            // Translators: Do NOT translate the content between '{' and '}',
+                            // this is a variable name.
+                            "{sender} pinned a message.",
+                            &[("sender", &sender.disambiguated_name())],
+                        ),
+                        RoomPinnedEventsChange::Removed => gettext_f(
+                            // Translators: Do NOT translate the content between '{' and '}',
+                            // this is a variable name.
+                            "{sender} unpinned a message.",
+                            &[("sender", &sender.disambiguated_name())],
+                        ),
+                        RoomPinnedEventsChange::Changed => gettext_f(
+                            // Translators: Do NOT translate the content between '{' and '}',
+                            // this is a variable name.
+                            "{sender} updated the pinned messages.",
+                            &[("sender", &sender.disambiguated_name())],
+                        ),
+                    };
+                    WidgetType::Text(text)
                 }
                 AnyOtherStateEventContentChange::RoomThirdPartyInvite(content) => {
                     let display_name = match content {

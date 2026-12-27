@@ -50,6 +50,15 @@ static MEDIA_FILE_NOTIFIER: LazyLock<OneshotNotifier> =
     LazyLock::new(|| OneshotNotifier::new("MEDIA_FILE_NOTIFIER"));
 
 fn main() {
+    // Handle internal sandboxed video-thumbnail extraction worker mode before
+    // initializing GTK, D-Bus, keyring, or any session state.
+    let mut args = std::env::args_os();
+    let _program = args.next();
+    if args.next().as_deref() == Some(std::ffi::OsStr::new("--extract-video-thumbnail")) {
+        let code = utils::media::video::run_thumbnail_extractor_worker(args);
+        std::process::exit(code);
+    }
+
     // Initialize logger, debug is carried out via debug!, info!, warn! and
     // error!. Default to the INFO level for this crate and WARN for everything
     // else. It can be overridden with the RUST_LOG environment variable.
@@ -72,6 +81,8 @@ fn main() {
     gtk::init().expect("Could not start GTK4");
     configure_im_module();
     gst::init().expect("Could not initialize gst");
+    harden_gstreamer();
+    utils::cleanup_stale_open_tmp_dirs();
 
     #[cfg(target_os = "linux")]
     aperture::init(APP_ID);
@@ -167,4 +178,63 @@ fn input_method_is_running() -> bool {
 fn is_input_method_bus_name(name: &str) -> bool {
     let name = name.to_ascii_lowercase();
     name.starts_with("org.freedesktop.ibus") || name.contains("fcitx") || name.contains("maliit")
+}
+
+/// Remove network sources/sinks and playlist/adaptive-streaming demuxers from
+/// the GStreamer registry so untrusted media files can never trigger outbound
+/// network requests, SSRF, or manifest parsing via `playbin`/`uridecodebin`.
+pub(crate) fn harden_gstreamer() {
+    use gst::prelude::*;
+
+    const BLOCKED_FACTORIES: &[&str] = &[
+        // Network sources
+        "souphttpsrc",
+        "curlhttpsrc",
+        "neonhttpsrc",
+        "giosrc",
+        "rtspsrc",
+        "rtmpsrc",
+        "rtmp2src",
+        "srtsrc",
+        "sdpsrc",
+        "tcpclientsrc",
+        "udpsrc",
+        "smbsrc",
+        // Network sinks
+        "souphttpclientsink",
+        "curlfilesink",
+        "curlftpsink",
+        "curlhttpsink",
+        "curlsftpsink",
+        "curlsmtpsink",
+        "rtmpsink",
+        "rtmp2sink",
+        "tcpclientsink",
+        "hlssink",
+        "hlssink2",
+        "dashsink",
+        // Playlist and adaptive-streaming manifest demuxers
+        "hlsdemux",
+        "hlsdemux2",
+        "dashdemux",
+        "dashdemux2",
+        "mssdemux",
+        "mssdemux2",
+        "sdpdemux",
+        "asxdemux",
+        "plsdemux",
+        "avdemux_hls",
+        "avdemux_dash",
+        "avdemux_sdp",
+        "avdemux_rtsp",
+        "avdemux_rtmp",
+    ];
+
+    let registry = gst::Registry::get();
+    for name in BLOCKED_FACTORIES {
+        if let Some(feature) = registry.find_feature(name, gst::ElementFactory::static_type()) {
+            feature.set_rank(gst::Rank::NONE);
+            registry.remove_feature(&feature);
+        }
+    }
 }

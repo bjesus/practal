@@ -1,7 +1,13 @@
 //! Build HTML messages.
 
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
+
+use adw::{prelude::*, subclass::prelude::*};
 use gettextrs::gettext;
-use gtk::{pango, prelude::*};
+use gtk::{glib, glib::clone, pango};
 use ruma::html::{
     Children, NodeRef,
     matrix::{MatrixElement, OrderedListData},
@@ -9,9 +15,15 @@ use ruma::html::{
 use sourceview::prelude::*;
 use tracing::debug;
 
-use super::{SUPPORTED_BLOCK_ELEMENTS, inline_html::InlineHtmlBuilder};
+use super::{
+    SUPPORTED_BLOCK_ELEMENTS,
+    inline_html::{
+        InlineBuildOutput, InlineHtmlBuilder, InlineSegment, SPOILER_URI_PREFIX,
+        render_inline_segments,
+    },
+};
 use crate::{
-    components::{AtRoom, LabelWithWidgets},
+    components::{AtRoom, LabelWithWidgets, Pill},
     prelude::*,
     session::Room,
 };
@@ -36,7 +48,7 @@ pub(super) struct HtmlWidgetConfig<'a> {
 
 /// Construct a new label for displaying a message's content.
 pub(super) fn new_message_label() -> gtk::Label {
-    gtk::Label::builder()
+    let label = gtk::Label::builder()
         .wrap(true)
         .wrap_mode(pango::WrapMode::WordChar)
         .xalign(0.0)
@@ -44,7 +56,9 @@ pub(super) fn new_message_label() -> gtk::Label {
         .use_markup(true)
         .selectable(true)
         .css_classes(["document"])
-        .build()
+        .build();
+    label.connect_activate_link(crate::utils::handle_label_activate_link);
+    label
 }
 
 /// Create a widget for the given HTML nodes in the given room.
@@ -186,40 +200,191 @@ fn label_for_inline_html(
     add_ellipsis: bool,
     sender_name: &mut Option<&str>,
 ) -> Option<gtk::Widget> {
-    let (text, widgets) =
-        InlineHtmlBuilder::new(config.ellipsize, add_ellipsis, config.is_preformatted)
-            .detect_mentions(config.room, config.detect_at_room)
-            .append_emote_with_name(sender_name)
-            .build_with_nodes(nodes);
+    let output = InlineHtmlBuilder::new(config.ellipsize, add_ellipsis, config.is_preformatted)
+        .detect_mentions(config.room, config.detect_at_room)
+        .append_emote_with_name(sender_name)
+        .build_output_with_nodes(nodes);
 
-    if text.is_empty() {
-        return None;
-    }
+    match output {
+        InlineBuildOutput::Plain { markup, pills } => {
+            if markup.is_empty() {
+                return None;
+            }
 
-    if let Some(widgets) = widgets {
-        for pill in &widgets {
-            if !pill.source().is_some_and(|s| s.is::<AtRoom>()) {
-                // Show the profile on click.
-                pill.set_activatable(true);
+            if let Some(pills) = pills {
+                prepare_pills(&pills);
+                let w = LabelWithWidgets::new();
+                w.add_css_class("document");
+                w.set_use_markup(true);
+                w.set_selectable(!config.ellipsize);
+                w.set_ellipsize(config.ellipsize);
+                w.set_label_and_widgets(markup, pills);
+                Some(w.upcast())
+            } else {
+                let w = new_message_label();
+                w.set_markup(&markup);
+                w.set_selectable(!config.ellipsize);
+                w.set_ellipsize(if config.ellipsize {
+                    pango::EllipsizeMode::End
+                } else {
+                    pango::EllipsizeMode::None
+                });
+                Some(w.upcast())
             }
         }
+        InlineBuildOutput::WithSpoilers {
+            segments,
+            spoiler_count,
+            has_pills,
+        } => {
+            if segments.is_empty() {
+                return None;
+            }
+
+            Some(widget_for_spoilers(
+                segments,
+                spoiler_count,
+                has_pills,
+                config.ellipsize,
+            ))
+        }
+    }
+}
+
+/// Enable profile activation on non-`@room` mention pills.
+fn prepare_pills(pills: &[Pill]) {
+    for pill in pills {
+        if !pill.source().is_some_and(|s| s.is::<AtRoom>()) {
+            // Show the profile on click.
+            pill.set_activatable(true);
+        }
+    }
+}
+
+/// Construct a native wrapping label with inline click-to-reveal spoilers.
+fn widget_for_spoilers(
+    segments: Vec<InlineSegment>,
+    spoiler_count: usize,
+    has_pills: bool,
+    ellipsize: bool,
+) -> gtk::Widget {
+    let segments = Rc::new(segments);
+    let revealed = Rc::new(RefCell::new(vec![false; spoiler_count]));
+    let style_manager = adw::StyleManager::default();
+    let (initial_markup, initial_pills) =
+        render_inline_segments(&segments, &revealed.borrow(), style_manager.is_dark());
+
+    if has_pills {
+        prepare_pills(&initial_pills);
         let w = LabelWithWidgets::new();
         w.add_css_class("document");
         w.set_use_markup(true);
-        w.set_selectable(!config.ellipsize);
-        w.set_ellipsize(config.ellipsize);
-        w.set_label_and_widgets(text, widgets);
-        Some(w.upcast())
+        w.set_selectable(!ellipsize);
+        w.set_ellipsize(ellipsize);
+        w.set_label_and_widgets(initial_markup, initial_pills);
+
+        w.connect_activate_link(clone!(
+            #[weak]
+            w,
+            #[strong]
+            segments,
+            #[strong]
+            revealed,
+            #[upgrade_or]
+            glib::Propagation::Proceed,
+            move |_, uri| {
+                if let Some(idx) = uri
+                    .strip_prefix(SPOILER_URI_PREFIX)
+                    .and_then(|s| s.parse::<usize>().ok())
+                {
+                    if let Some(slot) = revealed.borrow_mut().get_mut(idx) {
+                        *slot = !*slot;
+                    }
+                    let is_dark = adw::StyleManager::default().is_dark();
+                    let (markup, pills) =
+                        render_inline_segments(&segments, &revealed.borrow(), is_dark);
+                    prepare_pills(&pills);
+                    w.set_label_and_widgets(markup, pills);
+                    return glib::Propagation::Stop;
+                }
+                glib::Propagation::Proceed
+            }
+        ));
+
+        let dark_handler = Cell::new(Some(style_manager.connect_dark_notify(clone!(
+            #[weak]
+            w,
+            #[strong]
+            segments,
+            #[strong]
+            revealed,
+            move |sm| {
+                let (markup, pills) =
+                    render_inline_segments(&segments, &revealed.borrow(), sm.is_dark());
+                prepare_pills(&pills);
+                w.set_label_and_widgets(markup, pills);
+            }
+        ))));
+        w.connect_destroy(move |_| {
+            if let Some(handler) = dark_handler.take() {
+                adw::StyleManager::default().disconnect(handler);
+            }
+        });
+
+        w.upcast()
     } else {
         let w = new_message_label();
-        w.set_markup(&text);
-        w.set_selectable(!config.ellipsize);
-        w.set_ellipsize(if config.ellipsize {
+        w.set_markup(&initial_markup);
+        w.set_selectable(!ellipsize);
+        w.set_ellipsize(if ellipsize {
             pango::EllipsizeMode::End
         } else {
             pango::EllipsizeMode::None
         });
-        Some(w.upcast())
+
+        w.connect_activate_link(clone!(
+            #[strong]
+            segments,
+            #[strong]
+            revealed,
+            move |label, uri| {
+                if let Some(idx) = uri
+                    .strip_prefix(SPOILER_URI_PREFIX)
+                    .and_then(|s| s.parse::<usize>().ok())
+                {
+                    if let Some(slot) = revealed.borrow_mut().get_mut(idx) {
+                        *slot = !*slot;
+                    }
+                    let is_dark = adw::StyleManager::default().is_dark();
+                    let (markup, _) =
+                        render_inline_segments(&segments, &revealed.borrow(), is_dark);
+                    label.set_markup(&markup);
+                    return glib::Propagation::Stop;
+                }
+                glib::Propagation::Proceed
+            }
+        ));
+
+        let dark_handler = Cell::new(Some(style_manager.connect_dark_notify(clone!(
+            #[weak]
+            w,
+            #[strong]
+            segments,
+            #[strong]
+            revealed,
+            move |sm| {
+                let (markup, _) =
+                    render_inline_segments(&segments, &revealed.borrow(), sm.is_dark());
+                w.set_markup(&markup);
+            }
+        ))));
+        w.connect_destroy(move |_| {
+            if let Some(handler) = dark_handler.take() {
+                adw::StyleManager::default().disconnect(handler);
+            }
+        });
+
+        w.upcast()
     }
 }
 
@@ -421,6 +586,14 @@ fn widget_for_preformatted_text(
         return Some(label.upcast());
     }
 
+    let longest_line: String = text
+        .lines()
+        .max_by_key(|line| line.chars().count())
+        .unwrap_or_default()
+        .chars()
+        .take(200)
+        .collect();
+
     let buffer = sourceview::Buffer::builder()
         .highlight_matching_brackets(false)
         .text(text)
@@ -439,10 +612,112 @@ fn widget_for_preformatted_text(
         .hexpand(true)
         .build();
 
-    let scrolled = gtk::ScrolledWindow::new();
-    scrolled.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Never);
-    scrolled.set_child(Some(&view));
-    Some(scrolled.upcast())
+    let scrolled = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Automatic)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_width(true)
+        .hexpand(true)
+        .child(&view)
+        .build();
+
+    let code_block = CodeBlock::new(&scrolled, &view, longest_line);
+    Some(code_block.upcast())
+}
+
+mod code_block_imp {
+    use std::cell::{OnceCell, RefCell};
+
+    use super::*;
+
+    /// Maximum horizontal natural width (px) reported for a code block so it
+    /// expands nicely inside chat bubbles while remaining shrinkable on narrow
+    /// windows.
+    const MAX_NATURAL_WIDTH: i32 = 1200;
+    /// Extra horizontal pixels for `.codeview` padding and frame borders.
+    const CODEVIEW_HORIZONTAL_CHROME: i32 = 24;
+
+    #[derive(Debug, Default)]
+    pub struct CodeBlock {
+        pub(super) scrolled: OnceCell<gtk::ScrolledWindow>,
+        pub(super) view: OnceCell<sourceview::View>,
+        pub(super) longest_line: RefCell<String>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for CodeBlock {
+        const NAME: &'static str = "ContentMessageCodeBlock";
+        type Type = super::CodeBlock;
+        type ParentType = gtk::Widget;
+    }
+
+    impl ObjectImpl for CodeBlock {
+        fn dispose(&self) {
+            if let Some(scrolled) = self.scrolled.get() {
+                scrolled.unparent();
+            }
+        }
+    }
+
+    impl WidgetImpl for CodeBlock {
+        fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
+            let Some(scrolled) = self.scrolled.get() else {
+                return (0, 0, -1, -1);
+            };
+
+            let (min, nat, min_base, nat_base) = scrolled.measure(orientation, for_size);
+            if orientation != gtk::Orientation::Horizontal {
+                return (min, nat, min_base, nat_base);
+            }
+
+            // `GtkTextView` validates its lines asynchronously and reports a
+            // tiny natural width, so use the width of the longest line instead.
+            let desired_nat = self.view.get().map_or(0, |view| {
+                let (line_w, _) = view
+                    .create_pango_layout(Some(&self.longest_line.borrow()))
+                    .pixel_size();
+                (line_w + CODEVIEW_HORIZONTAL_CHROME).min(MAX_NATURAL_WIDTH)
+            });
+
+            (min, nat.max(desired_nat), min_base, nat_base)
+        }
+
+        fn request_mode(&self) -> gtk::SizeRequestMode {
+            self.scrolled
+                .get()
+                .map_or(gtk::SizeRequestMode::ConstantSize, |s| s.request_mode())
+        }
+
+        fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
+            if let Some(scrolled) = self.scrolled.get() {
+                scrolled.allocate(width, height, baseline, None);
+            }
+        }
+    }
+}
+
+glib::wrapper! {
+    /// Wrapper around a scrollable `GtkSourceView` code block that reports the
+    /// natural width of its longest line so code-only chat bubbles don't
+    /// collapse while `GtkTextView` defers line validation.
+    ///
+    /// This is a plain `GtkWidget` rather than an `AdwBin` because `AdwBin` uses
+    /// a layout manager, which bypasses the `measure` virtual method.
+    pub struct CodeBlock(ObjectSubclass<code_block_imp::CodeBlock>)
+        @extends gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl CodeBlock {
+    fn new(scrolled: &gtk::ScrolledWindow, view: &sourceview::View, longest_line: String) -> Self {
+        let obj: Self = glib::Object::new();
+        obj.set_hexpand(true);
+        scrolled.set_parent(&obj);
+        let imp = obj.imp();
+        let _ = imp.scrolled.set(scrolled.clone());
+        let _ = imp.view.set(view.clone());
+        imp.longest_line.replace(longest_line);
+        obj
+    }
 }
 
 /// Create a widget for a details disclosure element.

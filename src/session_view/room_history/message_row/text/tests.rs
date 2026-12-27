@@ -161,7 +161,8 @@ fn span_colors_valid_and_malicious() {
     assert!(pills.is_none());
     assert!(gtk::pango::parse_markup(&s, '\0').is_ok());
 
-    // Markup injection crash PoC must be rejected cleanly without breaking rendering.
+    // Markup injection crash PoC must be rejected cleanly without breaking
+    // rendering.
     let html = Html::parse(
         r#"<span data-mx-color="red&quot;&gt;&lt;span font_scale=&quot;4&quot;&gt;x&lt;/span&gt;&lt;/span&gt;&lt;span color=&quot;red">hi</span>"#,
     );
@@ -193,4 +194,86 @@ fn span_colors_valid_and_malicious() {
     assert_eq!(s, r##"<span color="#112233">hi</span>"##);
     assert!(pills.is_none());
     assert!(gtk::pango::parse_markup(&s, '\0').is_ok());
+}
+
+/// Whether the markup is valid once `<a>` tags are removed.
+///
+/// `GtkLabel` handles links itself before passing the markup to Pango, whose
+/// parser does not know the `<a>` tag.
+fn is_valid_label_markup(markup: &str) -> bool {
+    let mut stripped = String::new();
+    let mut rest = markup.replace("</a>", "");
+    while let Some(start) = rest.find("<a ") {
+        stripped.push_str(&rest[..start]);
+        let Some(end) = rest[start..].find('>') else {
+            return false;
+        };
+        rest = rest[start + end + 1..].to_owned();
+    }
+    stripped.push_str(&rest);
+
+    gtk::pango::parse_markup(&stripped, '\0').is_ok()
+}
+
+#[test]
+fn inline_spoilers() {
+    use super::inline_html::{InlineBuildOutput, render_inline_segments};
+
+    // Normal mode produces structured spoiler segments that render as valid
+    // inline Pango markup in both hidden and revealed states.
+    let html = Html::parse(r#"Hello <span data-mx-spoiler>secret <b>text</b></span>!"#);
+    let output =
+        InlineHtmlBuilder::new(false, false, false).build_output_with_nodes(html.children());
+    let InlineBuildOutput::WithSpoilers {
+        segments,
+        spoiler_count,
+        ..
+    } = output
+    else {
+        panic!("expected spoiler output");
+    };
+    assert_eq!(spoiler_count, 1);
+
+    let (hidden, _) = render_inline_segments(&segments, &[false], false);
+    assert!(hidden.contains("practal-spoiler:0"));
+    assert!(!hidden.contains("secret"));
+    assert!(is_valid_label_markup(&hidden));
+
+    let (revealed, _) = render_inline_segments(&segments, &[true], false);
+    assert!(revealed.contains("secret <b>text</b>"));
+    assert!(is_valid_label_markup(&revealed));
+
+    // Reason attribute and special characters produce valid Pango markup.
+    let html = Html::parse(r#"<span data-mx-spoiler="Star Wars">Luke's father</span>"#);
+    let InlineBuildOutput::WithSpoilers { segments, .. } =
+        InlineHtmlBuilder::new(false, false, false).build_output_with_nodes(html.children())
+    else {
+        panic!("expected spoiler output");
+    };
+    let (hidden, _) = render_inline_segments(&segments, &[false], true);
+    assert!(hidden.contains("Star Wars"));
+    assert!(!hidden.contains("Luke"));
+    assert!(is_valid_label_markup(&hidden));
+
+    let (revealed, _) = render_inline_segments(&segments, &[true], true);
+    assert!(revealed.contains("Luke&apos;s father"));
+    assert!(is_valid_label_markup(&revealed));
+
+    // Links inside spoilers avoid nested <a> tags in Pango markup.
+    let html = Html::parse(r#"<span data-mx-spoiler>See https://gnome.org now</span>"#);
+    let InlineBuildOutput::WithSpoilers { segments, .. } =
+        InlineHtmlBuilder::new(false, false, false).build_output_with_nodes(html.children())
+    else {
+        panic!("expected spoiler output");
+    };
+    let (revealed, _) = render_inline_segments(&segments, &[true], false);
+    assert!(revealed.contains("https://gnome.org"));
+    assert!(is_valid_label_markup(&revealed));
+
+    // Single-line / compact mode never leaks spoiler text.
+    let html = Html::parse(r#"Check <span data-mx-spoiler="Movie">ending</span> out"#);
+    let (s, pills) = InlineHtmlBuilder::new(true, false, false).build_with_nodes(html.children());
+    assert!(!s.contains("ending"));
+    assert!(s.contains("Movie"));
+    assert!(pills.is_none());
 }

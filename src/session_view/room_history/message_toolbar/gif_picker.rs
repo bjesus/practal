@@ -17,7 +17,12 @@ use crate::{
 
 const KLIPY_BASE_URL: &str = "https://api.klipy.com/api/v1";
 const MAX_SEND_GIF_BYTES: u64 = 8 * 1024 * 1024;
+const MAX_KLIPY_DOWNLOAD_BYTES: u64 = 25 * 1024 * 1024;
 const TILE_COLUMN_WIDTH: i32 = 180;
+
+fn is_https_url(url: &str) -> bool {
+    url::Url::parse(url).is_ok_and(|parsed| parsed.scheme() == "https")
+}
 
 fn http_client() -> &'static reqwest::Client {
     static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
@@ -176,7 +181,6 @@ mod imp {
         col_heights: Cell<(i32, i32)>,
         error_label: gtk::Label,
         request_id: Cell<u64>,
-        debounce_source: RefCell<Option<glib::SourceId>>,
         loaded_for_key: RefCell<Option<String>>,
         pictures: RefCell<Vec<gtk::Picture>>,
         animation_refs: RefCell<Vec<CountedRef>>,
@@ -267,51 +271,44 @@ mod imp {
                 .margin_end(4)
                 .build();
 
-            let gifs_btn = gtk::ToggleButton::builder()
-                .label(gettext("GIFs"))
-                .active(true)
+            let mode_group = adw::ToggleGroup::builder()
+                .homogeneous(true)
                 .hexpand(true)
                 .build();
-            let stickers_btn = gtk::ToggleButton::builder()
-                .label(gettext("Stickers"))
-                .group(&gifs_btn)
-                .hexpand(true)
-                .build();
-
-            gifs_btn.connect_toggled(clone!(
+            mode_group.add(
+                adw::Toggle::builder()
+                    .name("gifs")
+                    .label(gettext("GIFs"))
+                    .build(),
+            );
+            mode_group.add(
+                adw::Toggle::builder()
+                    .name("stickers")
+                    .label(gettext("Stickers"))
+                    .build(),
+            );
+            mode_group.set_active_name(Some("gifs"));
+            mode_group.connect_active_name_notify(clone!(
                 #[weak(rename_to = imp)]
                 self,
-                move |btn| {
-                    if btn.is_active() {
-                        imp.set_kind(KlipyKind::Gifs);
-                    }
+                move |group| {
+                    let kind = match group.active_name().as_deref() {
+                        Some("stickers") => KlipyKind::Stickers,
+                        _ => KlipyKind::Gifs,
+                    };
+                    imp.set_kind(kind);
                 }
             ));
-            stickers_btn.connect_toggled(clone!(
-                #[weak(rename_to = imp)]
-                self,
-                move |btn| {
-                    if btn.is_active() {
-                        imp.set_kind(KlipyKind::Stickers);
-                    }
-                }
-            ));
+            main_box.append(&mode_group);
 
-            let mode_box = gtk::Box::builder()
-                .orientation(gtk::Orientation::Horizontal)
-                .css_classes(["linked"])
-                .build();
-            mode_box.append(&gifs_btn);
-            mode_box.append(&stickers_btn);
-            main_box.append(&mode_box);
-
+            self.search_entry.set_search_delay(300);
             self.search_entry
                 .set_placeholder_text(Some(&KlipyKind::Gifs.search_placeholder()));
             self.search_entry.connect_search_changed(clone!(
                 #[weak(rename_to = imp)]
                 self,
-                move |_| {
-                    imp.schedule_search();
+                move |entry| {
+                    imp.fetch_gifs(entry.text().to_string());
                 }
             ));
             main_box.append(&self.search_entry);
@@ -377,9 +374,6 @@ mod imp {
         }
 
         fn dispose(&self) {
-            if let Some(source) = self.debounce_source.take() {
-                source.remove();
-            }
             self.animation_refs.borrow_mut().clear();
         }
     }
@@ -447,26 +441,6 @@ mod imp {
             }
         }
 
-        fn schedule_search(&self) {
-            if let Some(source) = self.debounce_source.take() {
-                source.remove();
-            }
-
-            let source = glib::timeout_add_local_once(
-                std::time::Duration::from_millis(300),
-                clone!(
-                    #[weak(rename_to = imp)]
-                    self,
-                    move || {
-                        imp.debounce_source.replace(None);
-                        let query = imp.search_entry.text().to_string();
-                        imp.fetch_gifs(query);
-                    }
-                ),
-            );
-            self.debounce_source.replace(Some(source));
-        }
-
         fn clear_results(&self) {
             self.pause_animations();
             self.pictures.borrow_mut().clear();
@@ -493,14 +467,16 @@ mod imp {
             self.results_stack.set_visible_child_name("loading");
 
             let endpoint = self.kind.get().endpoint();
+            let encoded_key: String =
+                url::form_urlencoded::byte_serialize(api_key.as_bytes()).collect();
             let trimmed = query.trim().to_owned();
             let url = if trimmed.is_empty() {
-                format!("{KLIPY_BASE_URL}/{api_key}/{endpoint}/trending?per_page=24&page=1")
+                format!("{KLIPY_BASE_URL}/{encoded_key}/{endpoint}/trending?per_page=24&page=1")
             } else {
                 let encoded: String =
                     url::form_urlencoded::byte_serialize(trimmed.as_bytes()).collect();
                 format!(
-                    "{KLIPY_BASE_URL}/{api_key}/{endpoint}/search?q={encoded}&per_page=24&page=1"
+                    "{KLIPY_BASE_URL}/{encoded_key}/{endpoint}/search?q={encoded}&per_page=24&page=1"
                 )
             };
 
@@ -624,13 +600,7 @@ mod imp {
                 #[weak]
                 picture,
                 async move {
-                    let bytes_res = spawn_tokio!(async move {
-                        let resp = http_client().get(&preview_url).send().await?;
-                        let bytes = resp.bytes().await?;
-                        Ok::<_, reqwest::Error>(bytes.to_vec())
-                    })
-                    .await
-                    .expect("task was not aborted");
+                    let bytes_res = download_gif_bytes(&preview_url).await;
 
                     if imp.request_id.get() != req_id {
                         return;
@@ -704,11 +674,16 @@ impl Default for GifPicker {
     }
 }
 
-/// Download the raw bytes of a GIF from the given URL.
+/// Download the raw bytes of a GIF from the given HTTPS URL, rejecting
+/// non-HTTPS URLs and responses exceeding `MAX_KLIPY_DOWNLOAD_BYTES`.
 pub(crate) async fn download_gif_bytes(url: &str) -> Result<Vec<u8>, String> {
+    if !is_https_url(url) {
+        return Err("Refusing to download GIF from non-HTTPS URL".to_owned());
+    }
+
     let url = url.to_owned();
     spawn_tokio!(async move {
-        let resp = http_client()
+        let mut resp = http_client()
             .get(&url)
             .send()
             .await
@@ -717,8 +692,21 @@ pub(crate) async fn download_gif_bytes(url: &str) -> Result<Vec<u8>, String> {
         if !status.is_success() {
             return Err(format!("Failed to download GIF: HTTP {status}"));
         }
-        let bytes = resp.bytes().await.map_err(|e| e.to_string())?;
-        Ok(bytes.to_vec())
+        if resp
+            .content_length()
+            .is_some_and(|len| len > MAX_KLIPY_DOWNLOAD_BYTES)
+        {
+            return Err("GIF exceeds maximum allowed size".to_owned());
+        }
+
+        let mut bytes = Vec::new();
+        while let Some(chunk) = resp.chunk().await.map_err(|e| e.to_string())? {
+            if (bytes.len() as u64).saturating_add(chunk.len() as u64) > MAX_KLIPY_DOWNLOAD_BYTES {
+                return Err("GIF exceeds maximum allowed size".to_owned());
+            }
+            bytes.extend_from_slice(&chunk);
+        }
+        Ok(bytes)
     })
     .await
     .expect("task was not aborted")

@@ -5,6 +5,13 @@ using GtkSource 5;
 menu message-menu-model {
   section {
     item {
+      label: _("_Poll…");
+      action: "message-toolbar.create-poll";
+      icon: "view-list-symbolic";
+      hidden-when: "action-disabled";
+    }
+
+    item {
       label: _("_Location");
       action: "message-toolbar.send-location";
       icon: "map-marker-symbolic";

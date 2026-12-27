@@ -76,7 +76,7 @@ mod imp {
                             obj.activate_action("session.show-matrix-uri", Some(&uri.to_variant()));
                         glib::Propagation::Stop
                     } else {
-                        glib::Propagation::Proceed
+                        crate::utils::propagate_if_allowed_external_uri(uri)
                     }
                 }
             ));

@@ -250,6 +250,24 @@ pub(crate) async fn client_with_stored_session(
 
     client.restore_session(session_data).await?;
 
+    // Cap the encrypted SQLite media cache size and age using matrix-sdk's
+    // defaults (400 MiB total, 20 MiB per file, 60-day expiry, daily cleanup)
+    // so the cache cannot grow without bound on disk.
+    match client.media_store().lock().await {
+        Ok(guard) => {
+            if !guard.media_retention_policy().has_limitations()
+                && let Err(error) = guard
+                    .set_media_retention_policy(matrix_sdk::media::MediaRetentionPolicy::default())
+                    .await
+            {
+                tracing::warn!("Could not set media retention policy: {error}");
+            }
+        }
+        Err(error) => {
+            tracing::warn!("Could not lock media store to configure retention policy: {error}");
+        }
+    }
+
     Ok(client)
 }
 

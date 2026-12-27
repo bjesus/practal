@@ -94,9 +94,15 @@ pub(crate) trait StrMutExt {
     /// will be truncated at the first NUL byte.
     fn strip_nul(&mut self);
 
+    /// Strip Unicode bidirectional embedding, override, and isolate control
+    /// characters (e.g. RLO `U+202E`) that can be used to spoof filenames or
+    /// extensions visually.
+    fn strip_bidi_controls(&mut self);
+
     /// Remove unnecessary or problematic characters from the string.
     fn clean_string(&mut self) {
         self.strip_nul();
+        self.strip_bidi_controls();
         self.truncate_end_whitespaces();
     }
 }
@@ -140,6 +146,10 @@ impl StrMutExt for String {
 
     fn strip_nul(&mut self) {
         self.retain(|c| c != '\0');
+    }
+
+    fn strip_bidi_controls(&mut self) {
+        self.retain(|c| !matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'));
     }
 }
 
@@ -377,12 +387,17 @@ impl<'a> Linkifier<'a> {
         detected_url: &'b str,
         prev_span: Option<PendingSpan<'b>>,
     ) -> Option<PendingSpan<'b>> {
-        if Url::parse(detected_url).is_ok() {
-            // This is a full URL with a scheme, we can trust that it is valid.
+        if let Ok(url) = Url::parse(detected_url) {
             if let Some(prev_span) = prev_span {
                 self.append_pending_span(prev_span);
             }
-            self.append_uri(detected_url, detected_url);
+            // Only linkify safe URI schemes; render all other schemes (such as
+            // `file://`, `smb://`, or custom desktop handlers) as plain text.
+            if matches!(url.scheme(), "http" | "https" | "mailto" | "matrix") {
+                self.append_uri(detected_url, detected_url);
+            } else {
+                self.append_string(detected_url);
+            }
             return None;
         }
 

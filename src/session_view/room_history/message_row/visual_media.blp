@@ -88,6 +88,44 @@ template $ContentMessageVisualMedia: Gtk.Widget {
     }
 
     [overlay]
+    Gtk.Image play_icon {
+      visible: false;
+      halign: center;
+      valign: center;
+      icon-name: "play-symbolic";
+      accessible-role: presentation;
+
+      styles [
+        "osd",
+        "circular",
+        "overlaid",
+      ]
+
+      layout {
+        measure: true;
+      }
+    }
+
+    [overlay]
+    Gtk.Label video_timestamp {
+      visible: false;
+      halign: start;
+      valign: start;
+      margin-start: 5;
+      margin-top: 5;
+
+      styles [
+        "osd",
+        "timestamp",
+        "overlaid",
+      ]
+
+      layout {
+        measure: true;
+      }
+    }
+
+    [overlay]
     Gtk.Image error {
       visible: false;
       halign: center;

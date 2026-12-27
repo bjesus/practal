@@ -14,7 +14,7 @@ mod imp {
     #[properties(wrapper_type = super::LabelWithWidgets)]
     pub struct LabelWithWidgets {
         /// The child `GtkLabel`.
-        child: gtk::Label,
+        pub(super) child: gtk::Label,
         /// The widgets to display in the label.
         widgets: RefCell<Vec<gtk::Widget>>,
         widgets_sizes: RefCell<Vec<(i32, i32)>>,
@@ -55,6 +55,7 @@ mod imp {
             child.set_wrap_mode(pango::WrapMode::WordChar);
             child.set_xalign(0.0);
             child.set_valign(gtk::Align::Start);
+            child.connect_activate_link(crate::utils::handle_label_activate_link);
         }
 
         fn dispose(&self) {
@@ -355,6 +356,14 @@ impl LabelWithWidgets {
         widgets: Vec<P>,
     ) {
         self.imp().set_label_and_widgets(label, widgets);
+    }
+
+    /// Connect to the inner `GtkLabel`'s `activate-link` signal.
+    pub(crate) fn connect_activate_link<F: Fn(&gtk::Label, &str) -> glib::Propagation + 'static>(
+        &self,
+        f: F,
+    ) -> glib::SignalHandlerId {
+        self.imp().child.connect_activate_link(f)
     }
 }
 

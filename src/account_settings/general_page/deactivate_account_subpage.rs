@@ -183,6 +183,11 @@ mod imp {
                 return;
             };
 
+            if !crate::utils::is_allowed_auth_uri(url.as_str()) {
+                error!("Blocked OAuth 2.0 account management URL with disallowed scheme");
+                return;
+            }
+
             if let Err(error) = gtk::UriLauncher::new(url.as_str())
                 .launch_future(self.obj().root().and_downcast_ref::<gtk::Window>())
                 .await

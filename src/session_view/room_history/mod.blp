@@ -10,6 +10,12 @@ menu room-menu-model {
     }
 
     item {
+      label: _("_Pinned Messages");
+      action: "room-history.pinned-messages";
+      hidden-when: "action-disabled";
+    }
+
+    item {
       label: _("_Invite New Members…");
       action: "room-history.invite-members";
       hidden-when: "action-disabled";
@@ -53,6 +59,34 @@ template $ContentRoomHistory: Adw.Bin {
       [title]
       $RoomHistoryTitle room_title {
         room: bind template.timeline as <$Timeline>.room;
+      }
+
+      [end]
+      Gtk.Button pinned_messages_button {
+        visible: false;
+        valign: center;
+        tooltip-text: _("Pinned Messages");
+        action-name: "room-history.pinned-messages";
+
+        styles [
+          "pinned-messages-button",
+        ]
+
+        child: Gtk.Box {
+          spacing: 4;
+          valign: center;
+
+          Gtk.Image {
+            icon-name: "view-pin-symbolic";
+          }
+
+          Gtk.Label pinned_messages_count_label {
+            styles [
+              "pinned-count-pill",
+              "numeric",
+            ]
+          }
+        };
       }
 
       [end]

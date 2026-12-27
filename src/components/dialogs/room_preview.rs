@@ -104,12 +104,12 @@ mod imp {
                 glib::Propagation::Proceed,
                 move |_, uri| {
                     let Ok(uri) = MatrixIdUri::parse(uri) else {
-                        return glib::Propagation::Proceed;
+                        return crate::utils::propagate_if_allowed_external_uri(uri);
                     };
                     let Some(parent_window) =
                         obj.ancestor(Window::static_type()).and_downcast::<Window>()
                     else {
-                        return glib::Propagation::Proceed;
+                        return glib::Propagation::Stop;
                     };
 
                     parent_window.session_view().show_matrix_uri(uri);

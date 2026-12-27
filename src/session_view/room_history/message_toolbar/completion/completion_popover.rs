@@ -312,11 +312,11 @@ mod imp {
             trigger: bool,
         ) -> Option<(gtk::TextIter, gtk::TextIter, SearchTerm)> {
             // Vocabular used in this method:
-            // - `word`: sequence of characters that form a valid ID or display
-            //   name. This includes characters that are usually not considered
-            //   to be in words because of the grammar of Matrix IDs.
-            // - `trigger`: character used to trigger the popover, usually the
-            //   first character of the corresponding ID.
+            // - `word`: sequence of characters that form a valid ID or display name. This
+            //   includes characters that are usually not considered to be in words because
+            //   of the grammar of Matrix IDs.
+            // - `trigger`: character used to trigger the popover, usually the first
+            //   character of the corresponding ID.
 
             let (word_start, word_end) = self.cursor_word_boundaries(trigger)?;
 

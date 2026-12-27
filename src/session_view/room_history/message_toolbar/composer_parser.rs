@@ -162,8 +162,21 @@ impl<'a> ComposerParser<'a> {
             return None;
         }
 
+        let (formatted_with_spoilers, has_spoilers) =
+            convert_spoilers_to_html(&formatted_body, markdown_enabled);
+
         let html_body = if markdown_enabled {
-            FormattedBody::markdown(formatted_body).map(|b| b.body)
+            if has_spoilers {
+                // Always emit HTML when spoilers are present, even if there is
+                // no other Markdown formatting.
+                let rendered = FormattedBody::markdown(&formatted_with_spoilers)
+                    .map_or(formatted_with_spoilers, |b| b.body);
+                Some(rendered)
+            } else {
+                FormattedBody::markdown(formatted_body).map(|b| b.body)
+            }
+        } else if has_spoilers {
+            Some(formatted_with_spoilers)
         } else if has_rich_mentions {
             // Already formatted with HTML.
             Some(formatted_body)
@@ -273,6 +286,101 @@ impl<'a> ComposerParser<'a> {
     }
 }
 
+/// Convert `||spoiler||` syntax (outside code blocks/spans) to Matrix
+/// `<span data-mx-spoiler>...</span>` HTML.
+///
+/// Returns `(output, found_any)`.
+fn convert_spoilers_to_html(input: &str, markdown_enabled: bool) -> (String, bool) {
+    if !input.contains("||") {
+        return (input.to_owned(), false);
+    }
+
+    let bytes = input.as_bytes();
+    let len = bytes.len();
+    let mut out = String::with_capacity(len + 32);
+    let mut i = 0;
+    let mut found_any = false;
+    let mut in_fenced_code = false;
+    let mut in_inline_code = false;
+
+    while i < len {
+        // Toggle fenced code blocks (```) when markdown is enabled.
+        if markdown_enabled && !in_inline_code && bytes[i..].starts_with(b"```") {
+            in_fenced_code = !in_fenced_code;
+            out.push_str("```");
+            i += 3;
+            continue;
+        }
+
+        // Toggle inline code spans (`) when markdown is enabled.
+        if markdown_enabled && !in_fenced_code && bytes[i] == b'`' {
+            in_inline_code = !in_inline_code;
+            out.push('`');
+            i += 1;
+            continue;
+        }
+
+        if !in_fenced_code
+            && !in_inline_code
+            && bytes[i..].starts_with(b"||")
+            && let Some(close_rel) = input[i + 2..].find("||")
+        {
+            let inner = &input[i + 2..i + 2 + close_rel];
+            if !inner.is_empty()
+                && !inner.contains('\n')
+                && !inner.starts_with(char::is_whitespace)
+                && !inner.ends_with(char::is_whitespace)
+            {
+                found_any = true;
+                out.push_str("<span data-mx-spoiler>");
+                if markdown_enabled {
+                    out.push_str(inner);
+                } else {
+                    push_html_escaped(&mut out, inner);
+                }
+                out.push_str("</span>");
+                i += 2 + close_rel + 2;
+                continue;
+            }
+        }
+
+        let ch = input[i..].chars().next().expect("valid UTF-8 boundary");
+        if !markdown_enabled && matches!(ch, '<' | '>' | '&') {
+            // Preserve `<a href="...">...</a>` rich mention tags already injected
+            // earlier when markdown is disabled.
+            if ch == '<'
+                && (input[i..].starts_with("<a href=\"") || input[i..].starts_with("</a>"))
+                && let Some(end) = input[i..].find('>')
+            {
+                out.push_str(&input[i..=i + end]);
+                i += end + 1;
+                continue;
+            }
+            push_html_escaped_char(&mut out, ch);
+        } else {
+            out.push(ch);
+        }
+        i += ch.len_utf8();
+    }
+
+    (out, found_any)
+}
+
+fn push_html_escaped(out: &mut String, s: &str) {
+    for ch in s.chars() {
+        push_html_escaped_char(out, ch);
+    }
+}
+
+fn push_html_escaped_char(out: &mut String, ch: char) {
+    match ch {
+        '&' => out.push_str("&amp;"),
+        '<' => out.push_str("&lt;"),
+        '>' => out.push_str("&gt;"),
+        _ => out.push(ch),
+    }
+}
+
 /// A chunk of content in a message composer.
 enum ComposerChunk {
     /// Some text.
@@ -328,5 +436,43 @@ impl Mention {
         } else {
             unreachable!()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn convert_spoilers_markdown_and_plain() {
+        let (out, found) = convert_spoilers_to_html("Hello ||secret|| world", true);
+        assert!(found);
+        assert_eq!(out, "Hello <span data-mx-spoiler>secret</span> world");
+
+        // Preserves spoilers inside FormattedBody::markdown.
+        let rendered = FormattedBody::markdown(&out).map_or(out.clone(), |b| b.body);
+        assert!(rendered.contains("<span data-mx-spoiler>secret</span>"));
+
+        // Ignores || inside inline code and fenced code blocks.
+        let (out, found) = convert_spoilers_to_html("Use `||not a spoiler||`", true);
+        assert!(!found);
+        assert_eq!(out, "Use `||not a spoiler||`");
+
+        let (out, found) = convert_spoilers_to_html("```\n||also not||\n```", true);
+        assert!(!found);
+        assert_eq!(out, "```\n||also not||\n```");
+
+        // Ignores logical OR expressions with surrounding spaces.
+        let (out, found) = convert_spoilers_to_html("a || b || c", true);
+        assert!(!found);
+        assert_eq!(out, "a || b || c");
+
+        // Escapes HTML outside spoilers when markdown is disabled.
+        let (out, found) = convert_spoilers_to_html("1 < 2 && ||a < b||", false);
+        assert!(found);
+        assert_eq!(
+            out,
+            "1 &lt; 2 &amp;&amp; <span data-mx-spoiler>a &lt; b</span>"
+        );
     }
 }

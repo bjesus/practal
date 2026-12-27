@@ -15,6 +15,7 @@ use super::{
     forwarded::MessageForwarded,
     info::{MessageInfo, MessageInfoIcon},
     location::MessageLocation,
+    poll::MessagePoll,
     reply::MessageReply,
     text::MessageText,
     visual_media::MessageVisualMedia,
@@ -339,6 +340,16 @@ trait MessageContentContainer: ChildPropertyExt {
                             event_id,
                             is_edited: false,
                         },
+                    );
+                }
+                MsgLikeKind::Poll(poll_state) => {
+                    let child = self.child_or_default::<MessagePoll>();
+                    child.update(
+                        &poll_state,
+                        format,
+                        &room,
+                        event_id.as_ref(),
+                        sender.user_id(),
                     );
                 }
                 MsgLikeKind::UnableToDecrypt(_) => {

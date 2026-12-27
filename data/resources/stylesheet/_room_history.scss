@@ -60,6 +60,24 @@ room-title {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
+.pinned-messages-button {
+  padding-left: 8px;
+  padding-right: 8px;
+
+  .pinned-count-pill {
+    font-size: 0.75em;
+    font-weight: 700;
+    min-width: 16px;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+  }
+}
+
+.pinned-message-card {
+  padding: 12px;
+}
+
 .room-history-row {
   padding-top: 2px;
   padding-bottom: 2px;
@@ -217,6 +235,89 @@ message-sender {
     color: var(--accent-color);
   }
 
+  message-poll {
+    .poll-card {
+      min-width: 260px;
+      max-width: 440px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: color-mix(in srgb, currentColor 5%, transparent);
+      border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+    }
+
+    .poll-icon {
+      color: var(--accent-color);
+    }
+
+    .poll-question {
+      font-weight: 700;
+    }
+
+    .poll-ended-badge {
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+      opacity: 0.8;
+    }
+
+    button.poll-option {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: color-mix(in srgb, currentColor 4%, transparent);
+      border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+      font-weight: normal;
+      transition: background-color 150ms, border-color 150ms;
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(in srgb, currentColor 9%, transparent);
+      }
+
+      &.selected {
+        border-color: var(--accent-bg-color);
+        background-color: color-mix(in srgb, var(--accent-bg-color) 12%, transparent);
+
+        .poll-indicator {
+          background-color: var(--accent-bg-color);
+          border-color: var(--accent-bg-color);
+          color: var(--accent-fg-color);
+        }
+      }
+
+      &.winner {
+        border-color: var(--success-bg-color);
+        background-color: color-mix(in srgb, var(--success-bg-color) 12%, transparent);
+      }
+    }
+
+    .poll-indicator {
+      min-width: 18px;
+      min-height: 18px;
+      border-radius: 99px;
+      border: 1.5px solid color-mix(in srgb, currentColor 40%, transparent);
+
+      &.poll-indicator-multi {
+        border-radius: 4px;
+      }
+    }
+
+    .poll-progress {
+      min-height: 4px;
+
+      trough {
+        min-height: 4px;
+        border-radius: 99px;
+        background-color: color-mix(in srgb, currentColor 10%, transparent);
+      }
+
+      progress {
+        min-height: 4px;
+        border-radius: 99px;
+        background-color: var(--accent-bg-color);
+      }
+    }
+  }
+
   .quote {
     @extend %nested-effect;
     border-radius: 6px;
@@ -343,6 +444,10 @@ message-location, message-visual-media {
     background-color: var(--border-color);
   }
 
+  &.video-no-thumbnail {
+    background-color: rgb(0 0 0 / 75%);
+  }
+
   > .overlaid {
     margin: 6px;
   }
@@ -428,19 +533,10 @@ message-location, message-visual-media {
 }
 
 message-reactions {
-  flowboxchild {
-    &:hover, &:active {
-      // Cancel effect under .navigation-sidebar from libadwaita
-      background-color: transparent;
-    }
-  }
-
-  &:dir(ltr) .toggle {
-    padding: 1px 0 1px 6px;
-  }
-
-  &:dir(rtl) .toggle {
-    padding: 1px 6px 1px 0;
+  .toggle {
+    padding: 2px 8px;
+    min-width: 24px;
+    min-height: 24px;
   }
 
   .reaction-key-text {
@@ -449,8 +545,6 @@ message-reactions {
 
   .reaction-key-emoji {
     font-size: 1.1em;
-    padding-right: 2px;
-    padding-left: 2px;
   }
 
   .reaction-count {
@@ -587,8 +681,57 @@ media-group-row.chat-bubble {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   }
 
-  .media-album-bubble {
+  .media-album-bubble,
+  .bubble.media-bubble {
     padding: 4px;
+
+    message-visual-media,
+    message-location {
+      border-radius: 12px;
+    }
+
+    message-caption > :last-child {
+      padding: 0 8px 4px;
+    }
+  }
+
+  .bubble.sticker-bubble {
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .bubble {
+    message-poll {
+      .poll-card {
+        padding: 2px 0;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+      }
+
+      button.poll-option {
+        background-color: color-mix(in srgb, var(--view-bg-color) 55%, transparent);
+
+        &:hover:not(:disabled) {
+          background-color: color-mix(in srgb, var(--view-bg-color) 75%, transparent);
+        }
+
+        &.selected {
+          background-color: color-mix(in srgb, var(--accent-bg-color) 16%, var(--view-bg-color));
+        }
+
+        &.winner {
+          background-color: color-mix(in srgb, var(--success-bg-color) 16%, var(--view-bg-color));
+        }
+      }
+    }
+
+    audio-player {
+      margin-left: 0;
+      margin-right: 0;
+    }
   }
 
   &.own .bubble {
@@ -596,6 +739,11 @@ media-group-row.chat-bubble {
     border-bottom-right-radius: 4px;
     background-color: color-mix(in srgb, var(--accent-bg-color) 20%, var(--view-bg-color));
     border-color: color-mix(in srgb, var(--accent-bg-color) 28%, transparent);
+
+    &.sticker-bubble {
+      background-color: transparent;
+      border-color: transparent;
+    }
   }
 }
 

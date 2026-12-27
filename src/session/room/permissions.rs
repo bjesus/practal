@@ -131,6 +131,9 @@ mod imp {
         /// Whether our own member can notify the whole room.
         #[property(get)]
         can_notify_room: Cell<bool>,
+        /// Whether our own member can pin or unpin events in the room.
+        #[property(get)]
+        can_pin_events: Cell<bool>,
     }
 
     impl Default for Permissions {
@@ -156,6 +159,7 @@ mod imp {
                 can_redact_own: Default::default(),
                 can_redact_other: Default::default(),
                 can_notify_room: Default::default(),
+                can_pin_events: Default::default(),
             }
         }
     }
@@ -309,6 +313,7 @@ mod imp {
             self.update_can_redact_own();
             self.update_can_redact_other();
             self.update_can_notify_room();
+            self.update_can_pin_events();
             self.obj().emit_by_name::<()>("changed", &[]);
         }
 
@@ -501,6 +506,20 @@ mod imp {
 
             self.can_notify_room.set(can_notify_room);
             self.obj().notify_can_notify_room();
+        }
+
+        /// Update whether our own member can pin or unpin events in the room.
+        fn update_can_pin_events(&self) {
+            let can_pin_events = self.is_allowed_to(PowerLevelAction::SendState(
+                StateEventType::RoomPinnedEvents,
+            ));
+
+            if self.can_pin_events.get() == can_pin_events {
+                return;
+            }
+
+            self.can_pin_events.set(can_pin_events);
+            self.obj().notify_can_pin_events();
         }
     }
 }

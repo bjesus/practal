@@ -18,7 +18,8 @@ use gtk::{gio, glib};
 use regex::Regex;
 use tempfile::NamedTempFile;
 use tokio::task::{AbortHandle, JoinHandle};
-use tracing::error;
+use tracing::{error, warn};
+use url::Url;
 
 pub(crate) mod expression;
 mod expression_list_model;
@@ -539,6 +540,209 @@ pub(crate) async fn save_data_to_tmp_file(data: Vec<u8>) -> Result<File, std::io
         .expect("task was not aborted")
 }
 
+/// Whether the given URI uses an allowed scheme for launching external apps
+/// from user-generated content (messages, room topics, descriptions).
+pub(crate) fn is_allowed_external_uri(uri: &str) -> bool {
+    Url::parse(uri).is_ok_and(|url| matches!(url.scheme(), "http" | "https" | "mailto"))
+}
+
+/// Whether the given URI uses an allowed scheme for launching browser-based
+/// authentication or account management flows (`https`, or `http` only for
+/// loopback addresses).
+pub(crate) fn is_allowed_auth_uri(uri: &str) -> bool {
+    let Ok(url) = Url::parse(uri) else {
+        return false;
+    };
+
+    match url.scheme() {
+        "https" => true,
+        "http" => match url.host() {
+            Some(url::Host::Domain(host)) => host.eq_ignore_ascii_case("localhost"),
+            Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
+            Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
+            None => false,
+        },
+        _ => false,
+    }
+}
+
+/// Allow GTK's default `activate-link` handler to proceed only if `uri` uses an
+/// allowed external scheme (`http`, `https`, `mailto`).
+pub(crate) fn propagate_if_allowed_external_uri(uri: &str) -> glib::Propagation {
+    if is_allowed_external_uri(uri) {
+        glib::Propagation::Proceed
+    } else {
+        warn!(uri, "Blocked activation of URI with disallowed scheme");
+        glib::Propagation::Stop
+    }
+}
+
+/// Handle `GtkLabel::activate-link` for labels containing untrusted Matrix
+/// text: route `matrix:` / `matrix.to` URIs in-app and only allow safe external
+/// URI schemes (`http`, `https`, `mailto`) to reach GTK's launcher.
+pub(crate) fn handle_label_activate_link(
+    widget: &impl IsA<gtk::Widget>,
+    uri: &str,
+) -> glib::Propagation {
+    if uri.starts_with("practal-spoiler:") {
+        return glib::Propagation::Proceed;
+    }
+
+    if matrix::MatrixIdUri::parse(uri).is_ok() {
+        let _ = widget.activate_action("session.show-matrix-uri", Some(&uri.to_variant()));
+        return glib::Propagation::Stop;
+    }
+
+    propagate_if_allowed_external_uri(uri)
+}
+
+/// Remove stale `open-*` temporary directories left behind by previous runs.
+pub(crate) fn cleanup_stale_open_tmp_dirs() {
+    let dir = TMP_DIR.as_ref();
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+
+    for entry in entries.flatten() {
+        let file_name = entry.file_name();
+        if file_name.to_string_lossy().starts_with("open-") {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
+/// Whether opening a file with the given filename and content bytes in an
+/// external application could execute code or active content directly.
+pub(crate) fn is_dangerous_file_to_open(filename: &str, data: &[u8]) -> bool {
+    const BLOCKED_EXTENSIONS: &[&str] = &[
+        "appimage",
+        "bash",
+        "bat",
+        "bin",
+        "cjs",
+        "cmd",
+        "com",
+        "command",
+        "cpl",
+        "csh",
+        "deb",
+        "desktop",
+        "directory",
+        "dll",
+        "exe",
+        "fish",
+        "flatpakref",
+        "flatpakrepo",
+        "hta",
+        "htm",
+        "html",
+        "jar",
+        "jnlp",
+        "js",
+        "jse",
+        "ksh",
+        "lnk",
+        "mht",
+        "mhtml",
+        "mjs",
+        "msi",
+        "msp",
+        "pif",
+        "php",
+        "pl",
+        "ps1",
+        "py",
+        "pyw",
+        "rb",
+        "reg",
+        "rpm",
+        "run",
+        "scf",
+        "scr",
+        "sh",
+        "svg",
+        "svgz",
+        "url",
+        "vbe",
+        "vbs",
+        "wsf",
+        "wsh",
+        "xhtml",
+        "zsh",
+    ];
+
+    const BLOCKED_MIME_TYPES: &[&str] = &[
+        "application/javascript",
+        "application/java-archive",
+        "application/vnd.appimage",
+        "application/vnd.microsoft.portable-executable",
+        "application/x-bat",
+        "application/x-csh",
+        "application/x-desktop",
+        "application/x-dosexec",
+        "application/x-executable",
+        "application/x-iso9660-appimage",
+        "application/x-java-archive",
+        "application/x-java-jnlp-file",
+        "application/x-ms-dos-executable",
+        "application/x-ms-shortcut",
+        "application/x-msdownload",
+        "application/x-msi",
+        "application/x-perl",
+        "application/x-pie-executable",
+        "application/x-python",
+        "application/x-ruby",
+        "application/x-sh",
+        "application/x-sharedlib",
+        "application/x-shellscript",
+        "application/xhtml+xml",
+        "image/svg+xml",
+        "text/html",
+        "text/javascript",
+        "text/x-python",
+        "text/x-shellscript",
+    ];
+
+    // Reject blocked extensions (case-insensitive).
+    if let Some(ext) = Path::new(filename)
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .map(str::to_ascii_lowercase)
+        && BLOCKED_EXTENSIONS.contains(&ext.as_str())
+    {
+        return true;
+    }
+
+    // Reject common executable/desktop headers regardless of filename.
+    let prefix = &data[..data.len().min(512)];
+    if prefix.starts_with(b"\x7fELF")
+        || prefix.starts_with(b"#!")
+        || prefix.starts_with(b"MZ")
+        || prefix
+            .windows(b"[Desktop Entry]".len())
+            .any(|w| w == b"[Desktop Entry]")
+    {
+        return true;
+    }
+
+    // Reject MIME types on the executable/active blocklist, sniffing both
+    // name+data and content bytes alone. (Avoid `g_content_type_is_a(...,
+    // "application/x-executable")` because shared-mime-info chains types like
+    // `application/json -> text/javascript -> application/x-executable`.)
+    for (content_type, _) in [
+        gio::content_type_guess(Some(filename), data),
+        gio::content_type_guess(None::<&str>, data),
+    ] {
+        if let Some(mime) = gio::content_type_get_mime_type(&content_type)
+            && BLOCKED_MIME_TYPES.contains(&mime.as_str())
+        {
+            return true;
+        }
+    }
+
+    false
+}
+
 /// Save the given data to a temporary file with the given filename.
 ///
 /// The file is kept in a unique subdirectory of the runtime temporary
@@ -553,7 +757,7 @@ pub(crate) async fn save_data_to_named_tmp_file(
             let temp_dir = tempfile::Builder::new().prefix("open-").tempdir_in(dir)?;
             let safe_name = Path::new(&filename)
                 .file_name()
-                .filter(|name| !name.is_empty())
+                .filter(|name| !name.is_empty() && *name != "." && *name != "..")
                 .unwrap_or_else(|| std::ffi::OsStr::new("file"));
             let file_path = temp_dir.keep().join(safe_name);
             fs::write(&file_path, &data)?;

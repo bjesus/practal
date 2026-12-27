@@ -7,15 +7,15 @@ use tracing::warn;
 use super::ContentFormat;
 use crate::{
     Window,
-    components::{AnimatedImagePaintable, VideoPlayer},
+    components::AnimatedImagePaintable,
     gettext_f,
     session::Room,
     spawn,
     utils::{
-        CountedRef, File, LoadingState, TemplateCallbacks, key_bindings,
+        CountedRef, LoadingState, TemplateCallbacks, key_bindings,
         matrix::{MessageCacheKey, VisualMediaMessage, VisualMediaType},
         media::{
-            FrameDimensions,
+            self, FrameDimensions,
             image::{ImageRequestPriority, THUMBNAIL_MAX_DIMENSIONS, ThumbnailSettings},
         },
     },
@@ -25,6 +25,12 @@ use crate::{
 const FALLBACK_DIMENSIONS: FrameDimensions = FrameDimensions {
     width: 480,
     height: 360,
+};
+/// The dimensions to use for a video card when no thumbnail or dimensions are
+/// provided by the sender.
+const FALLBACK_VIDEO_CARD_DIMENSIONS: FrameDimensions = FrameDimensions {
+    width: 280,
+    height: 160,
 };
 /// The maximum dimensions allowed for the media in its compact form.
 const MAX_COMPACT_DIMENSIONS: FrameDimensions = FrameDimensions {
@@ -67,6 +73,10 @@ mod imp {
         #[template_child]
         hide_preview_button: TemplateChild<gtk::Button>,
         #[template_child]
+        play_icon: TemplateChild<gtk::Image>,
+        #[template_child]
+        video_timestamp: TemplateChild<gtk::Label>,
+        #[template_child]
         error: TemplateChild<gtk::Image>,
         /// The room where the message was sent.
         room: glib::WeakRef<Room>,
@@ -97,8 +107,6 @@ mod imp {
         /// This is the low-quality image shown while the content is loading or
         /// when the preview is hidden.
         placeholder: RefCell<Option<gtk::Picture>>,
-        /// The current video file, if any.
-        file: RefCell<Option<File>>,
         paintable_animation_ref: RefCell<Option<CountedRef>>,
         /// The texture of the current image preview, if any.
         #[property(get = Self::texture)]
@@ -222,12 +230,19 @@ mod imp {
             };
 
             // Use the size from the info or the fallback size.
-            let media_size = self
-                .media_message
-                .borrow()
+            let media_message = self.media_message.borrow();
+            let is_empty_video =
+                matches!(media_message.as_ref(), Some(VisualMediaMessage::Video(_)))
+                    && self.stack.visible_child_name().as_deref() == Some(EMPTY_PAGE);
+            let fallback = if is_empty_video {
+                FALLBACK_VIDEO_CARD_DIMENSIONS
+            } else {
+                FALLBACK_DIMENSIONS
+            };
+            let media_size = media_message
                 .as_ref()
                 .and_then(VisualMediaMessage::dimensions)
-                .unwrap_or(FALLBACK_DIMENSIONS);
+                .unwrap_or(fallback);
             let child_nat = media_size
                 .scale_to_fit(wanted_size, gtk::ContentFit::ScaleDown)
                 .dimension_for_orientation(orientation)
@@ -319,6 +334,7 @@ mod imp {
                         .should_room_show_media_previews(&room),
             );
             self.error.set_visible(state == LoadingState::Error);
+            self.update_video_overlays();
 
             let visible_page = match state {
                 LoadingState::Initial | LoadingState::Loading => {
@@ -328,12 +344,54 @@ mod imp {
                         Some(EMPTY_PAGE)
                     }
                 }
-                LoadingState::Ready => Some(MEDIA_PAGE),
+                LoadingState::Ready => {
+                    if self.media_child::<gtk::Widget>().is_some() {
+                        Some(MEDIA_PAGE)
+                    } else if self.placeholder.borrow().is_some() {
+                        Some(PLACEHOLDER_PAGE)
+                    } else {
+                        Some(EMPTY_PAGE)
+                    }
+                }
                 LoadingState::Error => None,
             };
             if let Some(visible_page) = visible_page {
                 self.stack.set_visible_child_name(visible_page);
             }
+        }
+
+        /// Update the play icon and duration overlays for video messages.
+        fn update_video_overlays(&self) {
+            let state = self.state.get();
+            let media_message = self.media_message.borrow();
+            let video_duration = match media_message.as_ref() {
+                Some(VisualMediaMessage::Video(video)) => {
+                    video.info.as_deref().and_then(|info| info.duration)
+                }
+                _ => None,
+            };
+            let is_video = matches!(media_message.as_ref(), Some(VisualMediaMessage::Video(_)));
+
+            let has_visual_preview =
+                self.media_child::<gtk::Widget>().is_some() || self.placeholder.borrow().is_some();
+            if is_video && state == LoadingState::Ready && !has_visual_preview {
+                self.overlay.add_css_class("video-no-thumbnail");
+            } else {
+                self.overlay.remove_css_class("video-no-thumbnail");
+            }
+
+            self.play_icon
+                .set_visible(is_video && state == LoadingState::Ready);
+
+            let show_timestamp = is_video
+                && state == LoadingState::Ready
+                && !self.compact.get()
+                && video_duration.is_some();
+            if let Some(duration) = video_duration.filter(|_| show_timestamp) {
+                self.video_timestamp
+                    .set_label(&media::time_to_label(&duration));
+            }
+            self.video_timestamp.set_visible(show_timestamp);
         }
 
         /// Update the state of the animated paintable, if any.
@@ -374,6 +432,8 @@ mod imp {
                 gtk::IconSize::Large
             };
             self.preview_instructions_icon.set_icon_size(icon_size);
+            self.play_icon.set_icon_size(icon_size);
+            self.update_video_overlays();
 
             self.update_activation();
             self.obj().notify_compact();
@@ -531,7 +591,11 @@ mod imp {
                 .media_message
                 .borrow()
                 .as_ref()
-                .and_then(|media_message| media_message.dimensions().zip(media_message.blurhash()))
+                .and_then(|media_message| {
+                    let blurhash = media_message.blurhash()?;
+                    let dims = media_message.dimensions().unwrap_or(FALLBACK_DIMENSIONS);
+                    Some((dims, blurhash))
+                })
             else {
                 // Nothing to load.
                 self.set_placeholder(None);
@@ -637,7 +701,6 @@ mod imp {
         fn hide_media(&self) {
             self.set_state(LoadingState::Initial);
             self.set_media_child(None::<&gtk::Widget>);
-            self.file.take();
             self.set_activatable(true);
         }
 
@@ -666,7 +729,7 @@ mod imp {
                                 imp.build_image(&media_message).await;
                             }
                             VisualMediaMessage::Video(_) => {
-                                imp.build_video(media_message).await;
+                                imp.build_video(&media_message).await;
                             }
                         }
 
@@ -744,8 +807,13 @@ mod imp {
             self.set_state(LoadingState::Ready);
         }
 
-        /// Build the content for the video in the given media message.
-        async fn build_video(&self, media_message: VisualMediaMessage) {
+        /// Build the preview for the video in the given media message.
+        ///
+        /// Only the static thumbnail is decoded (inside the Glycin sandbox)
+        /// instead of auto-playing the raw video in GStreamer, avoiding
+        /// zero-click media decoding. Clicking the preview opens the media
+        /// viewer to play the video.
+        async fn build_video(&self, media_message: &VisualMediaMessage) {
             let Some(client) = self
                 .room
                 .upgrade()
@@ -761,39 +829,64 @@ mod imp {
                 return;
             }
 
-            let file = match media_message.into_tmp_file(&client).await {
-                Ok(file) => file,
+            let scale_factor = self.obj().scale_factor();
+            let max_dimensions = FrameDimensions::thumbnail_max_dimensions(scale_factor);
+            let settings = ThumbnailSettings {
+                dimensions: max_dimensions,
+                method: Method::Scale,
+                animated: false,
+                prefer_thumbnail: true,
+            };
+
+            let paintable = match media_message
+                .thumbnail(client.clone(), settings, ImageRequestPriority::Default)
+                .await
+            {
+                Ok(Some(image)) => Some(gdk::Paintable::from(image)),
+                Ok(None) => None,
                 Err(error) => {
-                    warn!("Could not retrieve video: {error}");
-                    self.set_error(&gettext("Could not retrieve media"));
-                    return;
+                    warn!("Could not load video thumbnail: {error}");
+                    None
                 }
             };
 
+            // When the sender did not provide a thumbnail image, extract a
+            // static frame in an isolated sandboxed worker subprocess.
+            let paintable = match paintable {
+                Some(paintable) => Some(paintable),
+                None => media::video::extract_video_thumbnail_sandboxed(
+                    &client,
+                    media_message,
+                    max_dimensions,
+                )
+                .await
+                .map(Cast::upcast),
+            };
+
             if self.state.get() != LoadingState::Loading {
-                // Something occurred while the video was loading, cancel the
-                // task.
                 return;
             }
 
-            let child = if let Some(child) = self.media_child::<VideoPlayer>() {
-                child
+            if let Some(paintable) = paintable {
+                if let Some(child) = self.media_child::<gtk::Picture>() {
+                    child.set_paintable(Some(&paintable));
+                    self.obj().notify_texture();
+                } else {
+                    let content_fit = if self.tile_dimensions.get().is_some() {
+                        gtk::ContentFit::Cover
+                    } else {
+                        gtk::ContentFit::ScaleDown
+                    };
+                    let child = gtk::Picture::builder().content_fit(content_fit).build();
+                    child.set_paintable(Some(&paintable));
+                    self.set_media_child(Some(&child));
+                }
             } else {
-                let child = VideoPlayer::new();
-                child.connect_state_notify(clone!(
-                    #[weak(rename_to = imp)]
-                    self,
-                    move |player| {
-                        imp.video_state_changed(player);
-                    }
-                ));
-                self.set_media_child(Some(&child));
-                child
-            };
+                self.set_media_child(None::<&gtk::Widget>);
+            }
 
-            child.set_compact(self.compact.get());
-            child.play_video_file(file.as_gfile());
-            self.file.replace(Some(file));
+            self.overlay.add_css_class("opaque-bg");
+            self.set_state(LoadingState::Ready);
         }
 
         /// Set the given error message for this media.
@@ -802,29 +895,8 @@ mod imp {
             self.set_state(LoadingState::Error);
         }
 
-        /// Handle when the state of the video changed.
-        fn video_state_changed(&self, player: &VideoPlayer) {
-            match player.state() {
-                LoadingState::Initial | LoadingState::Loading => {
-                    self.set_state(LoadingState::Loading);
-                }
-                LoadingState::Ready => self.set_state(LoadingState::Ready),
-                LoadingState::Error => {
-                    let error = player.error();
-                    self.set_error(
-                        error
-                            .map(|e| e.to_string())
-                            .as_deref()
-                            .unwrap_or(&gettext("An unexpected error occurred")),
-                    );
-                }
-            }
-        }
-
         /// Reset the state of this widget.
         fn clear(&self) {
-            self.file.take();
-
             if let Some(room) = self.room.upgrade() {
                 if let Some(handler) = self.join_rule_handler.take() {
                     room.join_rule().disconnect(handler);

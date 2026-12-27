@@ -596,6 +596,12 @@ mod imp {
                 return Err(());
             };
 
+            if !crate::utils::is_allowed_auth_uri(data.url()) {
+                error!("Blocked authentication URI with disallowed scheme");
+                toast!(self.obj(), gettext("Could not open URL"));
+                return Err(());
+            }
+
             if let Err(error) = gtk::UriLauncher::new(data.url())
                 .launch_future(self.obj().root().and_downcast_ref::<gtk::Window>())
                 .await

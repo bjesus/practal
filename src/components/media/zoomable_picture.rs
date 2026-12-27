@@ -1,5 +1,7 @@
 use adw::{prelude::*, subclass::prelude::*};
-use gtk::{gdk, glib, graphene};
+use gtk::{gdk, glib, graphene, gsk};
+
+use super::AnimatedImagePaintable;
 
 /// The minimum zoom level.
 const MIN_ZOOM: f64 = 1.0;
@@ -169,6 +171,52 @@ mod imp {
             let zoom = self.zoom.get();
             let offset_x = self.offset_x.get();
             let offset_y = self.offset_y.get();
+            let width = f64::from(obj.width());
+            let height = f64::from(obj.height());
+
+            // Use mipmapped trilinear filtering when downscaling raster textures
+            // so high-resolution photos render crisply without aliasing.
+            if let Some(paintable) = self.picture.get().and_then(|p| p.paintable())
+                && let Some(texture) =
+                    paintable
+                        .downcast_ref::<gdk::Texture>()
+                        .cloned()
+                        .or_else(|| {
+                            paintable
+                                .downcast_ref::<AnimatedImagePaintable>()
+                                .and_then(AnimatedImagePaintable::current_texture)
+                        })
+                && width > 0.0
+                && height > 0.0
+            {
+                let (base_w, base_h) = self.base_image_size(width, height);
+                let draw_w = base_w * zoom;
+                let draw_h = base_h * zoom;
+                let draw_x = (width - draw_w) / 2.0 + offset_x;
+                let draw_y = (height - draw_h) / 2.0 + offset_y;
+
+                let is_downscaling =
+                    f64::from(texture.width()) > draw_w || f64::from(texture.height()) > draw_h;
+                let filter = if is_downscaling {
+                    gsk::ScalingFilter::Trilinear
+                } else {
+                    gsk::ScalingFilter::Linear
+                };
+
+                snapshot.push_clip(&graphene::Rect::new(0.0, 0.0, width as f32, height as f32));
+                snapshot.append_scaled_texture(
+                    &texture,
+                    filter,
+                    &graphene::Rect::new(
+                        draw_x as f32,
+                        draw_y as f32,
+                        draw_w as f32,
+                        draw_h as f32,
+                    ),
+                );
+                snapshot.pop();
+                return;
+            }
 
             if (zoom - MIN_ZOOM).abs() < f64::EPSILON
                 && offset_x.abs() < f64::EPSILON
@@ -178,8 +226,8 @@ mod imp {
                 return;
             }
 
-            let width = obj.width() as f32;
-            let height = obj.height() as f32;
+            let width = width as f32;
+            let height = height as f32;
             let center_x = width / 2.0 + offset_x as f32;
             let center_y = height / 2.0 + offset_y as f32;
 

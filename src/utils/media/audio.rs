@@ -40,12 +40,12 @@ async fn generate_waveform(file: &gio::File, duration: Option<Duration>) -> Opti
         // Default to 10 samples per second.
         .map_or_else(|| Duration::from_millis(100), |duration| duration / 110);
 
-    // Create our pipeline from a pipeline description string.
-    let pipeline = match gst::parse::launch(&format!(
-        "uridecodebin3 uri={} ! audioconvert ! audio/x-raw,channels=1 ! level name=level interval={} ! fakesink qos=false sync=false",
-        file.uri(),
-        interval.as_nanos()
-    )) {
+    // Create our pipeline from a static description string and set `uri` and
+    // `interval` via properties so special characters in the URI cannot inject
+    // GStreamer pipeline syntax.
+    let pipeline = match gst::parse::launch(
+        "uridecodebin3 name=src ! audioconvert ! audio/x-raw,channels=1 ! level name=level ! fakesink qos=false sync=false",
+    ) {
         Ok(pipeline) => pipeline
             .downcast::<gst::Pipeline>()
             .expect("GstElement should be a GstPipeline"),
@@ -54,6 +54,17 @@ async fn generate_waveform(file: &gio::File, duration: Option<Duration>) -> Opti
             return None;
         }
     };
+
+    let src = pipeline
+        .by_name("src")
+        .expect("Source element should be in the pipeline");
+    src.set_property("uri", file.uri().as_str());
+
+    let level = pipeline
+        .by_name("level")
+        .expect("Level element should be in the pipeline");
+    let interval_ns = u64::try_from(interval.as_nanos()).unwrap_or(u64::MAX);
+    level.set_property("interval", interval_ns);
 
     let notifier = OneshotNotifier::<()>::new("generate_waveform");
     let receiver = notifier.listen();

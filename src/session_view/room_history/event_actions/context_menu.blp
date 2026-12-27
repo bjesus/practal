@@ -23,6 +23,18 @@ menu event-actions-menu {
       action: "event.forward";
       hidden-when: "action-missing";
     }
+
+    item {
+      label: _("_Pin");
+      action: "event.pin";
+      hidden-when: "action-missing";
+    }
+
+    item {
+      label: _("_Unpin");
+      action: "event.unpin";
+      hidden-when: "action-missing";
+    }
   }
 
   section {

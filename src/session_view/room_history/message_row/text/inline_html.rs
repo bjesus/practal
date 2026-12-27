@@ -2,6 +2,7 @@
 
 use std::fmt::Write;
 
+use gettextrs::gettext;
 use gtk::pango;
 use ruma::html::{
     Children, NodeData, NodeRef,
@@ -11,10 +12,46 @@ use tracing::debug;
 
 use crate::{
     components::Pill,
+    gettext_f,
     prelude::*,
     session::Room,
     utils::string::{Linkifier, PangoStrMutExt},
 };
+
+/// URI prefix used for interactive inline spoiler links in Pango markup.
+pub(super) const SPOILER_URI_PREFIX: &str = "practal-spoiler:";
+
+/// A segment produced by [`InlineHtmlBuilder`].
+#[derive(Debug)]
+pub(super) enum InlineSegment {
+    /// Pango markup text (may include `\u{FFFC}` placeholders for pills).
+    Markup(String),
+    /// A mention pill corresponding to a `\u{FFFC}` placeholder.
+    Pill(Pill),
+    /// An interactive inline spoiler (`<span data-mx-spoiler>`).
+    Spoiler {
+        /// Optional spoiler reason from `data-mx-spoiler="reason"`.
+        reason: Option<String>,
+        /// The inner segments of the spoiler.
+        segments: Vec<InlineSegment>,
+    },
+}
+
+/// Output of [`InlineHtmlBuilder`].
+#[derive(Debug)]
+pub(super) enum InlineBuildOutput {
+    /// Normal inline text with optional mention pills and no spoilers.
+    Plain {
+        markup: String,
+        pills: Option<Vec<Pill>>,
+    },
+    /// Rich inline content containing one or more interactive spoilers.
+    WithSpoilers {
+        segments: Vec<InlineSegment>,
+        spoiler_count: usize,
+        has_pills: bool,
+    },
+}
 
 /// Helper type to construct a Pango-compatible string from inline HTML nodes.
 #[derive(Debug)]
@@ -26,9 +63,17 @@ pub(super) struct InlineHtmlBuilder<'a> {
     ellipsis: bool,
     /// Whether whitespace should be preserved.
     preserve_whitespace: bool,
-    /// The mentions detection setting and results.
+    /// The mentions detection setting.
     mentions: MentionsMode<'a>,
-    /// The inner string.
+    /// Collected segments when one or more spoilers are encountered.
+    segments: Vec<InlineSegment>,
+    /// Number of spoilers encountered.
+    spoiler_count: usize,
+    /// Whether any mention pill was encountered (inside or outside spoilers).
+    has_pills: bool,
+    /// Mention pills accumulated in the current markup buffer.
+    pills: Vec<Pill>,
+    /// The current Pango markup buffer.
     inner: String,
     /// Whether this string was truncated because at the first newline.
     truncated: bool,
@@ -53,6 +98,10 @@ impl<'a> InlineHtmlBuilder<'a> {
             ellipsis,
             preserve_whitespace,
             mentions: MentionsMode::default(),
+            segments: Vec::new(),
+            spoiler_count: 0,
+            has_pills: false,
+            pills: Vec::new(),
             inner: String::new(),
             truncated: false,
             ignore_truncated: false,
@@ -66,7 +115,6 @@ impl<'a> InlineHtmlBuilder<'a> {
     pub(super) fn detect_mentions(mut self, room: &'a Room, detect_at_room: bool) -> Self {
         self.mentions = MentionsMode::WithMentions {
             room,
-            pills: Vec::new(),
             detect_at_room,
         };
         self
@@ -78,28 +126,72 @@ impl<'a> InlineHtmlBuilder<'a> {
         self
     }
 
-    /// Export the Pango-compatible string and the [`Pill`]s that were
-    /// constructed, if any.
-    pub(super) fn build(self) -> (String, Option<Vec<Pill>>) {
-        let mut inner = self.inner;
+    /// Flush the current `inner` buffer and `pills` into `self.segments`.
+    fn flush_to_segments(&mut self) {
+        if !self.inner.is_empty() {
+            let text = std::mem::take(&mut self.inner);
+            let mut pills = std::mem::take(&mut self.pills).into_iter();
+            let mut parts = text.split('\u{FFFC}');
+            if let Some(first) = parts.next()
+                && !first.is_empty()
+            {
+                self.segments.push(InlineSegment::Markup(first.to_owned()));
+            }
+            for part in parts {
+                if let Some(pill) = pills.next() {
+                    self.segments.push(InlineSegment::Pill(pill));
+                }
+                if !part.is_empty() {
+                    self.segments.push(InlineSegment::Markup(part.to_owned()));
+                }
+            }
+        }
+    }
 
-        // Do not add an ellipsis on an empty inline element, we just want to
-        // get rid of it.
-        let ellipsis = (self.ellipsis && !inner.is_empty()) | self.truncated;
+    /// Export the Pango-compatible string and the [`Pill`]s that were
+    /// constructed, if any (for callers that do not need spoilers).
+    pub(super) fn build(self) -> (String, Option<Vec<Pill>>) {
+        match self.build_output() {
+            InlineBuildOutput::Plain { markup, pills } => (markup, pills),
+            InlineBuildOutput::WithSpoilers {
+                segments,
+                spoiler_count,
+                ..
+            } => {
+                let (markup, pills) =
+                    render_inline_segments(&segments, &vec![false; spoiler_count], false);
+                (markup, (!pills.is_empty()).then_some(pills))
+            }
+        }
+    }
+
+    /// Export structured inline output, preserving interactive spoilers if
+    /// present.
+    pub(super) fn build_output(mut self) -> InlineBuildOutput {
+        let is_empty = self.segments.is_empty() && self.inner.is_empty();
+        let ellipsis = (self.ellipsis && !is_empty) | self.truncated;
 
         if ellipsis {
-            inner.append_ellipsis();
-        } else if !self.preserve_whitespace {
-            inner.truncate_end_whitespaces();
+            self.inner.append_ellipsis();
+        } else if !self.preserve_whitespace && !self.inner.is_empty() {
+            self.inner.truncate_end_whitespaces();
         }
 
-        let pills = if let MentionsMode::WithMentions { pills, .. } = self.mentions {
-            (!pills.is_empty()).then_some(pills)
-        } else {
-            None
-        };
+        if self.spoiler_count == 0 {
+            let pills = (!self.pills.is_empty()).then_some(self.pills);
+            return InlineBuildOutput::Plain {
+                markup: self.inner,
+                pills,
+            };
+        }
 
-        (inner, pills)
+        self.flush_to_segments();
+
+        InlineBuildOutput::WithSpoilers {
+            segments: self.segments,
+            spoiler_count: self.spoiler_count,
+            has_pills: self.has_pills,
+        }
     }
 
     /// Construct the string with the given inline nodes by converting them to
@@ -107,12 +199,22 @@ impl<'a> InlineHtmlBuilder<'a> {
     ///
     /// Returns the Pango-compatible string and the [`Pill`]s that were
     /// constructed, if any.
+    #[cfg(test)]
     pub(super) fn build_with_nodes(
         mut self,
         nodes: impl IntoIterator<Item = NodeRef>,
     ) -> (String, Option<Vec<Pill>>) {
         self.append_nodes(nodes, true);
         self.build()
+    }
+
+    /// Construct structured inline output with the given inline nodes.
+    pub(super) fn build_output_with_nodes(
+        mut self,
+        nodes: impl IntoIterator<Item = NodeRef>,
+    ) -> InlineBuildOutput {
+        self.append_nodes(nodes, true);
+        self.build_output()
     }
 
     /// Construct the string by traversing the nodes an returning only the text
@@ -160,10 +262,11 @@ impl<'a> InlineHtmlBuilder<'a> {
             MatrixElement::A(anchor) => {
                 // First, check if it's a mention, if we detect mentions.
                 if let Some(uri) = &anchor.href
-                    && let MentionsMode::WithMentions { pills, room, .. } = &mut self.mentions
+                    && let MentionsMode::WithMentions { room, .. } = self.mentions
                     && let Some(pill) = self.inner.maybe_append_mention(uri, room)
                 {
-                    pills.push(pill);
+                    self.has_pills = true;
+                    self.pills.push(pill);
 
                     return;
                 }
@@ -247,14 +350,17 @@ impl<'a> InlineHtmlBuilder<'a> {
 
         if context.should_linkify {
             if let MentionsMode::WithMentions {
-                pills,
                 room,
                 detect_at_room,
-            } = &mut self.mentions
+            } = self.mentions
             {
+                let before = self.pills.len();
                 Linkifier::new(&mut self.inner)
-                    .detect_mentions(room, pills, *detect_at_room)
+                    .detect_mentions(room, &mut self.pills, detect_at_room)
                     .linkify(&text);
+                if self.pills.len() > before {
+                    self.has_pills = true;
+                }
             } else {
                 Linkifier::new(&mut self.inner).linkify(&text);
             }
@@ -317,8 +423,13 @@ impl<'a> InlineHtmlBuilder<'a> {
                 true
             }
             AnchorUri::Other(uri) => {
-                self.inner.append_link_opening_tag(uri);
-                true
+                if crate::utils::is_allowed_external_uri(uri) {
+                    self.inner.append_link_opening_tag(uri);
+                    true
+                } else {
+                    debug!("Blocked anchor URI with disallowed scheme: {uri}");
+                    false
+                }
             }
             uri => {
                 debug!("Unsupported anchor URI format: {uri:?}");
@@ -332,6 +443,69 @@ impl<'a> InlineHtmlBuilder<'a> {
     /// Whether we are an inside an anchor or not decides if we try to linkify
     /// the text contained in the children nodes.
     fn append_span(&mut self, span: &SpanData, children: Children, should_linkify: bool) {
+        if let Some(spoiler_reason) = &span.spoiler {
+            let reason = spoiler_reason.trim();
+            let reason = (!reason.is_empty()).then(|| reason.to_owned());
+
+            if self.single_line {
+                let placeholder = if let Some(reason) = reason {
+                    gettext_f(
+                        // Translators: Do NOT translate the content between '{' and '}',
+                        // this is a variable name.
+                        "[Spoiler: {reason}]",
+                        &[("reason", &reason)],
+                    )
+                } else {
+                    gettext("[Spoiler]")
+                };
+                let _ = write!(self.inner, "<i>{}</i>", placeholder.escape_markup());
+                return;
+            }
+
+            let mut child_builder = InlineHtmlBuilder::new(false, false, self.preserve_whitespace);
+            if let MentionsMode::WithMentions {
+                room,
+                detect_at_room,
+            } = self.mentions
+            {
+                child_builder = child_builder.detect_mentions(room, detect_at_room);
+            }
+
+            let bg_color = span.bg_color.as_deref().filter(|c| is_valid_pango_color(c));
+            let color = span.color.as_deref().filter(|c| is_valid_pango_color(c));
+
+            if bg_color.is_some() || color.is_some() {
+                child_builder.inner.push_str("<span");
+                if let Some(bg_color) = bg_color {
+                    let _ = write!(
+                        child_builder.inner,
+                        r#" bgcolor="{}""#,
+                        bg_color.escape_markup()
+                    );
+                }
+                if let Some(color) = color {
+                    let _ = write!(child_builder.inner, r#" color="{}""#, color.escape_markup());
+                }
+                child_builder.inner.push('>');
+                child_builder.append_nodes(children, should_linkify);
+                child_builder.inner.push_str("</span>");
+            } else {
+                child_builder.append_nodes(children, should_linkify);
+            }
+
+            child_builder.flush_to_segments();
+            if !child_builder.segments.is_empty() {
+                self.flush_to_segments();
+                self.has_pills |= child_builder.has_pills;
+                self.spoiler_count += 1 + child_builder.spoiler_count;
+                self.segments.push(InlineSegment::Spoiler {
+                    reason,
+                    segments: child_builder.segments,
+                });
+            }
+            return;
+        }
+
         let bg_color = span.bg_color.as_deref().filter(|c| is_valid_pango_color(c));
         let color = span.color.as_deref().filter(|c| is_valid_pango_color(c));
 
@@ -403,15 +577,13 @@ impl<'a> InlineHtmlBuilder<'a> {
 }
 
 /// The mentions mode of the [`InlineHtmlBuilder`].
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, Copy)]
 enum MentionsMode<'a> {
     /// The builder will not detect mentions.
     #[default]
     NoMentions,
     /// The builder will detect mentions.
     WithMentions {
-        /// The pills for the detected mentions.
-        pills: Vec<Pill>,
         /// The room containing the mentions.
         room: &'a Room,
         /// Whether to detect `@room` mentions.
@@ -428,6 +600,119 @@ struct NodeContext {
     is_first_child: bool,
     /// Whether this is the last child node of an element.
     is_last_child: bool,
+}
+
+/// Render [`InlineSegment`]s into Pango markup and active [`Pill`]s according
+/// to which spoilers are currently revealed.
+pub(super) fn render_inline_segments(
+    segments: &[InlineSegment],
+    revealed: &[bool],
+    is_dark: bool,
+) -> (String, Vec<Pill>) {
+    let mut markup = String::new();
+    let mut pills = Vec::new();
+    let mut spoiler_idx = 0;
+
+    render_segments_inner(
+        segments,
+        revealed,
+        is_dark,
+        &mut spoiler_idx,
+        &mut markup,
+        &mut pills,
+    );
+
+    (markup, pills)
+}
+
+fn render_segments_inner(
+    segments: &[InlineSegment],
+    revealed: &[bool],
+    is_dark: bool,
+    spoiler_idx: &mut usize,
+    out: &mut String,
+    pills: &mut Vec<Pill>,
+) {
+    let (hidden_fg, hidden_bg, revealed_fg, revealed_bg) = if is_dark {
+        ("#ebebeb", "#525252", "#ffffff", "#ffffff1c")
+    } else {
+        ("#2e2e2e", "#d4d4d4", "#1e1e1e", "#00000014")
+    };
+
+    for segment in segments {
+        match segment {
+            InlineSegment::Markup(s) => out.push_str(s),
+            InlineSegment::Pill(pill) => {
+                out.push('\u{FFFC}');
+                pills.push(pill.clone());
+            }
+            InlineSegment::Spoiler { reason, segments } => {
+                let idx = *spoiler_idx;
+                *spoiler_idx += 1;
+
+                let is_revealed = revealed.get(idx).copied().unwrap_or(false);
+                if !is_revealed {
+                    // Advance spoiler_idx past any nested spoilers inside this
+                    // hidden spoiler so indices stay stable.
+                    *spoiler_idx += count_nested_spoilers(segments);
+
+                    let label = if let Some(reason) = reason {
+                        gettext_f(
+                            // Translators: Do NOT translate the content between '{' and '}',
+                            // this is a variable name.
+                            "Spoiler: {reason}",
+                            &[("reason", reason)],
+                        )
+                    } else {
+                        gettext("Spoiler")
+                    };
+                    let _ = write!(
+                        out,
+                        r#"<a href="{SPOILER_URI_PREFIX}{idx}"><span underline="none" color="{hidden_fg}" bgcolor="{hidden_bg}"> {} </span></a>"#,
+                        label.escape_markup(),
+                    );
+                } else {
+                    let mut inner_markup = String::new();
+                    let mut inner_pills = Vec::new();
+                    render_segments_inner(
+                        segments,
+                        revealed,
+                        is_dark,
+                        spoiler_idx,
+                        &mut inner_markup,
+                        &mut inner_pills,
+                    );
+                    pills.extend(inner_pills);
+
+                    if inner_markup.contains("<a ") {
+                        // Pango does not allow nested `<a>` tags, so keep inner
+                        // links clickable and append a compact `[Hide]` toggle.
+                        let hide = gettext("Hide");
+                        let _ = write!(
+                            out,
+                            r#"<span bgcolor="{revealed_bg}">{inner_markup}</span> <a href="{SPOILER_URI_PREFIX}{idx}"><span underline="none" size="small" alpha="65%">[{}]</span></a>"#,
+                            hide.escape_markup(),
+                        );
+                    } else {
+                        let _ = write!(
+                            out,
+                            r#"<a href="{SPOILER_URI_PREFIX}{idx}"><span underline="none" color="{revealed_fg}" bgcolor="{revealed_bg}">{inner_markup}</span></a>"#,
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn count_nested_spoilers(segments: &[InlineSegment]) -> usize {
+    segments
+        .iter()
+        .map(|seg| match seg {
+            InlineSegment::Spoiler { segments, .. } => 1 + count_nested_spoilers(segments),
+            _ => 0,
+        })
+        .sum()
 }
 
 /// Whether the given string is a valid color accepted by Pango markup.

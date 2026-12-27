@@ -1,4 +1,5 @@
-use gtk::{gio, glib, glib::clone, prelude::*, subclass::prelude::*};
+use adw::subclass::prelude::*;
+use gtk::{gio, glib, glib::clone, prelude::*};
 
 mod reaction_popover;
 
@@ -61,7 +62,7 @@ mod imp {
     impl ObjectSubclass for MessageReaction {
         const NAME: &'static str = "ContentMessageReaction";
         type Type = super::MessageReaction;
-        type ParentType = gtk::FlowBoxChild;
+        type ParentType = adw::Bin;
 
         fn class_init(klass: &mut Self::Class) {
             Self::bind_template(klass);
@@ -82,7 +83,7 @@ mod imp {
     impl ObjectImpl for MessageReaction {}
 
     impl WidgetImpl for MessageReaction {}
-    impl FlowBoxChildImpl for MessageReaction {}
+    impl BinImpl for MessageReaction {}
 
     #[gtk::template_callbacks]
     impl MessageReaction {
@@ -250,7 +251,7 @@ mod imp {
 glib::wrapper! {
     /// A widget displaying a reaction of a message.
     pub struct MessageReaction(ObjectSubclass<imp::MessageReaction>)
-        @extends gtk::Widget, gtk::FlowBoxChild,
+        @extends gtk::Widget, adw::Bin,
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
 }
 

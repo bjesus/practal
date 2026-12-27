@@ -193,6 +193,64 @@ pub(crate) trait EventActionsGroup: ObjectSubclass {
                 .build()]);
         }
 
+        // Pin / Unpin the event.
+        if let Some(event_id) = event.event_id()
+            && room.is_joined()
+            && permissions.can_pin_events()
+        {
+            if room.is_event_pinned(&event_id) {
+                action_group.add_action_entries([gio::ActionEntry::builder("unpin")
+                    .activate(clone!(
+                        #[weak(rename_to = imp)]
+                        self,
+                        move |_, _, _| {
+                            spawn!(async move {
+                                let Some(event) = imp.event() else {
+                                    return;
+                                };
+                                let Some(event_id) = event.event_id() else {
+                                    return;
+                                };
+                                let obj = imp.obj();
+                                match event.room().unpin_event(&event_id).await {
+                                    Ok(_) => toast!(obj, gettext("Message unpinned")),
+                                    Err(error) => {
+                                        error!("Could not unpin event: {error}");
+                                        toast!(obj, gettext("Could not unpin message"));
+                                    }
+                                }
+                            });
+                        }
+                    ))
+                    .build()]);
+            } else {
+                action_group.add_action_entries([gio::ActionEntry::builder("pin")
+                    .activate(clone!(
+                        #[weak(rename_to = imp)]
+                        self,
+                        move |_, _, _| {
+                            spawn!(async move {
+                                let Some(event) = imp.event() else {
+                                    return;
+                                };
+                                let Some(event_id) = event.event_id() else {
+                                    return;
+                                };
+                                let obj = imp.obj();
+                                match event.room().pin_event(&event_id).await {
+                                    Ok(_) => toast!(obj, gettext("Message pinned")),
+                                    Err(error) => {
+                                        error!("Could not pin event: {error}");
+                                        toast!(obj, gettext("Could not pin message"));
+                                    }
+                                }
+                            });
+                        }
+                    ))
+                    .build()]);
+            }
+        }
+
         // Send/redact a reaction.
         if event.can_be_reacted_to() {
             action_group.add_action_entries([

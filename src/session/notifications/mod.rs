@@ -535,6 +535,15 @@ pub(crate) fn message_notification_body(
             "{user} sent a sticker.",
             &[("user", sender_name)],
         )),
+        AnyMessageLikeEventContent::UnstablePollStart(poll) => {
+            let question = &poll.poll_start().question.text;
+            Some(gettext_f(
+                // Translators: Do NOT translate the content between '{' and '}',
+                // this is a variable name.
+                "{user} started a poll: {question}",
+                &[("user", sender_name), ("question", question)],
+            ))
+        }
         _ => None,
     }
 }

@@ -72,6 +72,7 @@ template $EventPropertiesDialog: $ToastableDialog {
                   }
 
                   Adw.ActionRow sender_id_row {
+                    use-markup: false;
                     title: _("Sender ID");
                     subtitle: bind template.event as <$RoomEvent>.sender-id-string;
 

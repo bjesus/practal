@@ -35,6 +35,7 @@ template $UserSessionSubpage: Adw.NavigationPage {
         Adw.ActionRow verified_status {}
 
         Adw.ActionRow {
+          use-markup: false;
           title: _("Last Seen");
           subtitle: bind $unwrap_string_or_empty(
             template.user-session as <$UserSession>.last-seen-datetime-string
@@ -47,6 +48,7 @@ template $UserSessionSubpage: Adw.NavigationPage {
         }
 
         Adw.ActionRow {
+          use-markup: false;
           title: _("Last Location");
           subtitle: bind $unwrap_string_or_empty(template.user-session as <$UserSession>.last-seen-ip) as <string>;
           visible: bind $string_not_empty(template.user-session as <$UserSession>.last-seen-ip) as <bool>;

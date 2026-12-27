@@ -1,6 +1,7 @@
 using Gtk 4.0;
+using Adw 1;
 
-template $ContentMessageReaction: Gtk.FlowBoxChild {
+template $ContentMessageReaction: Adw.Bin {
   focusable: false;
 
   Gtk.ToggleButton button {
@@ -11,14 +12,15 @@ template $ContentMessageReaction: Gtk.FlowBoxChild {
     ]
 
     Gtk.Box {
+      halign: center;
+      spacing: 4;
+
       Gtk.Label reaction_key {
         max-width-chars: 23;
         ellipsize: end;
       }
 
       Gtk.Label reaction_count {
-        margin-end: 6;
-
         styles [
           "reaction-count",
         ]

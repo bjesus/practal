@@ -239,6 +239,11 @@ mod imp {
         /// Whether this is a call room as defined by [MSC3417](https://github.com/matrix-org/matrix-spec-proposals/pull/3417)
         #[property(get = Self::is_call)]
         is_call: PhantomData<bool>,
+        /// The list of pinned event IDs in this room.
+        pub(super) pinned_event_ids: RefCell<Vec<OwnedEventId>>,
+        /// The number of pinned events in this room.
+        #[property(get)]
+        pinned_events_count: Cell<u32>,
         /// Timestamp (`at_ts` in ms) from Beeper's `com.beeper.inbox.done`
         /// room account data, if archived.
         pub(super) beeper_inbox_done_ts: Cell<Option<u64>>,
@@ -1789,6 +1794,7 @@ mod imp {
                 self.join_rule.update(room_info.join_rule());
                 self.update_guests_allowed();
                 self.update_history_visibility();
+                self.set_pinned_event_ids(room_info.pinned_event_ids().unwrap_or_default());
             }
 
             self.update_display_name().await;
@@ -1807,6 +1813,18 @@ mod imp {
                     || matrix_room.unread_notification_counts().notification_count > 0;
                 self.set_is_read(!is_unread);
                 self.update_highlight();
+            }
+        }
+
+        /// Update the cached list of pinned event IDs and notify if the count
+        /// changed.
+        pub(super) fn set_pinned_event_ids(&self, pinned_ids: Vec<OwnedEventId>) {
+            let count = pinned_ids.len().try_into().unwrap_or(u32::MAX);
+            self.pinned_event_ids.replace(pinned_ids);
+
+            if self.pinned_events_count.get() != count {
+                self.pinned_events_count.set(count);
+                self.obj().notify_pinned_events_count();
             }
         }
 
@@ -2310,6 +2328,62 @@ impl Room {
         if let Err(error) = handle.await.expect("task was not aborted") {
             error!("Could not send read receipt: {error}");
         }
+    }
+
+    /// The list of pinned event IDs in this room.
+    pub(crate) fn pinned_event_ids(&self) -> Vec<OwnedEventId> {
+        self.imp().pinned_event_ids.borrow().clone()
+    }
+
+    /// Whether the given event ID is currently pinned in this room.
+    pub(crate) fn is_event_pinned(&self, event_id: &EventId) -> bool {
+        self.imp()
+            .pinned_event_ids
+            .borrow()
+            .iter()
+            .any(|id| id == event_id)
+    }
+
+    /// Fetch the latest `m.room.pinned_events` state from the homeserver if not
+    /// yet loaded.
+    pub(crate) async fn load_pinned_events(&self) {
+        let matrix_room = self.matrix_room().clone();
+        let handle = spawn_tokio!(async move { matrix_room.load_pinned_events().await });
+
+        match handle.await.expect("task was not aborted") {
+            Ok(Some(ids)) => self.imp().set_pinned_event_ids(ids),
+            Ok(None) => self.imp().set_pinned_event_ids(Vec::new()),
+            Err(error) => {
+                debug!(
+                    "Could not load pinned events for room {}: {error}",
+                    self.room_id()
+                );
+            }
+        }
+    }
+
+    /// Pin the given event in this room.
+    pub(crate) async fn pin_event(&self, event_id: &EventId) -> Result<bool, matrix_sdk::Error> {
+        let matrix_room = self.matrix_room().clone();
+        let event_id = event_id.to_owned();
+        let handle = spawn_tokio!(async move { matrix_room.pin_event(&event_id).await });
+        let changed = handle.await.expect("task was not aborted")?;
+        if let Some(ids) = self.matrix_room().pinned_event_ids() {
+            self.imp().set_pinned_event_ids(ids);
+        }
+        Ok(changed)
+    }
+
+    /// Unpin the given event in this room.
+    pub(crate) async fn unpin_event(&self, event_id: &EventId) -> Result<bool, matrix_sdk::Error> {
+        let matrix_room = self.matrix_room().clone();
+        let event_id = event_id.to_owned();
+        let handle = spawn_tokio!(async move { matrix_room.unpin_event(&event_id).await });
+        let changed = handle.await.expect("task was not aborted")?;
+        if let Some(ids) = self.matrix_room().pinned_event_ids() {
+            self.imp().set_pinned_event_ids(ids);
+        }
+        Ok(changed)
     }
 
     /// Mark the room as unread.

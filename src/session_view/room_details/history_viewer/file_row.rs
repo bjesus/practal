@@ -4,7 +4,12 @@ use gtk::{gio, glib};
 use tracing::error;
 
 use super::HistoryViewerEvent;
-use crate::{gettext_f, prelude::*, toast, utils::matrix::MediaMessage};
+use crate::{
+    gettext_f,
+    prelude::*,
+    toast,
+    utils::{is_dangerous_file_to_open, matrix::MediaMessage},
+};
 
 mod imp {
     use std::cell::RefCell;
@@ -107,8 +112,38 @@ mod imp {
         async fn button_clicked(&self) {
             let file = self.file.borrow().clone();
 
-            // If there is a file, open it.
+            // If there is a file, open it unless it is an executable/active type.
             if let Some(file) = file {
+                let filename = file
+                    .basename()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                let header = if let Some(path) = file.path() {
+                    crate::RUNTIME
+                        .spawn_blocking(move || {
+                            use std::io::Read;
+                            let mut f = std::fs::File::open(path).ok()?;
+                            let mut buf = vec![0u8; 4096];
+                            let n = f.read(&mut buf).ok()?;
+                            buf.truncate(n);
+                            Some(buf)
+                        })
+                        .await
+                        .ok()
+                        .flatten()
+                        .unwrap_or_default()
+                } else {
+                    Vec::new()
+                };
+
+                if is_dangerous_file_to_open(&filename, &header) {
+                    toast!(
+                        self.obj(),
+                        gettext("Executable or active files cannot be opened directly")
+                    );
+                    return;
+                }
+
                 if let Err(error) =
                     gio::AppInfo::launch_default_for_uri(&file.uri(), gio::AppLaunchContext::NONE)
                 {

@@ -116,7 +116,7 @@ impl TimelineItemContentExt for TimelineItemContent {
                 MsgLikeKind::Message(message) => {
                     !matches!(message.msgtype(), MessageType::Notice(_))
                 }
-                MsgLikeKind::Sticker(_) => true,
+                MsgLikeKind::Sticker(_) | MsgLikeKind::Poll(_) => true,
                 _ => false,
             },
             _ => false,
@@ -138,10 +138,10 @@ impl TimelineItemContentExt for TimelineItemContent {
                 // joining a room.
                 //
                 // The change cannot be computed in two cases:
-                // - This is the first membership event for our user in the
-                //   room: we need to count it.
-                // - The event was redacted: we do not know if we should count
-                //   it or not, so we count it too for simplicity.
+                // - This is the first membership event for our user in the room: we need to
+                //   count it.
+                // - The event was redacted: we do not know if we should count it or not, so we
+                //   count it too for simplicity.
                 membership.change().is_none_or(|change| {
                     matches!(
                         change,
@@ -173,7 +173,9 @@ impl TimelineItemContentExt for TimelineItemContent {
                             | MessageType::Video(_)
                     )
                 }
-                MsgLikeKind::Sticker(_) | MsgLikeKind::UnableToDecrypt(_) => true,
+                MsgLikeKind::Sticker(_)
+                | MsgLikeKind::Poll(_)
+                | MsgLikeKind::UnableToDecrypt(_) => true,
                 _ => false,
             },
             _ => false,
@@ -182,9 +184,11 @@ impl TimelineItemContentExt for TimelineItemContent {
 
     fn is_edited(&self) -> bool {
         match self {
-            TimelineItemContent::MsgLike(msg_like) => {
-                matches!(&msg_like.kind, MsgLikeKind::Message(message) if message.is_edited())
-            }
+            TimelineItemContent::MsgLike(msg_like) => match &msg_like.kind {
+                MsgLikeKind::Message(message) => message.is_edited(),
+                MsgLikeKind::Poll(poll_state) => poll_state.is_edit(),
+                _ => false,
+            },
             _ => false,
         }
     }

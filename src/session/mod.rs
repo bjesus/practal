@@ -743,27 +743,23 @@ mod imp {
                         SyncServiceState::Running => {
                             let _ = ctx
                                 .spawn(async move {
-                                    spawn!(async move {
-                                        if let Some(obj) = state_obj_weak.upgrade() {
-                                            let imp = obj.imp();
-                                            if imp.state.get() < SessionState::Ready {
-                                                imp.set_state(SessionState::Ready);
-                                                imp.init_notifications();
-                                            }
-                                            imp.set_offline(false);
+                                    if let Some(obj) = state_obj_weak.upgrade() {
+                                        let imp = obj.imp();
+                                        if imp.state.get() < SessionState::Ready {
+                                            imp.set_state(SessionState::Ready);
+                                            imp.init_notifications();
                                         }
-                                    });
+                                        imp.set_offline(false);
+                                    }
                                 })
                                 .await;
                         }
                         SyncServiceState::Offline => {
                             let _ = ctx
                                 .spawn(async move {
-                                    spawn!(async move {
-                                        if let Some(obj) = state_obj_weak.upgrade() {
-                                            obj.imp().set_offline(true);
-                                        }
-                                    });
+                                    if let Some(obj) = state_obj_weak.upgrade() {
+                                        obj.imp().set_offline(true);
+                                    }
                                 })
                                 .await;
                         }
@@ -771,11 +767,9 @@ mod imp {
                             error!("Simplified Sliding Sync error: {error}");
                             let _ = ctx
                                 .spawn(async move {
-                                    spawn!(async move {
-                                        if let Some(obj) = state_obj_weak.upgrade() {
-                                            obj.imp().set_offline(true);
-                                        }
-                                    });
+                                    if let Some(obj) = state_obj_weak.upgrade() {
+                                        obj.imp().set_offline(true);
+                                    }
                                 })
                                 .await;
                             sleep(Duration::from_secs(5)).await;
@@ -853,17 +847,30 @@ mod imp {
             let obj_weak = glib::SendWeakRef::from(self.obj().downgrade());
 
             let handle = spawn_tokio!(async move {
-                // TODO: only create the filter once and reuse it in the future
-                let filter = assign!(FilterDefinition::default(), {
+                let filter_def = assign!(FilterDefinition::default(), {
                     room: assign!(RoomFilter::with_lazy_loading(), {
                         include_leave: true,
                     }),
                 });
+                let filter = match client
+                    .get_or_upload_filter("practal-classic-sync", filter_def.clone())
+                    .await
+                {
+                    Ok(filter_id) => {
+                        ruma::api::client::sync::sync_events::v3::Filter::FilterId(filter_id)
+                    }
+                    Err(error) => {
+                        warn!(
+                            "Could not upload sync filter, falling back to inline filter: {error}"
+                        );
+                        filter_def.into()
+                    }
+                };
 
                 let sync_settings = SyncSettings::new()
                     .timeout(Duration::from_secs(30))
                     .ignore_timeout_on_first_sync(true)
-                    .filter(filter.into());
+                    .filter(filter);
 
                 let mut sync_stream = Box::pin(client.sync_stream(sync_settings).await);
                 while let Some(response) = sync_stream.next().await {
@@ -871,15 +878,9 @@ mod imp {
                     let ctx = glib::MainContext::default();
                     let delay = ctx
                         .spawn(async move {
-                            spawn!(async move {
-                                if let Some(obj) = obj_weak.upgrade() {
-                                    obj.imp().handle_sync_response(response)
-                                } else {
-                                    None
-                                }
-                            })
-                            .await
-                            .expect("task was not aborted")
+                            obj_weak
+                                .upgrade()
+                                .and_then(|obj| obj.imp().handle_sync_response(response))
                         })
                         .await
                         .expect("task was not aborted");

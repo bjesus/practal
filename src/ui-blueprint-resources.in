@@ -37,7 +37,6 @@ components/loading/bin.blp
 components/media/audio_player/mod.blp
 components/media/content_viewer.blp
 components/media/location_viewer.blp
-components/media/video_player.blp
 components/pill/mod.blp
 components/pill/search_entry.blp
 components/pill/source_row.blp

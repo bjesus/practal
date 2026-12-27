@@ -8,11 +8,12 @@ use std::{
 };
 
 use futures_util::future::{BoxFuture, LocalBoxFuture};
-use gtk::glib;
+use gtk::{gdk, glib, prelude::*};
 use matrix_sdk::{
     Client,
     media::{MediaRequestParameters, UniqueKey},
 };
+use quick_cache::{Weighter, unsync::Cache};
 use tokio::sync::broadcast;
 use tracing::{debug, warn};
 
@@ -36,6 +37,26 @@ const MAX_REQUEST_RETRY_COUNT: u8 = 2;
 /// The time after which a request is considered to be stalled, 10
 /// seconds.
 const STALLED_REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+/// Maximum pixel-byte budget for the in-memory decoded static texture cache
+/// (64 MiB).
+const DECODED_CACHE_MAX_BYTES: u64 = 64 * 1024 * 1024;
+/// Estimated entry count for the in-memory decoded static texture cache.
+const DECODED_CACHE_ESTIMATED_ITEMS: usize = 256;
+
+/// Cache key for decoded remote images (content key + requested dimensions).
+type DecodedCacheKey = (String, Option<FrameDimensions>);
+
+/// Weighter that counts decoded `GdkTexture` memory usage in RGBA8 bytes.
+#[derive(Clone, Default)]
+struct TextureWeighter;
+
+impl Weighter<DecodedCacheKey, gdk::Texture> for TextureWeighter {
+    fn weight(&self, _key: &DecodedCacheKey, val: &gdk::Texture) -> u64 {
+        let w = u64::try_from(val.width()).unwrap_or(1).max(1);
+        let h = u64::try_from(val.height()).unwrap_or(1).max(1);
+        w.saturating_mul(h).saturating_mul(4).max(1)
+    }
+}
 
 /// A queue for image requests.
 ///
@@ -69,6 +90,9 @@ struct ImageRequestQueueInner {
     queue_default: VecDeque<ImageRequestId>,
     /// The queue of requests with low priority.
     queue_low: VecDeque<ImageRequestId>,
+    /// Weight-bounded LRU cache of decoded static remote textures, avoiding
+    /// repeated SQLite reads and Glycin sandbox spawns when rows recycle.
+    decoded_cache: Cache<DecodedCacheKey, gdk::Texture, TextureWeighter>,
 }
 
 impl ImageRequestQueue {
@@ -82,6 +106,11 @@ impl ImageRequestQueue {
                 stalled: Default::default(),
                 queue_default: Default::default(),
                 queue_low: Default::default(),
+                decoded_cache: Cache::with_weighter(
+                    DECODED_CACHE_ESTIMATED_ITEMS,
+                    DECODED_CACHE_MAX_BYTES,
+                    TextureWeighter,
+                ),
             })
             .into(),
         }
@@ -131,6 +160,44 @@ impl ImageRequestQueue {
         self.inner().retry_request(request_id, lower_limit);
     }
 
+    /// Look up a decoded static texture in the in-memory LRU cache.
+    pub(crate) fn get_cached_static_texture(
+        &self,
+        key: &str,
+        dimensions: Option<FrameDimensions>,
+    ) -> Option<gdk::Texture> {
+        self.inner()
+            .decoded_cache
+            .get(&(key.to_owned(), dimensions))
+            .cloned()
+    }
+
+    /// Insert a decoded static texture into the in-memory LRU cache.
+    pub(crate) fn insert_cached_static_texture(
+        &self,
+        key: String,
+        dimensions: Option<FrameDimensions>,
+        texture: gdk::Texture,
+    ) {
+        self.inner()
+            .decoded_cache
+            .insert((key, dimensions), texture);
+    }
+
+    /// Cache a decoded static remote texture for future requests.
+    fn cache_static_texture(
+        &self,
+        request_id: &ImageRequestId,
+        dimensions: Option<FrameDimensions>,
+        texture: gdk::Texture,
+    ) {
+        if let ImageRequestId::Download(key) = request_id {
+            self.inner()
+                .decoded_cache
+                .insert((key.clone(), dimensions), texture);
+        }
+    }
+
     /// Remove the request with the given ID.
     fn remove_request(&self, request_id: &ImageRequestId) {
         self.inner().remove_request(request_id);
@@ -173,6 +240,14 @@ impl ImageRequestQueueInner {
         priority: ImageRequestPriority,
     ) -> ImageRequestHandle {
         let request_id = inner.source.request_id();
+
+        // Return immediately if we have a decoded static texture cached for
+        // this immutable remote media key and requested dimensions.
+        if let ImageRequestId::Download(key) = &request_id
+            && let Some(texture) = self.decoded_cache.get(&(key.clone(), inner.dimensions))
+        {
+            return ImageRequestHandle::cached(Image::Static(texture.clone()));
+        }
 
         // If the request already exists, use the existing one.
         if let Some(request) = self.requests.get(&request_id) {
@@ -388,6 +463,7 @@ impl ImageRequest {
 
             let abort_handle = spawn!(async move{
                 let request_id = inner.source.request_id();
+                let requested_dimensions = inner.dimensions;
 
                 let stalled_timeout_source_clone = stalled_timeout_source.clone();
                 let request_id_clone = request_id.clone();
@@ -425,6 +501,14 @@ impl ImageRequest {
                     // Lower the limit of the queue, it is likely that glycin cannot spawn a sandbox.
                     IMAGE_QUEUE.retry_request(&request_id, true);
                     return;
+                }
+
+                if let Ok(Image::Static(texture)) = &result {
+                    IMAGE_QUEUE.cache_static_texture(
+                        &request_id,
+                        requested_dimensions,
+                        texture.clone(),
+                    );
                 }
 
                 // Send the result.
@@ -602,14 +686,22 @@ pub(crate) enum ImageRequestPriority {
 }
 
 /// A handle for `await`ing an image request.
-pub(crate) struct ImageRequestHandle {
-    receiver: broadcast::Receiver<Result<Image, ImageError>>,
+pub(crate) enum ImageRequestHandle {
+    /// A static image served immediately from the in-memory decoded cache.
+    Cached(Image),
+    /// An in-flight image request.
+    Pending(broadcast::Receiver<Result<Image, ImageError>>),
 }
 
 impl ImageRequestHandle {
-    /// Construct a new `ImageRequestHandle` with the given request ID.
+    /// Construct a new pending `ImageRequestHandle`.
     fn new(receiver: broadcast::Receiver<Result<Image, ImageError>>) -> Self {
-        Self { receiver }
+        Self::Pending(receiver)
+    }
+
+    /// Construct a handle that resolves immediately to a cached image.
+    fn cached(image: Image) -> Self {
+        Self::Cached(image)
     }
 }
 
@@ -618,17 +710,19 @@ impl IntoFuture for ImageRequestHandle {
     type IntoFuture = BoxFuture<'static, Self::Output>;
 
     fn into_future(self) -> Self::IntoFuture {
-        let mut receiver = self.receiver;
-        Box::pin(async move {
-            let handle = spawn_tokio!(async move { receiver.recv().await });
-            match handle.await.expect("task was not aborted") {
-                Ok(Ok(image)) => Ok(image),
-                Ok(err) => err,
-                Err(error) => {
-                    warn!("Could not load image: {error}");
-                    Err(ImageError::Unknown)
+        match self {
+            Self::Cached(image) => Box::pin(std::future::ready(Ok(image))),
+            Self::Pending(mut receiver) => Box::pin(async move {
+                let handle = spawn_tokio!(async move { receiver.recv().await });
+                match handle.await.expect("task was not aborted") {
+                    Ok(Ok(image)) => Ok(image),
+                    Ok(err) => err,
+                    Err(error) => {
+                        warn!("Could not load image: {error}");
+                        Err(ImageError::Unknown)
+                    }
                 }
-            }
-        })
+            }),
+        }
     }
 }

@@ -669,12 +669,13 @@ impl Event {
     ///
     /// - `m.room.message`
     /// - `m.sticker`
+    /// - `org.matrix.msc3381.poll.start`
     pub(crate) fn is_message_like(&self) -> bool {
         match self.item().content() {
             TimelineItemContent::MsgLike(msg_like) => {
                 matches!(
                     msg_like.kind,
-                    MsgLikeKind::Message(_) | MsgLikeKind::Sticker(_)
+                    MsgLikeKind::Message(_) | MsgLikeKind::Sticker(_) | MsgLikeKind::Poll(_)
                 )
             }
             _ => false,
@@ -838,7 +839,7 @@ impl Event {
     pub(crate) fn can_be_replied_to(&self) -> bool {
         let item = self.item();
 
-        // We only allow to reply to messages (but not stickers).
+        // We only allow to reply to messages (but not stickers or polls).
         if !item.content().is_message() {
             return false;
         }
@@ -855,8 +856,17 @@ impl Event {
 
     /// Whether this event can be reacted to.
     pub(crate) fn can_be_reacted_to(&self) -> bool {
-        // We only allow to react to messages (but not stickers).
-        if !self.item().content().is_message() {
+        // We only allow to react to messages and polls (but not stickers).
+        let is_reactable = match self.item().content() {
+            TimelineItemContent::MsgLike(msg_like) => {
+                matches!(
+                    msg_like.kind,
+                    MsgLikeKind::Message(_) | MsgLikeKind::Poll(_)
+                )
+            }
+            _ => false,
+        };
+        if !is_reactable {
             return false;
         }
 

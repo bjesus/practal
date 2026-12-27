@@ -135,11 +135,17 @@ impl ImageDecoderSource {
             decoder.next_frame_future().await?
         };
 
-        Ok(Image {
-            file,
-            decoder,
-            first_frame,
-        })
+        if first_frame.has_delay() {
+            Ok(Image::Animated {
+                file,
+                decoder,
+                first_frame,
+            })
+        } else {
+            // Drop the Glycin decoder and any temp file immediately for static
+            // images, keeping only the immutable GdkTexture.
+            Ok(Image::Static(first_frame.texture()))
+        }
     }
 }
 
@@ -157,30 +163,41 @@ impl From<gio::File> for ImageDecoderSource {
 
 /// An image that was just loaded.
 #[derive(Clone)]
-pub(crate) struct Image {
-    /// The file containing the image, if any.
-    ///
-    /// We need to keep a strong reference to the temporary file or it will be
-    /// destroyed.
-    file: Option<File>,
-    /// The image decoder.
-    decoder: glycin::Image,
-    /// The first frame of the image.
-    first_frame: glycin::Frame,
+pub(crate) enum Image {
+    /// A static image texture.
+    Static(gdk::Texture),
+    /// An animated image backed by a Glycin decoder.
+    Animated {
+        /// The file containing the image, if any.
+        ///
+        /// We need to keep a strong reference to the temporary file or it will
+        /// be destroyed.
+        file: Option<File>,
+        /// The image decoder.
+        decoder: glycin::Image,
+        /// The first frame of the image.
+        first_frame: glycin::Frame,
+    },
 }
 
 impl fmt::Debug for Image {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Image").finish_non_exhaustive()
+        match self {
+            Self::Static(_) => f.debug_tuple("Static").finish_non_exhaustive(),
+            Self::Animated { .. } => f.debug_struct("Animated").finish_non_exhaustive(),
+        }
     }
 }
 
 impl From<Image> for gdk::Paintable {
     fn from(value: Image) -> Self {
-        if value.first_frame.has_delay() {
-            AnimatedImagePaintable::new(value.decoder, value.first_frame, value.file).upcast()
-        } else {
-            value.first_frame.texture().upcast()
+        match value {
+            Image::Static(texture) => texture.upcast(),
+            Image::Animated {
+                file,
+                decoder,
+                first_frame,
+            } => AnimatedImagePaintable::new(decoder, first_frame, file).upcast(),
         }
     }
 }
@@ -249,12 +266,15 @@ impl ImageInfoLoader {
                 .is_some_and(|d| d.needs_thumbnail(max_thumbnail_dimensions))
         {
             // It is not worth it to generate a thumbnail.
-            info.blurhash = frame.generate_blurhash().map(|blurhash| blurhash.0);
+            info.blurhash = frame.generate_blurhash().await.map(|blurhash| blurhash.0);
 
             return (info, None);
         }
 
-        let (thumbnail, blurhash) = frame.generate_thumbnail_and_blurhash(scale_factor).unzip();
+        let (thumbnail, blurhash) = frame
+            .generate_thumbnail_and_blurhash(scale_factor)
+            .await
+            .unzip();
         info.blurhash = blurhash.map(|blurhash| blurhash.0);
 
         (info, thumbnail)
@@ -314,13 +334,13 @@ impl Frame {
     }
 
     /// Generate a Blurhash of this frame.
-    fn generate_blurhash(self) -> Option<Blurhash> {
+    async fn generate_blurhash(self) -> Option<Blurhash> {
         let texture = match self {
             Self::Glycin(frame) => frame.texture(),
             Self::Texture(texture) => texture,
         };
 
-        let blurhash = Blurhash::with_texture(&texture);
+        let blurhash = Blurhash::with_texture(&texture).await;
 
         if blurhash.is_none() {
             warn!("Could not generate Blurhash from GdkTexture");
@@ -333,14 +353,18 @@ impl Frame {
     ///
     /// We use the thumbnail to compute the blurhash, which should be less
     /// expensive than using the original frame.
-    fn generate_thumbnail_and_blurhash(self, scale_factor: i32) -> Option<(Thumbnail, Blurhash)> {
+    async fn generate_thumbnail_and_blurhash(
+        self,
+        scale_factor: i32,
+    ) -> Option<(Thumbnail, Blurhash)> {
         let texture = match self {
             Self::Glycin(frame) => frame.texture(),
             Self::Texture(texture) => texture,
         };
 
-        let thumbnail_blurhash =
-            TextureThumbnailer(texture).generate_thumbnail_and_blurhash(scale_factor);
+        let thumbnail_blurhash = TextureThumbnailer(texture)
+            .generate_thumbnail_and_blurhash(scale_factor)
+            .await;
 
         if thumbnail_blurhash.is_none() {
             warn!("Could not generate thumbnail and Blurhash from GdkTexture");
@@ -493,7 +517,7 @@ impl TextureThumbnailer {
     ///
     /// We use the thumbnail to compute the blurhash, which should be less
     /// expensive than using the original texture.
-    pub(super) fn generate_thumbnail_and_blurhash(
+    pub(super) async fn generate_thumbnail_and_blurhash(
         self,
         scale_factor: i32,
     ) -> Option<(Thumbnail, Blurhash)> {
@@ -501,31 +525,49 @@ impl TextureThumbnailer {
         let thumbnail = self.downscale_texture_if_needed(max_thumbnail_dimensions)?;
         let dimensions = FrameDimensions::with_texture(&thumbnail)?;
 
-        let blurhash = Blurhash::with_texture(&thumbnail)?;
-
         let (downloader_format, webp_layout) =
             Self::texture_format_to_thumbnail_format(thumbnail.format())?;
 
         let mut downloader = gdk::TextureDownloader::new(&thumbnail);
         downloader.set_format(downloader_format);
-        let (data, _) = downloader.download_bytes();
+        let (webp_bytes, _) = downloader.download_bytes();
 
-        let encoder = webp::Encoder::new(&data, webp_layout, dimensions.width, dimensions.height);
-        let data = encoder.encode(WEBP_DEFAULT_QUALITY).to_vec();
-
-        let size = data.len().try_into().ok()?;
-        let content_type =
-            mime::Mime::from_str(WEBP_CONTENT_TYPE).expect("content type should be valid");
-
-        let thumbnail = Thumbnail {
-            data,
-            content_type,
-            width: dimensions.width.into(),
-            height: dimensions.height.into(),
-            size,
+        let rgba_bytes = if downloader_format == gdk::MemoryFormat::R8g8b8a8 {
+            webp_bytes.clone()
+        } else {
+            downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+            downloader.download_bytes().0
         };
 
-        Some((thumbnail, blurhash))
+        // Run CPU-intensive Blurhash and WebP encoding off the GTK main thread.
+        RUNTIME
+            .spawn_blocking(move || {
+                let blurhash = Blurhash::encode_rgba(dimensions, &rgba_bytes)?;
+
+                let encoder = webp::Encoder::new(
+                    &webp_bytes,
+                    webp_layout,
+                    dimensions.width,
+                    dimensions.height,
+                );
+                let data = encoder.encode(WEBP_DEFAULT_QUALITY).to_vec();
+
+                let size = data.len().try_into().ok()?;
+                let content_type =
+                    mime::Mime::from_str(WEBP_CONTENT_TYPE).expect("content type should be valid");
+
+                let thumbnail = Thumbnail {
+                    data,
+                    content_type,
+                    width: dimensions.width.into(),
+                    height: dimensions.height.into(),
+                    size,
+                };
+
+                Some((thumbnail, blurhash))
+            })
+            .await
+            .expect("task was not aborted")
     }
 }
 
@@ -536,14 +578,8 @@ impl TextureThumbnailer {
 pub(crate) struct Blurhash(pub(crate) String);
 
 impl Blurhash {
-    /// Try to compute the Blurhash for the given `GdkTexture`.
-    pub(super) fn with_texture(texture: &gdk::Texture) -> Option<Self> {
-        let dimensions = FrameDimensions::with_texture(texture)?;
-
-        let mut downloader = gdk::TextureDownloader::new(texture);
-        downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
-        let (data, _) = downloader.download_bytes();
-
+    /// Encode a Blurhash from RGBA8 pixel bytes.
+    fn encode_rgba(dimensions: FrameDimensions, data: &[u8]) -> Option<Self> {
         let (components_x, components_y) = match dimensions.width.cmp(&dimensions.height) {
             Ordering::Less => (3, 4),
             Ordering::Equal => (3, 3),
@@ -555,7 +591,7 @@ impl Blurhash {
             components_y,
             dimensions.width,
             dimensions.height,
-            &data,
+            data,
         )
         .inspect_err(|error| {
             warn!("Could not encode Blurhash: {error}");
@@ -565,13 +601,43 @@ impl Blurhash {
         Some(Self(hash))
     }
 
-    /// Try to convert this Blurhash to a `GdkTexture` with the given
-    /// dimensions.
+    /// Try to compute the Blurhash for the given `GdkTexture`.
+    pub(super) async fn with_texture(texture: &gdk::Texture) -> Option<Self> {
+        let dimensions = FrameDimensions::with_texture(texture)?;
+
+        let mut downloader = gdk::TextureDownloader::new(texture);
+        downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+        let (data, _) = downloader.download_bytes();
+
+        RUNTIME
+            .spawn_blocking(move || Self::encode_rgba(dimensions, &data))
+            .await
+            .expect("task was not aborted")
+    }
+
+    /// Try to convert this Blurhash to a `GdkTexture` with the aspect ratio of
+    /// the given dimensions.
+    ///
+    /// Blurhash only encodes a 3x4 / 4x3 DCT, so decoding at a small target
+    /// size (max 32px) and letting GTK scale on the GPU is visually identical
+    /// while avoiding large CPU decodes.
     pub(crate) async fn into_texture(self, dimensions: FrameDimensions) -> Option<gdk::Texture> {
+        const MAX_DECODE_DIMENSION: u32 = 32;
+
+        let target = dimensions.scale_to_fit(
+            FrameDimensions {
+                width: MAX_DECODE_DIMENSION,
+                height: MAX_DECODE_DIMENSION,
+            },
+            gtk::ContentFit::ScaleDown,
+        );
+        let width = target.width.max(1);
+        let height = target.height.max(1);
+
         // Because it can take some time, spawn on a separate thread.
         RUNTIME
             .spawn_blocking(move || {
-                let data = blurhash::decode(&self.0, dimensions.width, dimensions.height, 1.0)
+                let data = blurhash::decode(&self.0, width, height, 1.0)
                     .inspect_err(|error| {
                         warn!("Could not decode Blurhash: {error}");
                     })
@@ -579,11 +645,11 @@ impl Blurhash {
 
                 Some(
                     gdk::MemoryTexture::new(
-                        dimensions.width.try_into().ok()?,
-                        dimensions.height.try_into().ok()?,
+                        width.try_into().ok()?,
+                        height.try_into().ok()?,
                         gdk::MemoryFormat::R8g8b8a8,
                         &glib::Bytes::from_owned(data),
-                        4 * dimensions.width as usize,
+                        4 * width as usize,
                     )
                     .upcast(),
                 )

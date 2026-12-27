@@ -237,7 +237,11 @@ mod imp {
                     return;
                 }
                 ContentType::Video => {
-                    let video = if let Some(video) = self.media_child::<gtk::Video>() {
+                    let video = if let Some(video) = self
+                        .media_child::<gtk::GraphicsOffload>()
+                        .and_then(|offload| offload.child())
+                        .and_downcast::<gtk::Video>()
+                    {
                         video
                     } else {
                         let video = gtk::Video::builder()
@@ -245,7 +249,12 @@ mod imp {
                             .hexpand(true)
                             .vexpand(true)
                             .build();
-                        self.viewer.set_child(Some(&video));
+                        let offload = gtk::GraphicsOffload::builder()
+                            .child(&video)
+                            .hexpand(true)
+                            .vexpand(true)
+                            .build();
+                        self.viewer.set_child(Some(&offload));
                         video
                     };
 
@@ -296,7 +305,11 @@ mod imp {
 
         /// Clear the viewer.
         pub(super) fn clear(&self) {
-            if let Some(video) = self.media_child::<gtk::Video>() {
+            if let Some(video) = self
+                .media_child::<gtk::GraphicsOffload>()
+                .and_then(|offload| offload.child())
+                .and_downcast::<gtk::Video>()
+            {
                 video.set_file(None::<&gio::File>);
             }
 

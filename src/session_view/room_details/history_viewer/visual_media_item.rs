@@ -205,12 +205,22 @@ mod imp {
                 prefer_thumbnail: false,
             };
 
-            if let Ok(Some(image)) = media_message
-                .thumbnail(client, settings, ImageRequestPriority::Default)
+            let paintable = match media_message
+                .thumbnail(client.clone(), settings, ImageRequestPriority::Default)
                 .await
             {
-                self.picture
-                    .set_paintable(Some(&gdk::Paintable::from(image)));
+                Ok(Some(image)) => Some(gdk::Paintable::from(image)),
+                _ => crate::utils::media::video::extract_video_thumbnail_sandboxed(
+                    &client,
+                    &media_message,
+                    dimensions,
+                )
+                .await
+                .map(Cast::upcast),
+            };
+
+            if let Some(paintable) = paintable {
+                self.picture.set_paintable(Some(&paintable));
                 self.preview.set(MediaPreview::Thumbnail);
             }
         }

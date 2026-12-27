@@ -56,6 +56,11 @@ mod imp {
                 .get()
                 .expect("URL should be set during construction");
 
+            if !crate::utils::is_allowed_auth_uri(url) {
+                error!("Blocked authentication URI with disallowed scheme");
+                return;
+            }
+
             if let Err(error) = gtk::UriLauncher::new(url)
                 .launch_future(self.obj().root().and_downcast_ref::<gtk::Window>())
                 .await

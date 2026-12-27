@@ -133,3 +133,67 @@ fn linkify_escaped_multibyte_matrix_ids() {
         r#"<a href="matrix:roomid/a€&amp;:example.com" title="matrix:roomid/a€&amp;amp;:example.com">matrix:roomid/a€&amp;:example.com</a>"#
     );
 }
+
+#[test]
+fn linkify_blocks_disallowed_schemes() {
+    for uri in [
+        "file:///etc/passwd",
+        "smb://example.com/share/payload",
+        "ssh://user@example.com",
+        "vscode://file/etc/passwd",
+        "ftp://example.com/file.zip",
+    ] {
+        assert_eq!(linkify(uri), uri);
+    }
+
+    assert_eq!(
+        linkify("http://example.com/test"),
+        r#"<a href="http://example.com/test" title="http://example.com/test">http://example.com/test</a>"#
+    );
+}
+
+#[test]
+fn clean_string_strips_bidi_overrides() {
+    use super::StrMutExt;
+
+    let mut filename = "invoice_\u{202E}fdp.exe".to_owned();
+    filename.clean_string();
+    assert_eq!(filename, "invoice_fdp.exe");
+}
+
+#[test]
+fn uri_and_file_safety_checks() {
+    use crate::utils::{is_allowed_auth_uri, is_allowed_external_uri, is_dangerous_file_to_open};
+
+    assert!(is_allowed_external_uri("https://example.com"));
+    assert!(is_allowed_external_uri("http://example.com"));
+    assert!(is_allowed_external_uri("mailto:alice@example.com"));
+    assert!(!is_allowed_external_uri("file:///etc/passwd"));
+    assert!(!is_allowed_external_uri("smb://attacker/share"));
+    assert!(!is_allowed_external_uri("vscode://file/tmp/x"));
+    assert!(!is_allowed_external_uri("ftp://example.com/a"));
+    assert!(!is_allowed_external_uri("magnet:?xt=urn:btih:abc"));
+
+    assert!(is_allowed_auth_uri("https://matrix.example.com/login"));
+    assert!(is_allowed_auth_uri("http://localhost:8008/login"));
+    assert!(is_allowed_auth_uri("http://127.0.0.1:8008/login"));
+    assert!(is_allowed_auth_uri("http://[::1]:8008/login"));
+    assert!(!is_allowed_auth_uri("http://matrix.example.com/login"));
+    assert!(!is_allowed_auth_uri("file:///etc/passwd"));
+    assert!(!is_allowed_auth_uri("smb://evil/share"));
+
+    assert!(is_dangerous_file_to_open("evil.desktop", b"plain"));
+    assert!(is_dangerous_file_to_open("run.SH", b"echo hi"));
+    assert!(is_dangerous_file_to_open("setup.exe", b"data"));
+    assert!(is_dangerous_file_to_open("page.html", b"<html></html>"));
+    assert!(is_dangerous_file_to_open("photo.jpg", b"\x7fELF\x02\x01"));
+    assert!(is_dangerous_file_to_open("notes.txt", b"#!/bin/sh\nid\n"));
+    assert!(is_dangerous_file_to_open(
+        "doc.pdf",
+        b"[Desktop Entry]\nType=Application\n"
+    ));
+    assert!(!is_dangerous_file_to_open("report.pdf", b"%PDF-1.7\n"));
+    assert!(!is_dangerous_file_to_open("notes.txt", b"hello world\n"));
+    assert!(!is_dangerous_file_to_open("readme.md", b"# Title\n"));
+    assert!(!is_dangerous_file_to_open("data.json", b"{\"a\": 1}\n"));
+}

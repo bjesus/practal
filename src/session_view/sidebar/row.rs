@@ -158,8 +158,8 @@ mod imp {
             );
         }
 
-        /// Update the quick-switch shortcut badge on the child `SidebarRoomRow`,
-        /// if any.
+        /// Update the quick-switch shortcut badge on the child
+        /// `SidebarRoomRow`, if any.
         fn update_shortcut_badge(&self) {
             let Some(room_row) = self.obj().child().and_downcast::<SidebarRoomRow>() else {
                 return;

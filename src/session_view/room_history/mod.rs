@@ -20,6 +20,7 @@ mod event_timestamp;
 mod member_timestamp;
 mod message_row;
 mod message_toolbar;
+mod pinned_messages_dialog;
 mod read_receipts_list;
 mod state;
 mod title;
@@ -34,6 +35,7 @@ use self::{
     event_timestamp::EventTimestamp,
     message_row::{MediaGroupRow, MessageRow},
     message_toolbar::MessageToolbar,
+    pinned_messages_dialog::PinnedMessagesDialog,
     read_receipts_list::ReadReceiptsList,
     state::{StateGroupRow, StateRow},
     title::RoomHistoryTitle,
@@ -98,6 +100,10 @@ mod imp {
         #[template_child]
         pending_knocks_banner: TemplateChild<adw::Banner>,
         #[template_child]
+        pinned_messages_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pinned_messages_count_label: TemplateChild<gtk::Label>,
+        #[template_child]
         listview: TemplateChild<gtk::ListView>,
         #[template_child]
         content: TemplateChild<gtk::Widget>,
@@ -150,6 +156,7 @@ mod imp {
         scroll_animation: RefCell<Option<adw::TimedAnimation>>,
         scroll_animation_idle: RefCell<Option<glib::SourceId>>,
         room_handler: RefCell<Option<glib::SignalHandlerId>>,
+        pinned_events_handler: RefCell<Option<glib::SignalHandlerId>>,
         permissions_handlers: RefCell<Vec<glib::SignalHandlerId>>,
         membership_handler: RefCell<Option<glib::SignalHandlerId>>,
         join_rule_handler: RefCell<Option<glib::SignalHandlerId>>,
@@ -202,6 +209,9 @@ mod imp {
 
             klass.install_action("room-history.toggle-search", None, |obj, _, _| {
                 obj.imp().toggle_search();
+            });
+            klass.install_action("room-history.pinned-messages", None, |obj, _, _| {
+                obj.imp().view_pinned_messages();
             });
             klass.add_binding_action(
                 gdk::Key::f,
@@ -492,6 +502,9 @@ mod imp {
                 if let Some(handler) = self.room_handler.take() {
                     room.disconnect(handler);
                 }
+                if let Some(handler) = self.pinned_events_handler.take() {
+                    room.disconnect(handler);
+                }
 
                 let permissions = room.permissions();
                 for handler in self.permissions_handlers.take() {
@@ -615,6 +628,20 @@ mod imp {
 
                 self.room_handler.replace(Some(is_direct_handler));
 
+                let pinned_handler = room.connect_pinned_events_count_notify(clone!(
+                    #[weak(rename_to = imp)]
+                    self,
+                    move |_| {
+                        imp.update_pinned_messages();
+                    }
+                ));
+                self.pinned_events_handler.replace(Some(pinned_handler));
+
+                let room_for_pins = room.clone();
+                spawn!(glib::Priority::DEFAULT_IDLE, async move {
+                    room_for_pins.load_pinned_events().await;
+                });
+
                 let empty_handler = timeline.connect_is_empty_notify(clone!(
                     #[weak(rename_to = imp)]
                     self,
@@ -667,6 +694,7 @@ mod imp {
             self.update_room_menu();
             self.update_invite_action();
             self.update_pending_knocks();
+            self.update_pinned_messages();
 
             self.obj().notify_timeline();
         }
@@ -1394,6 +1422,58 @@ mod imp {
             self.open_room_details(room_details::InitialView::Members(
                 MembershipListKind::Knock,
             ));
+        }
+
+        /// Update the pinned messages header button and room menu action
+        /// according to the current room's pinned count.
+        fn update_pinned_messages(&self) {
+            let count = self.room().map_or(0, |room| room.pinned_events_count());
+            let has_pinned = count > 0;
+
+            self.obj()
+                .action_set_enabled("room-history.pinned-messages", has_pinned);
+            self.pinned_messages_button.set_visible(has_pinned);
+
+            if has_pinned {
+                let tooltip = ngettext_f(
+                    // Translators: Do NOT translate the content between '{' and '}',
+                    // this is a variable name.
+                    "1 pinned message",
+                    "{n} pinned messages",
+                    count,
+                    &[("n", &count.to_string())],
+                );
+                self.pinned_messages_count_label
+                    .set_label(&count.to_string());
+                self.pinned_messages_button.set_tooltip_text(Some(&tooltip));
+            }
+        }
+
+        /// Open the dialog displaying pinned messages for the current room.
+        fn view_pinned_messages(&self) {
+            let Some(room) = self.room() else {
+                return;
+            };
+
+            let dialog = PinnedMessagesDialog::new(
+                &room,
+                clone!(
+                    #[weak(rename_to = imp)]
+                    self,
+                    move |event_id| {
+                        let key = TimelineEventItemId::EventId(event_id);
+                        if imp.find_grouped_event_position(&key).is_some() {
+                            imp.scroll_to_event(&key);
+                        } else {
+                            toast!(
+                                imp.obj(),
+                                gettext("Pinned message is outside currently loaded history")
+                            );
+                        }
+                    }
+                ),
+            );
+            dialog.present(Some(&*self.obj()));
         }
 
         /// Initialize in-chat search bar and signals.

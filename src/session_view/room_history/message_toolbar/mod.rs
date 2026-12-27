@@ -30,12 +30,13 @@ mod attachment_dialog;
 mod completion;
 mod composer_parser;
 mod composer_state;
+mod create_poll_dialog;
 mod gif_picker;
 
 pub(crate) use self::composer_state::{ComposerState, MessageEventSource, RelationInfo};
 use self::{
     attachment_dialog::AttachmentDialog, completion::CompletionPopover,
-    composer_parser::ComposerParser, gif_picker::GifPicker,
+    composer_parser::ComposerParser, create_poll_dialog::CreatePollDialog, gif_picker::GifPicker,
 };
 use super::message_row::MessageContent;
 use crate::{
@@ -251,6 +252,10 @@ mod imp {
             TemplateCallbacks::bind_template_callbacks(klass);
 
             // Menu actions.
+            klass.install_action("message-toolbar.create-poll", None, |obj, _, _| {
+                obj.imp().open_create_poll_dialog();
+            });
+
             klass.install_action_async(
                 "message-toolbar.send-location",
                 None,
@@ -747,6 +752,8 @@ mod imp {
             if !enable && !self.voice_is_idle() {
                 self.cancel_voice_recording();
             }
+            self.obj()
+                .action_set_enabled("message-toolbar.create-poll", enable);
             self.obj().action_set_enabled(
                 "message-toolbar.send-location",
                 enable && Location::new().is_available(),
@@ -1251,10 +1258,14 @@ mod imp {
                         toast!(imp.obj(), gettext("Recording is too short"));
                         return;
                     }
-                    info.size = file
-                        .path()
-                        .and_then(|path| std::fs::metadata(path).ok())
-                        .and_then(|metadata| metadata.len().try_into().ok());
+                    info.size = if let Some(path) = file.path() {
+                        spawn_tokio!(async move { tokio::fs::metadata(path).await.ok() })
+                            .await
+                            .expect("task was not aborted")
+                            .and_then(|metadata| metadata.len().try_into().ok())
+                    } else {
+                        None
+                    };
 
                     let media_file = gtk::MediaFile::new();
                     media_file.connect_timestamp_notify(clone!(
@@ -1418,14 +1429,18 @@ mod imp {
                 #[weak(rename_to = imp)]
                 self,
                 async move {
-                    let bytes = match file.path().and_then(|path| std::fs::read(path).ok()) {
-                        Some(bytes) => bytes,
-                        None => {
-                            error!("Could not read voice recording");
-                            imp.finish_voice_recording();
-                            toast!(imp.obj(), gettext("Could not send voice message"));
-                            return;
-                        }
+                    let bytes = if let Some(path) = file.path() {
+                        spawn_tokio!(async move { tokio::fs::read(path).await.ok() })
+                            .await
+                            .expect("task was not aborted")
+                    } else {
+                        None
+                    };
+                    let Some(bytes) = bytes else {
+                        error!("Could not read voice recording");
+                        imp.finish_voice_recording();
+                        toast!(imp.obj(), gettext("Could not send voice message"));
+                        return;
                     };
                     let filename = voice_message_filename();
                     let source = AttachmentSource::Data { bytes, filename };
@@ -1462,6 +1477,19 @@ mod imp {
                 return;
             }
             self.message_entry.emit_insert_emoji();
+        }
+
+        /// Open the dialog to create a new poll in the current room.
+        fn open_create_poll_dialog(&self) {
+            if !self.voice_is_idle() || !self.can_compose_message() {
+                return;
+            }
+            let Some(timeline) = self.timeline.upgrade() else {
+                return;
+            };
+
+            let dialog = CreatePollDialog::new(&timeline.room());
+            dialog.present(Some(&*self.obj()));
         }
 
         /// Send the current location of the user.

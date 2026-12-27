@@ -6,7 +6,8 @@ template $ContentMessageReactionList: Adw.Bin {
     label: _("Reactions");
   }
 
-  Gtk.FlowBox flow_box {
-    max-children-per-line: 100;
+  Adw.WrapBox wrap_box {
+    child-spacing: 6;
+    line-spacing: 6;
   }
 }

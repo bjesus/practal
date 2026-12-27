@@ -234,7 +234,7 @@ mod imp {
         display_name: MessageSenderName,
         timestamp: EventTimestamp,
         bubble_box: gtk::Box,
-        album_grid: gtk::Grid,
+        album_box: adw::WrapBox,
         caption_widget: MessageText,
         read_receipts: ReadReceiptsList,
         first_event: BoundObject<Event>,
@@ -256,7 +256,7 @@ mod imp {
                 display_name: MessageSenderName::default(),
                 timestamp: EventTimestamp::default(),
                 bubble_box: gtk::Box::default(),
-                album_grid: gtk::Grid::default(),
+                album_box: adw::WrapBox::new(),
                 caption_widget: MessageText::default(),
                 read_receipts: glib::Object::new(),
                 first_event: BoundObject::default(),
@@ -321,16 +321,17 @@ mod imp {
             self.header.append(&self.timestamp);
             self.grid.attach(&self.header, 1, 0, 1, 1);
 
-            // Album container (grid + optional caption)
+            // Album container (wrap box + optional caption)
             self.bubble_box.set_orientation(gtk::Orientation::Vertical);
             self.bubble_box.set_spacing(6);
             self.bubble_box.set_halign(gtk::Align::Start);
 
-            self.album_grid.set_row_spacing(3);
-            self.album_grid.set_column_spacing(3);
-            self.album_grid.set_overflow(gtk::Overflow::Hidden);
-            self.album_grid.add_css_class("media-album-grid");
-            self.bubble_box.append(&self.album_grid);
+            self.album_box.set_child_spacing(3);
+            self.album_box.set_line_spacing(3);
+            self.album_box.set_natural_line_length(600);
+            self.album_box.set_overflow(gtk::Overflow::Hidden);
+            self.album_box.add_css_class("media-album-grid");
+            self.bubble_box.append(&self.album_box);
 
             self.caption_widget.set_visible(false);
             self.caption_widget.add_css_class("media-album-caption");
@@ -438,11 +439,9 @@ mod imp {
             }
         }
 
-        /// Remove all tiles from the album grid.
+        /// Remove all tiles from the album wrap box.
         fn clear_grid(&self) {
-            while let Some(child) = self.album_grid.first_child() {
-                self.album_grid.remove(&child);
-            }
+            self.album_box.remove_all();
         }
 
         /// Rebuild the album grid and metadata for the current group.
@@ -532,10 +531,8 @@ mod imp {
                 .collect();
 
             let room_history = self.room_history.upgrade();
-            let count = visual_items.len();
+            let dims = tile_dimensions(visual_items.len());
             for (index, (event, visual_media_msg)) in visual_items.into_iter().enumerate() {
-                let (col, row, col_span, row_span, dims) = tile_layout(index, count);
-
                 let album_tile = MediaAlbumTile::new(room_history.as_ref(), &event);
                 let tile = album_tile.visual_media();
                 tile.set_tile_dimensions(Some(dims));
@@ -551,8 +548,7 @@ mod imp {
                     },
                 );
 
-                self.album_grid
-                    .attach(&album_tile, col, row, col_span, row_span);
+                self.album_box.append(&album_tile);
             }
 
             // Show caption below the grid if the last item has one.
@@ -664,22 +660,15 @@ mod imp {
     }
 }
 
-/// Compute `(col, row, col_span, row_span, (width, height))` for tile `index`
-/// in an album of `count` items.
-fn tile_layout(index: usize, count: usize) -> (i32, i32, i32, i32, (i32, i32)) {
-    let idx = i32::try_from(index).unwrap_or(0);
+/// Compute `(width, height)` for each tile in an album of `count` items inside
+/// an `AdwWrapBox` with a 600px natural line length (2-up for 2 items, 3-up
+/// for 3 items, and 4-up on desktop / wrapping responsively on narrow widths
+/// for 4+ items).
+fn tile_dimensions(count: usize) -> (i32, i32) {
     match count {
-        2 => (idx, 0, 1, 1, (190, 190)),
-        3 => {
-            if index == 0 {
-                // Hero image spanning both columns on top.
-                (0, 0, 2, 1, (383, 210))
-            } else {
-                (idx - 1, 1, 1, 1, (190, 175))
-            }
-        }
-        4 => (idx % 2, idx / 2, 1, 1, (190, 190)),
-        _ => (idx % 3, idx / 3, 1, 1, (132, 132)),
+        2 => (240, 240),
+        3 => (198, 198),
+        _ => (147, 147),
     }
 }
 

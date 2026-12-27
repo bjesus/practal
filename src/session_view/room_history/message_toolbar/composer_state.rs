@@ -214,7 +214,8 @@ mod imp {
         ///
         /// Unpatched `libspelling` does not track `create_child_anchor` in its
         /// internal `CjhTextRegion`, causing subsequent edits or deletions to
-        /// hit `g_assert(length <= region->length)` / `offset <= region->length`.
+        /// hit `g_assert(length <= region->length)` / `offset <=
+        /// region->length`.
         fn reset_spelling_adapter(&self) {
             self.disconnect_spelling_menu_handlers();
 

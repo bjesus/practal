@@ -251,6 +251,7 @@ template $RoomDetailsGeneralPage: Adw.PreferencesPage {
 
     Adw.ActionRow room_version {
       selectable: false;
+      use-markup: false;
       title: _("Room Version");
       subtitle: bind template.room as <$Room>.version;
 
