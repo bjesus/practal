@@ -151,8 +151,10 @@ mod imp {
             ));
             closed_handler_cell.replace(Some(closed_handler));
 
-            if event.can_be_reacted_to() {
-                menu.add_quick_reaction_chooser(event.reactions());
+            if event.can_be_reacted_to()
+                && let Some(session) = event.room().session()
+            {
+                menu.add_quick_reaction_chooser(event.reactions(), session.global_account_data());
             } else {
                 menu.remove_quick_reaction_chooser();
             }

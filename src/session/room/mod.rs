@@ -2280,19 +2280,31 @@ impl Room {
     }
 
     /// Toggle the `key` reaction on the given related event in this room.
-    pub(crate) async fn toggle_reaction(&self, key: String, event: &Event) -> Result<(), ()> {
+    ///
+    /// Returns whether the reaction was added.
+    pub(crate) async fn toggle_reaction(&self, key: String, event: &Event) -> Result<bool, ()> {
         let matrix_timeline = self.live_timeline().matrix_timeline();
         let identifier = event.identifier();
+        let reaction_key = key.clone();
 
-        let handle =
-            spawn_tokio!(async move { matrix_timeline.toggle_reaction(&identifier, &key).await });
+        let handle = spawn_tokio!(async move {
+            matrix_timeline
+                .toggle_reaction(&identifier, &reaction_key)
+                .await
+        });
 
-        if let Err(error) = handle.await.expect("task was not aborted") {
-            error!("Could not toggle reaction: {error}");
-            return Err(());
+        match handle.await.expect("task was not aborted") {
+            Ok(added) => {
+                if added && let Some(session) = self.session() {
+                    session.global_account_data().add_recent_emoji(&key);
+                }
+                Ok(added)
+            }
+            Err(error) => {
+                error!("Could not toggle reaction: {error}");
+                Err(())
+            }
         }
-
-        Ok(())
     }
 
     /// Send the given receipt.

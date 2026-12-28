@@ -5,8 +5,10 @@ use gtk::{
     prelude::*,
     subclass::prelude::*,
 };
-use ruma::events::media_preview_config::{
-    InviteAvatars, MediaPreviewConfigEventContent, MediaPreviews,
+use ruma::events::{
+    GlobalAccountDataEvent,
+    media_preview_config::{InviteAvatars, MediaPreviewConfigEventContent, MediaPreviews},
+    recent_emoji::RecentEmojiEventContent,
 };
 use tokio::task::AbortHandle;
 use tracing::error;
@@ -40,7 +42,15 @@ mod imp {
         /// Whether to display avatars in invites.
         #[property(get, default = DEFAULT_INVITE_AVATARS_ENABLED)]
         invite_avatars_enabled: Cell<bool>,
+        /// The emojis recently used for reactions, with their usage totals.
+        pub(super) recent_emojis: RefCell<RecentEmojiEventContent>,
+        /// Lock to serialize saving recent emojis so updates are not lost or
+        /// applied out of order.
+        recent_emojis_save_lock: futures_util::lock::Mutex<()>,
+        /// The number of recent emojis saves currently in flight.
+        recent_emojis_pending_saves: Cell<usize>,
         abort_handle: RefCell<Option<AbortHandle>>,
+        recent_emojis_abort_handle: RefCell<Option<AbortHandle>>,
     }
 
     impl Default for GlobalAccountData {
@@ -49,7 +59,11 @@ mod imp {
                 session: Default::default(),
                 media_previews_enabled: RefCell::new(DEFAULT_MEDIA_PREVIEWS),
                 invite_avatars_enabled: Cell::new(DEFAULT_INVITE_AVATARS_ENABLED),
+                recent_emojis: RefCell::new(RecentEmojiEventContent::new(Vec::new())),
+                recent_emojis_save_lock: Default::default(),
+                recent_emojis_pending_saves: Default::default(),
                 abort_handle: Default::default(),
+                recent_emojis_abort_handle: Default::default(),
             }
         }
     }
@@ -63,8 +77,12 @@ mod imp {
     #[glib::derived_properties]
     impl ObjectImpl for GlobalAccountData {
         fn signals() -> &'static [Signal] {
-            static SIGNALS: LazyLock<Vec<Signal>> =
-                LazyLock::new(|| vec![Signal::builder("media-previews-enabled-changed").build()]);
+            static SIGNALS: LazyLock<Vec<Signal>> = LazyLock::new(|| {
+                vec![
+                    Signal::builder("media-previews-enabled-changed").build(),
+                    Signal::builder("recent-emojis-changed").build(),
+                ]
+            });
             SIGNALS.as_ref()
         }
 
@@ -79,10 +97,21 @@ mod imp {
                     imp.apply_migrations().await;
                 }
             ));
+
+            spawn!(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                async move {
+                    imp.init_recent_emojis().await;
+                }
+            ));
         }
 
         fn dispose(&self) {
             if let Some(handle) = self.abort_handle.take() {
+                handle.abort();
+            }
+            if let Some(handle) = self.recent_emojis_abort_handle.take() {
                 handle.abort();
             }
         }
@@ -154,6 +183,112 @@ mod imp {
                 self.invite_avatars_enabled.set(invite_avatars_enabled);
                 self.obj().notify_invite_avatars_enabled();
             }
+        }
+
+        /// Initialize the recent emojis from the account data and watch for
+        /// changes.
+        pub(super) async fn init_recent_emojis(&self) {
+            let client = self.session().client().clone();
+            let observer =
+                client.observe_events::<GlobalAccountDataEvent<RecentEmojiEventContent>, ()>();
+            let stream = observer.subscribe();
+
+            let handle = spawn_tokio!(async move {
+                client
+                    .account()
+                    .account_data::<RecentEmojiEventContent>()
+                    .await
+            });
+
+            match handle.await.expect("task was not aborted") {
+                Ok(raw) => {
+                    if let Some(content) = raw.and_then(|raw| raw.deserialize().ok()) {
+                        self.update_recent_emojis(content);
+                    }
+                }
+                Err(error) => {
+                    error!("Could not initialize recent emojis: {error}");
+                }
+            }
+
+            let obj_weak = glib::SendWeakRef::from(self.obj().downgrade());
+            let fut = stream.for_each(move |(event, ())| {
+                // Keep the observer alive for as long as the stream is polled.
+                let _observer = &observer;
+                let content = event.content;
+                let obj_weak = obj_weak.clone();
+
+                async move {
+                    let ctx = glib::MainContext::default();
+                    ctx.spawn(async move {
+                        spawn!(async move {
+                            if let Some(obj) = obj_weak.upgrade() {
+                                obj.imp().update_recent_emojis(content);
+                            }
+                        });
+                    });
+                }
+            });
+
+            let abort_handle = spawn_tokio!(fut).abort_handle();
+            self.recent_emojis_abort_handle.replace(Some(abort_handle));
+        }
+
+        /// Update the recent emojis with the given account data.
+        fn update_recent_emojis(&self, content: RecentEmojiEventContent) {
+            // Don't overwrite optimistic local updates with a sync echo from an
+            // earlier save.
+            if self.recent_emojis_pending_saves.get() > 0 {
+                return;
+            }
+
+            if self.recent_emojis.borrow().recent_emoji == content.recent_emoji {
+                return;
+            }
+
+            *self.recent_emojis.borrow_mut() = content;
+            self.obj().emit_by_name::<()>("recent-emojis-changed", &[]);
+        }
+
+        /// Increment the usage total of the given emoji and save it to the
+        /// account data.
+        pub(super) fn add_recent_emoji(&self, emoji: &str) {
+            let emoji = emoji.to_owned();
+
+            spawn!(clone!(
+                #[weak(rename_to = imp)]
+                self,
+                async move {
+                    imp.save_recent_emoji(&emoji).await;
+                }
+            ));
+        }
+
+        /// Increment the usage total of the given emoji and upload the updated
+        /// account data.
+        async fn save_recent_emoji(&self, emoji: &str) {
+            let _guard = self.recent_emojis_save_lock.lock().await;
+
+            let content = {
+                let mut recent_emojis = self.recent_emojis.borrow_mut();
+                recent_emojis.increment_emoji_total(emoji);
+                recent_emojis.clone()
+            };
+
+            self.recent_emojis_pending_saves
+                .set(self.recent_emojis_pending_saves.get() + 1);
+            self.obj().emit_by_name::<()>("recent-emojis-changed", &[]);
+
+            let client = self.session().client().clone();
+            let handle =
+                spawn_tokio!(async move { client.account().set_account_data(content).await });
+
+            if let Err(error) = handle.await.expect("task was not aborted") {
+                error!("Could not save recent emojis: {error}");
+            }
+
+            let pending_saves = self.recent_emojis_pending_saves.get().saturating_sub(1);
+            self.recent_emojis_pending_saves.set(pending_saves);
         }
 
         /// Apply any necessary migrations.
@@ -291,6 +426,36 @@ impl GlobalAccountData {
     /// Set whether to display avatars in invites.
     pub(crate) async fn set_invite_avatars_enabled(&self, enabled: bool) -> Result<(), ()> {
         self.imp().set_invite_avatars_enabled(enabled).await
+    }
+
+    /// The recent emojis, sorted by usage total descending.
+    pub(crate) fn recent_emojis_sorted_by_total(&self) -> Vec<String> {
+        self.imp()
+            .recent_emojis
+            .borrow()
+            .recent_emoji_sorted_by_total()
+            .into_iter()
+            .map(|recent_emoji| recent_emoji.emoji)
+            .collect()
+    }
+
+    /// Record that the given emoji was used for a reaction.
+    pub(crate) fn add_recent_emoji(&self, emoji: &str) {
+        self.imp().add_recent_emoji(emoji);
+    }
+
+    /// Connect to the signal emitted when the recent emojis changed.
+    pub fn connect_recent_emojis_changed<F: Fn(&Self) + 'static>(
+        &self,
+        f: F,
+    ) -> glib::SignalHandlerId {
+        self.connect_closure(
+            "recent-emojis-changed",
+            true,
+            closure_local!(move |obj: Self| {
+                f(&obj);
+            }),
+        )
     }
 
     /// Connect to the signal emitted when the media previews setting changed.

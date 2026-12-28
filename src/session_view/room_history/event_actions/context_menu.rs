@@ -2,7 +2,7 @@ use gettextrs::gettext;
 use gtk::{gio, prelude::*};
 
 use super::QuickReactionChooser;
-use crate::session::ReactionList;
+use crate::session::{GlobalAccountData, ReactionList};
 
 /// Helper struct for the context menu of a row presenting an [`Event`].
 ///
@@ -35,8 +35,12 @@ impl EventActionsContextMenu {
     }
 
     /// Add the quick reaction chooser to this menu, if it is not already
-    /// present, and set the reaction list.
-    pub(crate) fn add_quick_reaction_chooser(&self, reactions: ReactionList) {
+    /// present, and set the reaction list and global account data.
+    pub(crate) fn add_quick_reaction_chooser(
+        &self,
+        reactions: ReactionList,
+        global_account_data: GlobalAccountData,
+    ) {
         if !self.has_quick_reaction_chooser() {
             let section_menu = gio::Menu::new();
             let item = gio::MenuItem::new(None, None);
@@ -53,6 +57,8 @@ impl EventActionsContextMenu {
             );
         }
 
+        self.quick_reaction_chooser
+            .set_global_account_data(Some(global_account_data));
         self.quick_reaction_chooser.set_reactions(Some(reactions));
     }
 

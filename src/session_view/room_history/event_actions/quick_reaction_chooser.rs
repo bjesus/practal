@@ -4,61 +4,23 @@ use gtk::{
     glib::{clone, closure_local},
 };
 
-use crate::{session::ReactionList, utils::BoundObject};
+use crate::{
+    session::{GlobalAccountData, ReactionList},
+    utils::BoundObject,
+};
 
-/// A quick reaction.
-#[derive(Debug, Clone, Copy)]
-struct QuickReaction {
-    /// The emoji that is presented.
-    key: &'static str,
-    /// The number of the column where this reaction is presented.
-    ///
-    /// There are 4 columns in total.
-    column: i32,
-    /// The number of the row where this reaction is presented.
-    ///
-    /// There are 2 rows in total.
-    row: i32,
-}
+/// The default quick reactions, used to fill slots that are not taken by
+/// frequently used emojis.
+const DEFAULT_QUICK_REACTIONS: &[&str] = &["👍️", "👎️", "😄", "🎉", "😕", "❤️", "🚀"];
 
-/// The quick reactions to present.
-static QUICK_REACTIONS: &[QuickReaction] = &[
-    QuickReaction {
-        key: "👍️",
-        column: 0,
-        row: 0,
-    },
-    QuickReaction {
-        key: "👎️",
-        column: 1,
-        row: 0,
-    },
-    QuickReaction {
-        key: "😄",
-        column: 2,
-        row: 0,
-    },
-    QuickReaction {
-        key: "🎉",
-        column: 3,
-        row: 0,
-    },
-    QuickReaction {
-        key: "😕",
-        column: 0,
-        row: 1,
-    },
-    QuickReaction {
-        key: "❤️",
-        column: 1,
-        row: 1,
-    },
-    QuickReaction {
-        key: "🚀",
-        column: 2,
-        row: 1,
-    },
-];
+/// The number of quick reactions to present.
+///
+/// The grid has 4 columns and 2 rows, and the last cell is used by the "More
+/// reactions" button.
+const MAX_QUICK_REACTIONS: usize = 7;
+
+/// The number of columns in the quick reactions grid.
+const GRID_COLUMNS: usize = 4;
 
 mod imp {
 
@@ -80,6 +42,13 @@ mod imp {
         /// presented.
         #[property(get, set = Self::set_reactions, explicit_notify, nullable)]
         reactions: BoundObject<ReactionList>,
+        /// The global account data to get the frequently used emojis from.
+        #[property(get, set = Self::set_global_account_data, explicit_notify, nullable)]
+        global_account_data: BoundObject<GlobalAccountData>,
+        /// The quick reaction buttons, in display order.
+        reaction_buttons: RefCell<Vec<gtk::ToggleButton>>,
+        /// The quick reaction keys currently displayed, in display order.
+        quick_reactions: RefCell<Vec<String>>,
         reaction_bindings: RefCell<HashMap<String, glib::Binding>>,
     }
 
@@ -110,20 +79,24 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
 
-            // Construct the quick reactions.
+            // Construct the quick reaction buttons.
             let grid = &self.reaction_grid;
-            for reaction in QUICK_REACTIONS {
+            let mut buttons = Vec::with_capacity(MAX_QUICK_REACTIONS);
+            for i in 0..MAX_QUICK_REACTIONS {
                 let button = gtk::ToggleButton::builder()
-                    .label(reaction.key)
                     .action_name("event.toggle-reaction")
-                    .action_target(&reaction.key.to_variant())
                     .css_classes(["flat", "circular"])
                     .build();
                 button.connect_clicked(|button| {
                     button.activate_action("context-menu.close", None).unwrap();
                 });
-                grid.attach(&button, reaction.column, reaction.row, 1, 1);
+                let column = (i % GRID_COLUMNS) as i32;
+                let row = (i / GRID_COLUMNS) as i32;
+                grid.attach(&button, column, row, 1, 1);
+                buttons.push(button);
             }
+            self.reaction_buttons.replace(buttons);
+            self.update_quick_reactions();
         }
     }
 
@@ -147,16 +120,8 @@ mod imp {
             }
 
             // Reset the state of the buttons.
-            for row in 0..=1 {
-                for column in 0..=3 {
-                    if let Some(button) = self
-                        .reaction_grid
-                        .child_at(column, row)
-                        .and_downcast::<gtk::ToggleButton>()
-                    {
-                        button.set_active(false);
-                    }
-                }
+            for button in self.reaction_buttons.borrow().iter() {
+                button.set_active(false);
             }
 
             if let Some(reactions) = reactions {
@@ -173,36 +138,100 @@ mod imp {
             self.update_reactions();
         }
 
+        /// Set the global account data to get the frequently used emojis from.
+        fn set_global_account_data(&self, global_account_data: Option<GlobalAccountData>) {
+            let prev_global_account_data = self.global_account_data.obj();
+
+            if prev_global_account_data == global_account_data {
+                return;
+            }
+
+            self.global_account_data.disconnect_signals();
+
+            if let Some(global_account_data) = global_account_data {
+                let handler = global_account_data.connect_recent_emojis_changed(clone!(
+                    #[weak(rename_to = imp)]
+                    self,
+                    move |_| {
+                        imp.update_quick_reactions();
+                    }
+                ));
+                self.global_account_data
+                    .set(global_account_data, vec![handler]);
+            }
+
+            self.obj().notify_global_account_data();
+            self.update_quick_reactions();
+        }
+
+        /// Update the emojis displayed by the quick reactions.
+        fn update_quick_reactions(&self) {
+            let mut quick_reactions = Vec::with_capacity(MAX_QUICK_REACTIONS);
+
+            if let Some(global_account_data) = self.global_account_data.obj() {
+                for emoji in global_account_data.recent_emojis_sorted_by_total() {
+                    if quick_reactions.len() == MAX_QUICK_REACTIONS {
+                        break;
+                    }
+                    if !quick_reactions.contains(&emoji) {
+                        quick_reactions.push(emoji);
+                    }
+                }
+            }
+
+            for emoji in DEFAULT_QUICK_REACTIONS {
+                if quick_reactions.len() == MAX_QUICK_REACTIONS {
+                    break;
+                }
+                let emoji = (*emoji).to_owned();
+                if !quick_reactions.contains(&emoji) {
+                    quick_reactions.push(emoji);
+                }
+            }
+
+            if *self.quick_reactions.borrow() == quick_reactions {
+                return;
+            }
+
+            // The keys changed, so existing bindings are no longer valid.
+            for (_, binding) in self.reaction_bindings.borrow_mut().drain() {
+                binding.unbind();
+            }
+
+            self.quick_reactions.replace(quick_reactions.clone());
+
+            let buttons = self.reaction_buttons.borrow();
+            for (button, emoji) in buttons.iter().zip(quick_reactions.iter()) {
+                button.set_label(emoji);
+                button.set_action_target_value(Some(&emoji.to_variant()));
+                button.set_active(false);
+            }
+            drop(buttons);
+
+            self.update_reactions();
+        }
+
         /// Update the state of the quick reactions.
         fn update_reactions(&self) {
             let mut reaction_bindings = self.reaction_bindings.borrow_mut();
             let reactions = self.reactions.obj();
+            let quick_reactions = self.quick_reactions.borrow();
+            let buttons = self.reaction_buttons.borrow();
 
-            for reaction_item in QUICK_REACTIONS {
+            for (button, emoji) in buttons.iter().zip(quick_reactions.iter()) {
                 if let Some(reaction) = reactions
                     .as_ref()
-                    .and_then(|reactions| reactions.reaction_group_by_key(reaction_item.key))
+                    .and_then(|reactions| reactions.reaction_group_by_key(emoji))
                 {
-                    if reaction_bindings.get(reaction_item.key).is_none() {
-                        let button = self
-                            .reaction_grid
-                            .child_at(reaction_item.column, reaction_item.row)
-                            .unwrap();
+                    if reaction_bindings.get(emoji).is_none() {
                         let binding = reaction
-                            .bind_property("has-own-user", &button, "active")
+                            .bind_property("has-own-user", button, "active")
                             .sync_create()
                             .build();
-                        reaction_bindings.insert(reaction_item.key.to_string(), binding);
+                        reaction_bindings.insert(emoji.clone(), binding);
                     }
-                } else if let Some(binding) = reaction_bindings.remove(reaction_item.key) {
-                    if let Some(button) = self
-                        .reaction_grid
-                        .child_at(reaction_item.column, reaction_item.row)
-                        .and_downcast::<gtk::ToggleButton>()
-                    {
-                        button.set_active(false);
-                    }
-
+                } else if let Some(binding) = reaction_bindings.remove(emoji) {
+                    button.set_active(false);
                     binding.unbind();
                 }
             }
