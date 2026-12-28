@@ -1,6 +1,6 @@
 [package]
 name = "practal"
-version = "15.0.25"
+version = "15.0.26"
 authors = [
     "Julian Sparber <julian@sparber.net>",
     "Fractal contributors",

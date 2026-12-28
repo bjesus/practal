@@ -63,6 +63,16 @@
   </content_rating>
 
   <releases>@development-release@
+    <release version="15.0.26" type="stable" date="2026-12-28">
+      <description>
+        <p>Make quick reactions usage-based:</p>
+        <ul>
+          <li>Show your most frequently used reaction emojis in the message context menu</li>
+          <li>Keep the default quick reactions as fallback until usage data is available</li>
+          <li>Sync reaction emoji usage through Matrix account data</li>
+        </ul>
+      </description>
+    </release>
     <release version="15.0.25" type="stable" date="2026-12-27">
       <description>
         <p>Security hardening, polls, spoilers and polish:</p>
